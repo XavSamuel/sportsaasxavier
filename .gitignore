@@ -46,3 +46,13 @@ next-env.d.ts
 # Supabase local
 supabase/.temp
 supabase/.branches
+
+# Skills de design : réglages propres à chaque poste, caches et fichiers de travail
+.claude/settings.local.json
+.claude/skills/impeccable/scripts/bin/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+/.oil-ui/
+.curate-cache.json*
+__pycache__/
