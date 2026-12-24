@@ -36,6 +36,7 @@ src/
 supabase/migrations/   Schéma de la base, un fichier SQL par changement
 tests/                 Tests automatiques (même rangement que src/)
 public/                Icônes de l’app
+.claude/               Skills de design des agents (Impeccable, Oil UI) et contrôles auto
 .github/workflows/     Vérifications automatiques à chaque PR
 ```
 
