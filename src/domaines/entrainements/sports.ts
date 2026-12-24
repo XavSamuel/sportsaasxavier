@@ -1,0 +1,35 @@
+/** Sports de la table `sports`, plus le repos (absent de la base). */
+export type CodeSport =
+  | "trail"
+  | "course"
+  | "natation"
+  | "muscu"
+  | "velo"
+  | "randonnee"
+  | "autre";
+export type TypeJour = CodeSport | "repos";
+
+/** Couleurs du système de design : voir design/systeme/systeme-retro.md. */
+export type Ton = "orange" | "moutarde" | "bleu" | "creme";
+
+export const NOMS_SPORT: Record<TypeJour, string> = {
+  trail: "Trail",
+  course: "Course",
+  natation: "Natation",
+  muscu: "Muscu",
+  velo: "Vélo",
+  randonnee: "Randonnée",
+  autre: "Autre",
+  repos: "Repos",
+};
+
+export const TONS_SPORT: Record<TypeJour, Ton> = {
+  trail: "orange",
+  course: "orange",
+  natation: "moutarde",
+  muscu: "bleu",
+  velo: "moutarde",
+  randonnee: "orange",
+  autre: "creme",
+  repos: "creme",
+};

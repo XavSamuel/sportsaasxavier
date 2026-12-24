@@ -1,5 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo, Shrikhand } from "next/font/google";
 import "./globals.css";
+
+const titre = Shrikhand({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--police-titre",
+});
+
+const texte = Archivo({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"], // l'axe de largeur sert aux étiquettes et aux chiffres
+  variable: "--police-texte",
+});
 
 export const metadata: Metadata = {
   title: { default: "Sport", template: "%s · Sport" },
@@ -10,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
+  themeColor: "#F4EAD5",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -18,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr-CA">
+    <html lang="fr-CA" className={`${titre.variable} ${texte.variable}`}>
       <body>{children}</body>
     </html>
   );
