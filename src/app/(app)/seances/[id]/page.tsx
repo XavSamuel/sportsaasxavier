@@ -7,7 +7,7 @@ import { Chrono, Espadrille, Haltere } from "@/composants/objets";
 import { lireSeance, type Seance, type Tour } from "@/domaines/entrainements/exemples";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { ajouterJours, dateCourte } from "@/lib/dates";
-import { allure, heuresMinutes, nombre } from "@/lib/formats";
+import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 
 export const metadata: Metadata = { title: "Séance" };
 
@@ -53,7 +53,7 @@ async function Detail({ params }: { params: PageProps<"/seances/[id]">["params"]
           </section>
         ) : null}
         {seance.zonesS.length > 0 ? <Zones zonesS={seance.zonesS} /> : null}
-        {seance.tours.length > 0 ? <Tours tours={seance.tours} /> : null}
+        {seance.tours.length > 0 ? <Tours tours={seance.tours} sport={seance.sport} /> : null}
       </div>
     </>
   );
@@ -66,15 +66,11 @@ function objetDe({ sport }: Seance) {
 }
 
 function Resume({ seance }: { seance: Seance }) {
-  const enNage = seance.sport === "natation";
+  const m = mesures(seance.sport, seance.dureeS, seance.distanceM);
   return (
     <>
       {seance.distanceM > 0 ? (
-        <Chiffre
-          valeur={enNage ? nombre(seance.distanceM) : nombre(seance.distanceM / 1000, 1)}
-          unite={enNage ? "m" : "km"}
-          etiquette="Distance"
-        />
+        <Chiffre valeur={m.distance} unite={m.unite} etiquette="Distance" />
       ) : null}
       <Chiffre valeur={heuresMinutes(seance.dureeS)} etiquette="Durée" />
       {seance.deniveleM > 0 ? (
@@ -82,14 +78,7 @@ function Resume({ seance }: { seance: Seance }) {
       ) : null}
       {seance.fcMoyenne ? <Chiffre valeur={seance.fcMoyenne} etiquette="FC moy." /> : null}
       {seance.distanceM > 0 ? (
-        <Chiffre
-          valeur={
-            enNage
-              ? allure(seance.dureeS, seance.distanceM * 10)
-              : allure(seance.dureeS, seance.distanceM)
-          }
-          etiquette={enNage ? "/100 m" : "Allure /km"}
-        />
+        <Chiffre valeur={m.allure} etiquette={`Allure ${m.uniteAllure}`} />
       ) : null}
       <Chiffre valeur={nombre(seance.charge)} etiquette="Charge" />
     </>
@@ -114,7 +103,7 @@ function Zones({ zonesS }: { zonesS: number[] }) {
   );
 }
 
-function Tours({ tours }: { tours: Tour[] }) {
+function Tours({ tours, sport }: { tours: Tour[]; sport: Seance["sport"] }) {
   return (
     <section className="carte carte--pleine">
       <div className="bandeau fond-bleu">
@@ -130,14 +119,21 @@ function Tours({ tours }: { tours: Tour[] }) {
           </tr>
         </thead>
         <tbody>
-          {tours.map((t, i) => (
-            <tr key={i}>
-              <th scope="row">{i + 1}</th>
-              <td>{nombre(t.distanceM / 1000, 1)} km</td>
-              <td>{allure(t.dureeS, t.distanceM)} /km</td>
-              <td>{t.fc}</td>
-            </tr>
-          ))}
+          {tours.map((t, i) => {
+            const m = mesures(sport, t.dureeS, t.distanceM);
+            return (
+              <tr key={i}>
+                <th scope="row">{i + 1}</th>
+                <td>
+                  {m.distance} {m.unite}
+                </td>
+                <td>
+                  {m.allure} {m.uniteAllure}
+                </td>
+                <td>{t.fc}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </section>

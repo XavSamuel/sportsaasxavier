@@ -61,10 +61,20 @@ const CLE = "sport.parcours-objectif.v1";
 const abonnes = new Set<() => void>();
 let memoire: Parcours | undefined;
 
+/** Complète un contenu enregistré par une version plus ancienne de l'app. */
+export function completer(enregistre: Partial<Parcours> | null): Parcours {
+  return {
+    ...DEPART,
+    ...enregistre,
+    preferences: { ...DEPART.preferences, ...enregistre?.preferences },
+    ajustements: { ...DEPART.ajustements, ...enregistre?.ajustements },
+  };
+}
+
 function lire(): Parcours {
   if (memoire) return memoire;
   try {
-    memoire = { ...DEPART, ...JSON.parse(localStorage.getItem(CLE) ?? "{}") } as Parcours;
+    memoire = completer(JSON.parse(localStorage.getItem(CLE) ?? "{}"));
   } catch {
     memoire = DEPART; // stockage bloqué ou contenu illisible : on repart à neuf
   }

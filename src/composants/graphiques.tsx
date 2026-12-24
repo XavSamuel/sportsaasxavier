@@ -1,6 +1,7 @@
 import type { Ton } from "@/domaines/entrainements/sports";
 import type { Macros } from "@/domaines/nutrition/macros";
 import { nombre, pourcentage } from "@/lib/formats";
+import { placerPoints } from "@/lib/geometrie";
 
 /** Profil de dénivelé rempli de rayures diagonales. */
 export function ProfilDenivele({
@@ -10,9 +11,13 @@ export function ProfilDenivele({
   altitudes: number[];
   distanceM: number;
 }) {
-  const max = Math.max(...altitudes);
-  const points = altitudes
-    .map((a, i) => `${(i / (altitudes.length - 1)) * 340},${124 - (a / max) * 112}`)
+  if (altitudes.length < 2) return null; // un profil a besoin d'au moins deux points
+  const points = placerPoints(
+    altitudes,
+    { gauche: 0, droite: 340, haut: 12, bas: 124 },
+    { min: 0 },
+  )
+    .map((p) => p.join(","))
     .join(" L");
   const km = distanceM / 1000;
   return (
@@ -47,12 +52,8 @@ export function Tendance({
   ton: Exclude<Ton, "creme">;
   description: string;
 }) {
-  const min = Math.min(...valeurs);
-  const etendue = Math.max(...valeurs) - min || 1;
-  const xy = valeurs.map((v, i) => [
-    8 + (i / (valeurs.length - 1)) * 284,
-    52 - ((v - min) / etendue) * 44,
-  ]);
+  if (valeurs.length === 0) return null;
+  const xy = placerPoints(valeurs, { gauche: 8, droite: 292, haut: 8, bas: 52 });
   const points = xy.map((p) => p.join(",")).join(" ");
   const [x, y] = xy[xy.length - 1];
   const trait = { fill: "none", strokeLinejoin: "round", strokeLinecap: "round" } as const;

@@ -33,6 +33,23 @@ export function allure(dureeS: number, distanceM: number): string {
   return minutesSecondes(dureeS / (distanceM / 1000));
 }
 
+/** Distance et allure dans les unités du sport : la nage se compte en mètres. */
+export function mesures(sport: string, dureeS: number, distanceM: number) {
+  return sport === "natation"
+    ? {
+        distance: nombre(distanceM),
+        unite: "m",
+        allure: allure(dureeS, distanceM * 10),
+        uniteAllure: "/100 m",
+      }
+    : {
+        distance: nombre(distanceM / 1000, 1),
+        unite: "km",
+        allure: allure(dureeS, distanceM),
+        uniteAllure: "/km",
+      };
+}
+
 export function pourcentage(valeur: number, cible: number): number {
   if (cible <= 0) return 0;
   return Math.min(100, Math.max(0, Math.round((valeur / cible) * 100)));

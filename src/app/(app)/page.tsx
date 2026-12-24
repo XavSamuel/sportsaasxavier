@@ -12,6 +12,7 @@ import { lireRecuperation, lireSante } from "@/domaines/sante/exemples";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, dateLongue, lundiDe, numeroSemaine, rangDuJour } from "@/lib/dates";
 import { heuresLongues, heuresMinutes, nombre } from "@/lib/formats";
+import { proportion } from "@/lib/geometrie";
 import { Bilan } from "./bilan/bilan";
 
 export default function PageAccueil() {
@@ -160,7 +161,7 @@ function SemaineEnColonnes({ semaine }: { semaine: JourDeSemaine[] }) {
       colonnes={semaine.map((j, i) => ({
         cle: j.date,
         etiquette: JOURS[i].initiale,
-        hauteur: j.dureeS / max,
+        hauteur: proportion(j.dureeS, max),
         ton: TONS_SPORT[j.sport],
         fantome: j.statut !== "faite" || j.dureeS === 0,
         active: j.statut === "aujourdhui",

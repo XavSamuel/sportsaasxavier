@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allure, ecart, heuresLongues, heuresMinutes, minutesSecondes, pourcentage } from "@/lib/formats";
+import { allure, ecart, heuresLongues, heuresMinutes, mesures, minutesSecondes, pourcentage } from "@/lib/formats";
 
 describe("formats", () => {
   it("écrit les durées", () => {
@@ -13,6 +13,11 @@ describe("formats", () => {
   it("calcule l'allure par km", () => {
     expect(allure(3720, 9800)).toBe("6:20");
     expect(allure(600, 0)).toBe("–");
+  });
+
+  it("compte la nage en mètres et par 100 m", () => {
+    expect(mesures("natation", 100, 50)).toMatchObject({ distance: "50", unite: "m", allure: "3:20", uniteAllure: "/100 m" });
+    expect(mesures("trail", 342, 1000)).toMatchObject({ distance: "1", unite: "km", allure: "5:42", uniteAllure: "/km" });
   });
 
   it("borne les pourcentages et signe les écarts", () => {

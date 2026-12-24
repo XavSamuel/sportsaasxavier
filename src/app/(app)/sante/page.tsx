@@ -9,6 +9,7 @@ import { lireRecuperation, lireSante } from "@/domaines/sante/exemples";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, ajouterJours, rangDuJour } from "@/lib/dates";
 import { ecart, heuresLongues, nombre } from "@/lib/formats";
+import { proportion } from "@/lib/geometrie";
 
 export const metadata: Metadata = { title: "Santé" };
 
@@ -70,7 +71,7 @@ async function Forme() {
           colonnes={jours.map((j, i) => ({
             cle: j.date,
             etiquette: j.jour.initiale,
-            hauteur: j.minutes / sommeilMax,
+            hauteur: proportion(j.minutes, sommeilMax),
             ton: "bleu",
             active: i === jours.length - 1,
           }))}
