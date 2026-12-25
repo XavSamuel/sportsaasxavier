@@ -7,10 +7,12 @@ import {
   semainesDePreparation,
   validerObjectif,
   type ErreursObjectif,
+  type Objectif,
   type SaisieObjectif,
 } from "@/domaines/plans/objectif";
+import { REGLAGES_DEPART } from "@/domaines/plans/reglages";
 import { ajouterJours } from "@/lib/dates";
-import { AJUSTEMENTS_DEPART, modifierParcours } from "../parcours";
+import { modifierParcours } from "../parcours";
 
 const TYPES: { valeur: SaisieObjectif["type"]; nom: string; detail: string }[] = [
   { valeur: "trail_court", nom: "Trail court", detail: "moins de 30 km" },
@@ -47,15 +49,14 @@ export function FormulaireObjectif({ aujourdhui }: { aujourdhui: string }) {
       setErreurs(resultat.erreurs);
       return;
     }
-    modifierParcours({ brouillon: resultat.objectif, ajustements: AJUSTEMENTS_DEPART });
-    router.push("/plan/objectif/questions");
+    commencer(resultat.objectif);
   }
 
-  function garderLaForme() {
-    modifierParcours({
-      brouillon: { type: "forme", nom: "", distanceKm: null, deniveleM: null, date: null },
-      ajustements: AJUSTEMENTS_DEPART,
-    });
+  const garderLaForme = () =>
+    commencer({ type: "forme", nom: "", distanceKm: null, deniveleM: null, date: null });
+
+  function commencer(objectif: Objectif) {
+    modifierParcours({ brouillon: { objectif, origine: null }, reglages: REGLAGES_DEPART });
     router.push("/plan/objectif/questions");
   }
 

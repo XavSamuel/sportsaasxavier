@@ -3,14 +3,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Attente } from "@/composants/base";
-import type { Objectif } from "@/domaines/plans/objectif";
-import { useParcours, type Parcours } from "../parcours";
+import { useParcours, type Brouillon, type Parcours } from "../parcours";
 
 /** Affiche l'étape seulement si un objectif est commencé (lien direct, rechargement). */
 export function AvecBrouillon({
   children,
 }: {
-  children: (parcours: Parcours, objectif: Objectif) => ReactNode;
+  children: (parcours: Parcours, brouillon: Brouillon) => ReactNode;
 }) {
   const parcours = useParcours();
   if (!parcours) return <Attente />;

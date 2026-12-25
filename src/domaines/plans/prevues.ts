@@ -7,10 +7,11 @@ import { calendrier, type JourCalendrier } from "./calendrier";
 import type { ContenuPrevue, SeancePrevue } from "./prevue";
 
 const COLONNES =
-  "id, date, titre, structure, duree_prevue_s, distance_prevue_m, statut, notes, sports!inner(code)";
+  "id, plan_id, date, titre, structure, duree_prevue_s, distance_prevue_m, statut, notes, sports!inner(code)";
 
 type Ligne = {
   id: number;
+  plan_id: number | null;
   date: string;
   titre: string;
   /** Objet JSON ; un tableau vide (valeur par défaut de la base) = rien. */
@@ -34,6 +35,7 @@ function versPrevue(l: Ligne): SeancePrevue {
     deniveleM: Number(denivele ?? 0),
     details: l.notes ?? "",
     faite: l.statut === "faite",
+    duPlan: l.plan_id !== null,
   };
 }
 
@@ -77,6 +79,16 @@ export async function lirePrevue(id: string): Promise<SeancePrevue | null> {
   return data ? versPrevue(data) : null;
 }
 
+/** Colonnes d'une séance, sans son sport. */
+export const versLigne = (c: ContenuPrevue) => ({
+  date: c.date,
+  titre: c.titre,
+  duree_prevue_s: c.dureeS || null,
+  distance_prevue_m: c.distanceM || null,
+  structure: c.deniveleM ? { denivele_m: c.deniveleM } : [],
+  notes: c.details || null,
+});
+
 /** Ajoute une séance, ou remplace le contenu de la séance `id`. */
 export async function enregistrerPrevue(
   contenu: ContenuPrevue,
@@ -87,13 +99,8 @@ export async function enregistrerPrevue(
   const sport = await base.from("sports").select("id").eq("code", contenu.sport).single();
   if (sport.error) throw new Error(`Lecture du sport : ${sport.error.message}`);
   const ligne = {
-    date: contenu.date,
+    ...versLigne(contenu),
     sport_id: sport.data.id as number,
-    titre: contenu.titre,
-    duree_prevue_s: contenu.dureeS || null,
-    distance_prevue_m: contenu.distanceM || null,
-    structure: contenu.deniveleM ? { denivele_m: contenu.deniveleM } : [],
-    notes: contenu.details || null,
     // Une séance repoussée à plus tard n'est plus faite.
     ...(contenu.date > aujourdhui ? { statut: "prevue" } : {}),
   };
@@ -105,7 +112,8 @@ export async function enregistrerPrevue(
   if (!idValide(id)) throw new Error("Identifiant de séance invalide.");
   const { data, error } = await base
     .from("seances_prevues")
-    .update(ligne)
+    // Modifiée à la main, elle n'appartient plus au plan : il ne la remplacera pas.
+    .update({ ...ligne, plan_id: null })
     .eq("id", id)
     .select("id");
   if (error) throw new Error(`Modification de la séance : ${error.message}`);

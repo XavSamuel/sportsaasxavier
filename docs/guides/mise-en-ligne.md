@@ -78,3 +78,19 @@ et chaque nuit. La connexion vaut aussi pour l’iPhone.
 > L’app était déjà en ligne ? Passe d’abord la nouvelle migration
 > `20261225000000_connexion_coros.sql` dans le SQL Editor (étape 1.3) et ajoute
 > `CRON_SECRET` dans Vercel.
+
+## 6. Brancher l’IA (facultatif)
+
+Elle comprend les demandes en mots libres dans **Plan > Ajuster le plan**. Sans
+elle, tout marche avec les boutons. Compte environ 1 $ US par mois.
+
+1. Va sur [platform.claude.com](https://platform.claude.com) et crée un compte
+   (il est séparé de ton abonnement Claude).
+2. Dans **Billing**, achète des crédits et laisse la recharge automatique
+   désactivée : la dépense ne peut pas dépasser ce montant.
+3. Dans **API keys**, crée une clé et copie-la.
+4. Dans Vercel, ouvre le projet, puis **Settings > Environment Variables**.
+   Ajoute `ANTHROPIC_API_KEY` avec la clé comme valeur. Ne colle la clé nulle part
+   ailleurs.
+5. Dans **Deployments**, ouvre le menu **…** du plus récent et choisis
+   **Redeploy**.

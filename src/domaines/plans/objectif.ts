@@ -1,4 +1,5 @@
-import { semainesEntre } from "@/lib/dates";
+import { z } from "zod";
+import { dateValide, semainesEntre } from "@/lib/dates";
 
 export type TypeObjectif =
   | "trail_court"
@@ -22,6 +23,17 @@ export type Objectif = {
   deniveleM: number | null;
   date: string | null;
 };
+
+/** Contrôle un objectif reçu du navigateur ou relu de la base. */
+export const SchemaObjectif: z.ZodType<Objectif> = z
+  .object({
+    type: z.enum(["trail_court", "trail_long", "ultra", "route", "forme"]),
+    nom: z.string().max(80),
+    distanceKm: z.number().positive().max(500).nullable(),
+    deniveleM: z.number().min(0).max(30_000).nullable(),
+    date: z.string().refine(dateValide).nullable(),
+  })
+  .refine((o) => (o.type === "forme") === (o.date === null) && (o.date === null) === (o.distanceKm === null));
 
 export type SaisieObjectif = {
   type: Exclude<TypeObjectif, "forme">;
@@ -48,10 +60,10 @@ export function validerObjectif(
 ): { objectif: Objectif } | { erreurs: ErreursObjectif } {
   const erreurs: ErreursObjectif = {};
   const distanceKm = lireNombre(saisie.distance);
-  if (!distanceKm) erreurs.distance = "Écris la distance en km, par exemple 42.";
+  if (!distanceKm || distanceKm > 500) erreurs.distance = "Écris la distance en km, par exemple 42.";
 
   const deniveleM = saisie.denivele.trim() ? lireNombre(saisie.denivele) : null;
-  if (saisie.denivele.trim() && deniveleM === null) {
+  if (saisie.denivele.trim() && (deniveleM === null || deniveleM > 30_000)) {
     erreurs.denivele = "Écris le dénivelé en mètres, par exemple 1800.";
   }
 
@@ -59,13 +71,15 @@ export function validerObjectif(
     erreurs.date = "Choisis la date de la course.";
   } else if (saisie.date <= aujourdhui) {
     erreurs.date = "Choisis une date à venir.";
+  } else if (semainesEntre(aujourdhui, saisie.date) >= 51) {
+    erreurs.date = "Choisis une date d’ici un an.";
   }
 
   if (Object.keys(erreurs).length > 0) return { erreurs };
   return {
     objectif: {
       type: saisie.type,
-      nom: saisie.nom.trim(),
+      nom: saisie.nom.trim().slice(0, 80),
       distanceKm,
       deniveleM,
       date: saisie.date,

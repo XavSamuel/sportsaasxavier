@@ -30,7 +30,7 @@ src/
   app/                 Écrans et routes (un dossier par écran, api/ pour le serveur)
   composants/          Morceaux d’interface réutilisables
   domaines/            Logique par sujet : entrainements, plans, nutrition, sante
-  integrations/        coros (MCP COROS, synchro) et fit (fichiers FIT)
+  integrations/        coros (MCP COROS, synchro), fit (fichiers FIT) et claude (IA)
   lib/                 acces (code, Face ID) et supabase (client serveur)
   proxy.ts             Protège toutes les pages derrière le code d’accès
 supabase/migrations/   Schéma de la base, un fichier SQL par changement
@@ -62,7 +62,7 @@ la première migration (elle doit exister en production aussi).
 | `seances` | Séances réalisées : date, sport, durée, distance, dénivelé, FC, charge, ressenti, source (COROS, manuel, import FIT) |
 | `fichiers_fit` | Fichier FIT brut (stockage privé `fichiers-fit`) et données extraites, lié à une séance |
 | `series_muscu` | Exercice, répétitions, charge, lié à une séance |
-| `plans` | Objectif, dates de début et de fin |
+| `plans` | Plan en cours : objectif et réglages (JSON), dates de début et de fin |
 | `seances_prevues` | Séances d’un plan : structure, statut (prévue, faite, sautée, déplacée), envoyée à COROS ou non |
 | `aliments` | Valeurs pour 100 g (kcal, protéines, glucides, lipides…), code-barres, source |
 | `recettes`, `recette_ingredients` | Recettes et leurs ingrédients en grammes |

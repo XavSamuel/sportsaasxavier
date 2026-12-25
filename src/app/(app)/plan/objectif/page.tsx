@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Nouvel objectif" };
 export default function PageObjectif() {
   return (
     <>
-      <Entete surtitre="Nouvel objectif" titre="Ta prochaine course" objet={<Espadrille />} />
+      <Entete surtitre="Nouvel objectif" titre="Ta prochaine course" objet={<Espadrille />} exemple={false} />
       <Suspense fallback={<Attente />}>
         <Contenu />
       </Suspense>
