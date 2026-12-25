@@ -55,7 +55,7 @@ export function AjouterPause({ aujourdhui, pauses }: { aujourdhui: string; pause
       {erreur ? <p role="alert" className="erreur">La fin doit venir après le début.</p> : null}
       <div className="actions">
         <button type="submit" className="bouton">Ajouter</button>
-        <button type="button" className="bouton bouton--second" onClick={() => setSaisie(null)}>Annuler</button>
+        <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setSaisie(null)}>Annuler</button>
       </div>
     </form>
   );

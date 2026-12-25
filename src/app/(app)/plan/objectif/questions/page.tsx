@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Attente, Entete } from "@/composants/base";
-import { Chaussette } from "@/composants/objets";
+import { Kettlebell } from "@/composants/objets";
 import { AvecContexte } from "../donnees";
 import { Questions } from "./questions";
 
@@ -13,7 +13,7 @@ export default function PageQuestions() {
       <Entete
         surtitre="Quelques questions"
         titre={<><span className="insecable">Parle-moi</span> de toi</>}
-        objet={<Chaussette />}
+        objet={<Kettlebell />}
         exemple={false}
       />
       <Suspense fallback={<Attente />}>

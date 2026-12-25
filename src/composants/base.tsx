@@ -101,7 +101,7 @@ export function Jauge({ part, ton }: { part: number; ton: Ton | TonNeutre | "ray
   );
 }
 
-export function Legende({ entrees }: { entrees: { nom: string; ton: Ton }[] }) {
+export function Legende({ entrees }: { entrees: { nom: string; ton: Ton | TonNeutre }[] }) {
   return (
     <ul className="legende">
       {entrees.map(({ nom, ton }) => (

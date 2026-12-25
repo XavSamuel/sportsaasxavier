@@ -29,7 +29,7 @@ export function CartePlan({ aujourdhui, plan }: { aujourdhui: string; plan: Plan
   if (!plan) {
     return (
       <div className="pile">
-        <section className="carte carte--moutarde carte--ligne">
+        <section className="carte carte--ligne">
           <Kettlebell />
           <div>
             <h2 style={{ fontSize: 22 }}>Pas encore d’objectif</h2>
@@ -84,7 +84,7 @@ export function CartePlan({ aujourdhui, plan }: { aujourdhui: string; plan: Plan
             <button type="button" className="bouton" onClick={retirer} disabled={enCours}>
               {enCours ? "Un instant…" : "Oui, retirer"}
             </button>
-            <button type="button" className="bouton bouton--second" onClick={() => setDemande(false)}>
+            <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setDemande(false)}>
               Garder
             </button>
           </div>

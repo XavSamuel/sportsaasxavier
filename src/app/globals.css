@@ -718,11 +718,11 @@ h2,
   transition: transform 0.15s ease-out;
 }
 input:checked + .interrupteur-piste {
-  background: var(--bleu);
+  background: var(--accent);
 }
 input:checked + .interrupteur-piste::after {
   transform: translateX(24px);
-  background: var(--moutarde);
+  background: var(--papier);
 }
 input:focus-visible + .interrupteur-piste {
   outline: 3px solid var(--bleu);

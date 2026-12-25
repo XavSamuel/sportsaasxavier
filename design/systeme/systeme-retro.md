@@ -36,6 +36,7 @@ On doit savoir où on est sans lire le titre. Chaque section a sa couleur, son m
 | --- | --- | --- | --- |
 | Santé, récup | Bleu | `#7BA6D4` | `#B9D1EA` |
 | Bilan, coach | Orange | `#F09A70` | `#F8CDB3` |
+| Plan, phases | Marine | Moutarde | `#FAE0A3` |
 | Nutrition | Ocre `#D08A1A` | Moutarde | `#FAE0A3` |
 
 - Seule exception : les sports gardent toujours leur couleur (à pied orange, natation et vélo moutarde, muscu bleu), avec leur nom à côté.
@@ -61,7 +62,7 @@ On doit savoir où on est sans lire le titre. Chaque section a sa couleur, son m
 - Titre de carte : `titre-section` pour des chiffres, Shrikhand pour un nom ou un message. `etiquette` seulement sous un chiffre ou au-dessus d'un champ.
 - Bandeau de carte : fond plein, couleur de l'écran ou du sport, avec texte en étiquette.
 - Séparateurs internes : pointillés marine 2 px.
-- Barres et jauges : contour marine, remplissage couleur ; rayures diagonales orange et moutarde pour la progression vers l'objectif, à la couleur du sport pour le dénivelé.
+- Barres et jauges : contour marine, remplissage couleur ; rayures diagonales moutarde pour la progression vers l'objectif, à la couleur du sport pour le dénivelé.
 - Cibles tactiles : 44 px minimum.
 
 ## Objets vintage (SVG en trait marine 3 px, aplats)

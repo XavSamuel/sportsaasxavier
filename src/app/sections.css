@@ -25,6 +25,9 @@
   --motif:
     linear-gradient(#34487a 2px, transparent 2px) 0 0 / 24px 24px,
     linear-gradient(90deg, #34487a 2px, transparent 2px) 0 0 / 24px 24px;
+  --valeur: var(--marine);
+  --milieu: var(--moutarde);
+  --repere: #fae0a3;
 }
 .section--nutrition {
   --fond: var(--moutarde);
@@ -52,6 +55,10 @@
   --rayure-3: #d0e1f1;
   /* Battements de coeur. */
   --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='40' fill='none' stroke='%235590cd' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M0 24H30L38 8L50 36L58 24H96'/%3E%3C/svg%3E") 0 0 / 96px 40px;
+}
+
+.section--plan .progression .fond-raye {
+  background: repeating-linear-gradient(135deg, var(--moutarde) 0 10px, #fae0a3 10px 20px);
 }
 
 .section .entete {

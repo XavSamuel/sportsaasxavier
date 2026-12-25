@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Chiffre, Etapes, Legende } from "@/composants/base";
 import { Colonnes } from "@/composants/graphiques";
-import { IconeDroite, IconeGauche } from "@/composants/icones";
-import { TONS_SPORT, type Ton } from "@/domaines/entrainements/sports";
+import { IconeAlerte, IconeDroite, IconeGauche } from "@/composants/icones";
+import { TONS_SPORT, type TonNeutre } from "@/domaines/entrainements/sports";
 import { preparerDemande, type Contexte } from "@/domaines/plans/demande";
 import { genererPlan, longueVisee, resumerPlan, type Phase, type Plan } from "@/domaines/plans/generer";
 import { NOMS_OBJECTIF, type Objectif } from "@/domaines/plans/objectif";
@@ -17,10 +17,11 @@ import { modifierParcours, type Brouillon } from "../../parcours";
 import { accepterPlan } from "../actions";
 import { AvecBrouillon } from "../avec-brouillon";
 
-const TONS_PHASE: Record<Phase, { nom: string; ton: Ton }> = {
-  base: { nom: "Base", ton: "orange" },
-  developpement: { nom: "Développement", ton: "moutarde" },
-  affutage: { nom: "Affûtage", ton: "bleu" },
+/** De plus en plus foncé à l’approche de la course. */
+const TONS_PHASE: Record<Phase, { nom: string; ton: TonNeutre }> = {
+  base: { nom: "Base", ton: "repere" },
+  developpement: { nom: "Développement", ton: "milieu" },
+  affutage: { nom: "Affûtage", ton: "valeur" },
 };
 
 export function PlanPropose({ contexte }: { contexte: Contexte }) {
@@ -90,8 +91,11 @@ function Proposition({
       </section>
 
       {tropTot ? (
-        <section className="carte carte--moutarde">
-          <h2 className="etiquette">Course proche pour ton niveau</h2>
+        <section className="carte">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span aria-hidden="true" className="conseil-signe fond-marine"><IconeAlerte /></span>
+            <h2 className="etiquette">Course proche pour ton niveau</h2>
+          </div>
           <div className="duo">
             <Chiffre taille="s" valeur={nombre(r.longueKm, 1)} unite="km" etiquette="Plus longue sans risque" />
             <Chiffre taille="s" valeur={nombre(visee, 0)} unite="km" etiquette="Souhaitée" />
