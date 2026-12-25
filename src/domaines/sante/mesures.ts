@@ -11,13 +11,13 @@ type Ligne = {
   score_recuperation: number | null;
 };
 
-/** Mesures COROS des 7 derniers jours, aujourd'hui compris. */
-export async function lireSante(aujourdhui: string): Promise<EtatSante> {
+/** Mesures COROS des derniers jours, aujourd'hui compris. */
+export async function lireSante(aujourdhui: string, jours: number): Promise<EtatSante> {
   const { data, error } = await supabaseServeur()
     .from("mesures_sante")
     .select("date, vfc_ms, fc_repos, sommeil_min, score_recuperation")
     .eq("source", "coros")
-    .gte("date", ajouterJours(aujourdhui, -6))
+    .gte("date", ajouterJours(aujourdhui, 1 - jours))
     .lte("date", aujourdhui)
     .order("date")
     .overrideTypes<Ligne[], { merge: false }>();
@@ -33,4 +33,25 @@ export async function lireSante(aujourdhui: string): Promise<EtatSante> {
     sommeilMin: serie("sommeil_min"),
     recuperation: serie("score_recuperation"),
   };
+}
+
+/** Pesées saisies dans l'app, les 30 dernières. */
+export async function lirePesees(): Promise<Mesure[]> {
+  const { data, error } = await supabaseServeur()
+    .from("mesures_sante")
+    .select("date, poids_kg")
+    .eq("source", "manuel")
+    .not("poids_kg", "is", null)
+    .order("date", { ascending: false })
+    .limit(30)
+    .overrideTypes<{ date: string; poids_kg: number }[], { merge: false }>();
+  if (error) throw new Error(`Lecture du poids : ${error.message}`);
+  return data.map((l) => ({ date: l.date, valeur: Number(l.poids_kg) })).reverse();
+}
+
+export async function noterPoids(date: string, poidsKg: number): Promise<void> {
+  const { error } = await supabaseServeur()
+    .from("mesures_sante")
+    .upsert({ date, source: "manuel", poids_kg: poidsKg }, { onConflict: "date,source" });
+  if (error) throw new Error(`Ajout du poids : ${error.message}`);
 }

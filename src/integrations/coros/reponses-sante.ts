@@ -18,12 +18,11 @@ type Regle = {
   max: number;
 };
 
-const premier = (m: RegExpExecArray) => Math.round(Number(m[1]));
 /** Ni le début ni la fin d'une plage (« 40-60 ms »). */
 const NOMBRE = String.raw`(?<![\d.]|\d\s*[-–~]\s*)(\d{1,3}(?:\.\d+)?)(?![\d.]|\s*[-–~]\s*\d)`;
 /** L'unité est exigée, sauf juste après « : » ou « = ». */
 const avecUnite = (unite: string) =>
-  new RegExp(String.raw`${NOMBRE}\s*${unite}\b|(?<=[:=]\s*"?)${NOMBRE}(?=\W*$)`, "i");
+  new RegExp(String.raw`${NOMBRE}\s*${unite}(?![a-z])|(?<=[:=]\s*"?)${NOMBRE}(?=\W*$)`, "i");
 const nombreAvecUnite = (m: RegExpExecArray) => Math.round(Number(m[1] ?? m[2]));
 
 const REGLES: Record<CleMesure, Regle> = {
@@ -54,9 +53,9 @@ const REGLES: Record<CleMesure, Regle> = {
   },
   recuperation: {
     noms: [/recovery/i],
-    exclus: /time|average|avg/i,
-    valeur: /(?<![\d.-])(\d{1,3})(?:\.\d+)?\s*%/, // « -1% » : pas de mesure
-    convertir: premier,
+    exclus: /time|level|hour|average|avg|-\s*$/i, // « -1% » : pas de mesure
+    valeur: avecUnite("%"),
+    convertir: nombreAvecUnite,
     min: 0,
     max: 100,
   },
@@ -86,7 +85,7 @@ function lireNommee(cle: CleMesure, texte: string): number | null {
   return null;
 }
 
-/** Texte prêt à lire : une clé par ligne si c'est du JSON, sans « (ms) ». */
+/** Texte prêt à lire : une clé par ligne si c'est du JSON, sans précision entre parenthèses. */
 export function preparer(brut: string): string {
   let texte = decoder(brut);
   if (/^[[{]/.test(texte)) {
@@ -96,7 +95,10 @@ export function preparer(brut: string): string {
       // Pas du JSON : on lit le texte tel quel.
     }
   }
-  return texte.replace(/\s*\((?:ms|bpm|%)\)/gi, "");
+  // « Main Sleep (asleep): 7h » : la précision entre parenthèses fait partie du nom.
+  return texte
+    .replace(/[^\S\n]*\([^()\n]*\)(?=\s*[:=])/g, "")
+    .replace(/[^\S\n]*\((?:ms|bpm|%)\)/gi, "");
 }
 
 /**

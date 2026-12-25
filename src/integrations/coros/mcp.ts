@@ -11,7 +11,7 @@ export type AppelerOutil = (nom: string, parametres: object) => Promise<string>;
 
 export type Outil = {
   name: string;
-  inputSchema?: { properties?: Record<string, unknown> };
+  inputSchema?: { properties?: Record<string, unknown>; required?: string[] };
 };
 
 export type ClientMcp = { appeler: AppelerOutil; listerOutils: () => Promise<Outil[]> };

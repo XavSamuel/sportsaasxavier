@@ -42,7 +42,7 @@ export function ProfilDenivele({
   );
 }
 
-/** Petite courbe de tendance sur 7 jours, avec le dernier point marqué. */
+/** Petite courbe de tendance avec le dernier point marqué. */
 export function Tendance({
   valeurs,
   ton,

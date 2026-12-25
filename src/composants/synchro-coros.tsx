@@ -93,14 +93,28 @@ export function BoutonSynchro() {
       {sante === null ? (
         <p className="erreur">Les mesures de santé n’ont pas pu être récupérées.</p>
       ) : sante ? (
-        <BilanSante mesures={sante.mesures} />
+        <BilanSante {...sante} />
       ) : null}
     </>
   );
 }
 
 /** Ce qui a été lu, et le texte de COROS : son format peut changer sans avis. */
-function BilanSante({ mesures }: { mesures: NonNullable<Sante>["mesures"] }) {
+function BilanSante({ mesures, autres }: NonNullable<Sante>) {
+  const [copie, setCopie] = useState<string>();
+  const reponses = [...mesures, ...autres];
+
+  async function copier() {
+    try {
+      await navigator.clipboard.writeText(
+        reponses.map((r) => `## ${r.nom}\n${r.reponse}`).join("\n\n"),
+      );
+      setCopie("Copié. Colle-le dans la conversation.");
+    } catch {
+      setCopie("La copie n’a pas marché. Sélectionne le texte ci-dessous.");
+    }
+  }
+
   return (
     <div className="pile">
       <ul>
@@ -110,9 +124,13 @@ function BilanSante({ mesures }: { mesures: NonNullable<Sante>["mesures"] }) {
           </li>
         ))}
       </ul>
+      <button type="button" className="bouton bouton--second" onClick={copier}>
+        Copier les réponses de COROS
+      </button>
+      {copie ? <p role="status" className="note">{copie}</p> : null}
       <details>
         <summary>Voir les réponses de COROS</summary>
-        {mesures.map(({ nom, reponse }) => (
+        {reponses.map(({ nom, reponse }) => (
           <div key={nom}>
             <strong>{nom}</strong>
             <pre className="reponse-brute">{reponse}</pre>

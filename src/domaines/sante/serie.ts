@@ -9,7 +9,16 @@ export const derniere = (serie: Mesure[]): Mesure | undefined => serie.at(-1);
 /** Écart entre la dernière mesure et la moyenne des précédentes. */
 export function ecartHabitude(serie: Mesure[]): number | null {
   if (serie.length < 3) return null; // trop peu pour parler d'habitude
-  const avant = serie.slice(0, -1);
-  const moyenne = avant.reduce((total, m) => total + m.valeur, 0) / avant.length;
-  return Math.round(serie[serie.length - 1].valeur - moyenne);
+  return Math.round(serie[serie.length - 1].valeur - moyenne(serie.slice(0, -1)));
+}
+
+export function moyenne(serie: Mesure[]): number {
+  return serie.reduce((total, m) => total + m.valeur, 0) / serie.length;
+}
+
+/** Poids saisi, « 72,5 » ou « 72.5 ». Null s'il n'est pas plausible. */
+export function lirePoids(saisi: unknown): number | null {
+  if (typeof saisi !== "string" || !/^\s*\d{2,3}(?:[.,]\d{1,2})?\s*$/.test(saisi)) return null;
+  const poids = Number(saisi.replace(",", "."));
+  return poids >= 30 && poids <= 250 ? poids : null;
 }
