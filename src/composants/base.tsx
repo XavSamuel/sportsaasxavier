@@ -2,9 +2,6 @@ import type { ReactNode } from "react";
 import type { Ton } from "@/domaines/entrainements/sports";
 import { pourcentage } from "@/lib/formats";
 
-/** Les écrans affichent encore les chiffres des maquettes (voir domaines/<sujet>/exemples.ts). */
-const DONNEES_EXEMPLE = true;
-
 export function Rayures({ fines = false }: { fines?: boolean }) {
   return (
     <div aria-hidden="true" className={fines ? "rayures rayures--fines" : "rayures"}>
@@ -19,10 +16,13 @@ export function Entete({
   surtitre,
   titre,
   objet,
+  exemple = true,
 }: {
   surtitre?: ReactNode;
   titre: ReactNode;
   objet?: ReactNode;
+  /** L'écran montre encore les chiffres des maquettes (voir domaines/<sujet>/exemples.ts). */
+  exemple?: boolean;
 }) {
   return (
     <header className="entete">
@@ -34,7 +34,7 @@ export function Entete({
         <div className="entete-objet">{objet}</div>
       </div>
       <Rayures />
-      {DONNEES_EXEMPLE ? (
+      {exemple ? (
         <p className="avis-exemple">
           Démo : chiffres d’exemple, rien n’est encore enregistré.
         </p>

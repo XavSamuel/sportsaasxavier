@@ -10,10 +10,10 @@ import type { JourDeSemaine, StatutJour } from "./semaine";
 type Modele = Omit<JourDeSemaine, "date" | "statut">;
 
 const SEMAINE_TYPE: Modele[] = [
-  { sport: "muscu", titre: "Force bas du corps", resume: "45 min", dureeS: 2700, distanceM: 0, deniveleM: 0, seanceId: "force" },
-  { sport: "natation", titre: "Technique + aérobie", resume: "1 800 m", dureeS: 2700, distanceM: 1800, deniveleM: 0, seanceId: "natation" },
-  { sport: "trail", titre: "Fractionné en côte", resume: "6 × 3 min", zone: "Z4", dureeS: 3720, distanceM: 9800, deniveleM: 410, seanceId: "cotes" },
-  { sport: "trail", titre: "Sortie longue en sentier", resume: "18 km · 650 m D+", zone: "Z2", dureeS: 8100, distanceM: 18000, deniveleM: 650, seanceId: "longue" },
+  { sport: "muscu", titre: "Force bas du corps", resume: "45 min", dureeS: 2700, distanceM: 0, deniveleM: 0 },
+  { sport: "natation", titre: "Technique + aérobie", resume: "1 800 m", dureeS: 2700, distanceM: 1800, deniveleM: 0 },
+  { sport: "trail", titre: "Fractionné en côte", resume: "6 × 3 min", zone: "Z4", dureeS: 3720, distanceM: 9800, deniveleM: 410 },
+  { sport: "trail", titre: "Sortie longue en sentier", resume: "18 km · 650 m D+", zone: "Z2", dureeS: 8100, distanceM: 18000, deniveleM: 650 },
   { sport: "muscu", titre: "Gainage et mobilité", resume: "30 min", dureeS: 1800, distanceM: 0, deniveleM: 0 },
   { sport: "repos", titre: "Repos actif", resume: "Marche, étirements", dureeS: 0, distanceM: 0, deniveleM: 0 },
   { sport: "trail", titre: "Sortie facile", resume: "10 km · Z2", zone: "Z2", dureeS: 3900, distanceM: 10000, deniveleM: 120 },

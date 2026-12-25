@@ -1,0 +1,190 @@
+import "server-only";
+import { supabaseServeur } from "@/lib/supabase/serveur";
+import type { Jetons } from "./oauth";
+import type { DepotSeances } from "./synchro";
+
+const MAX_ESSAIS = 3;
+/** Une synchro plus vieille que ça a planté : on reprend le verrou. */
+const VERROU_MS = 5 * 60_000;
+
+function verifier(error: { message: string } | null, action: string): void {
+  if (error) throw new Error(`${action} : ${error.message}`);
+}
+
+export type EtatConnexion = {
+  connecteLe: string;
+  derniereSynchro: string | null;
+  derniereErreur: string | null;
+};
+
+export async function lireEtat(): Promise<EtatConnexion | null> {
+  const { data, error } = await supabaseServeur()
+    .from("connexion_coros")
+    .select("connecte_le, derniere_synchro, derniere_erreur")
+    .maybeSingle();
+  verifier(error, "Lecture de la connexion COROS");
+  return data
+    ? {
+        connecteLe: data.connecte_le,
+        derniereSynchro: data.derniere_synchro,
+        derniereErreur: data.derniere_erreur,
+      }
+    : null;
+}
+
+const colonnesJetons = (j: Jetons) => ({
+  emetteur: j.emetteur,
+  client_id: j.clientId,
+  jeton_acces: j.acces,
+  jeton_renouvellement: j.renouvellement,
+  expire_le: j.expireLe.toISOString(),
+});
+
+/** Nouvelle connexion : remplace l'ancienne et ses échecs. */
+export async function creerConnexion(jetons: Jetons): Promise<void> {
+  const base = supabaseServeur();
+  const { error } = await base.from("connexion_coros").upsert({
+    id: 1,
+    ...colonnesJetons(jetons),
+    connecte_le: new Date().toISOString(),
+    synchro_debut: null,
+    derniere_erreur: null,
+  });
+  verifier(error, "Enregistrement de la connexion COROS");
+  const echecs = await base.from("echecs_coros").delete().neq("activite_id", "");
+  verifier(echecs.error, "Remise à zéro des échecs COROS");
+}
+
+export async function garderJetons(jetons: Jetons): Promise<void> {
+  const { error } = await supabaseServeur()
+    .from("connexion_coros")
+    .update(colonnesJetons(jetons))
+    .eq("id", 1);
+  verifier(error, "Renouvellement de la connexion COROS");
+}
+
+export async function supprimerConnexion(): Promise<void> {
+  const { error } = await supabaseServeur().from("connexion_coros").delete().eq("id", 1);
+  verifier(error, "Suppression de la connexion COROS");
+}
+
+/**
+ * Réserve la synchro et renvoie les jetons ; null si une autre est en cours.
+ * Le verrou protège aussi le jeton de renouvellement, qui ne sert qu'une fois.
+ */
+export async function prendreVerrou(): Promise<Jetons | null> {
+  const maintenant = Date.now();
+  const { data, error } = await supabaseServeur()
+    .from("connexion_coros")
+    .update({ synchro_debut: new Date(maintenant).toISOString() })
+    .eq("id", 1)
+    .or(`synchro_debut.is.null,synchro_debut.lt.${new Date(maintenant - VERROU_MS).toISOString()}`)
+    .select("emetteur, client_id, jeton_acces, jeton_renouvellement, expire_le")
+    .maybeSingle();
+  verifier(error, "Verrou de la synchro COROS");
+  return data
+    ? {
+        emetteur: data.emetteur,
+        clientId: data.client_id,
+        acces: data.jeton_acces,
+        renouvellement: data.jeton_renouvellement,
+        expireLe: new Date(data.expire_le),
+      }
+    : null;
+}
+
+export async function rendreVerrou(erreur: string | null): Promise<void> {
+  const { error } = await supabaseServeur()
+    .from("connexion_coros")
+    .update({
+      synchro_debut: null,
+      derniere_erreur: erreur,
+      ...(erreur ? {} : { derniere_synchro: new Date().toISOString() }),
+    })
+    .eq("id", 1);
+  verifier(error, "Fin de la synchro COROS");
+}
+
+export function depotSeances(): DepotSeances {
+  const base = supabaseServeur();
+  return {
+    async idsAIgnorer() {
+      const [seances, echecs] = await Promise.all([
+        base
+          .from("seances")
+          .select("source_id")
+          .eq("source", "coros")
+          .order("debut", { ascending: false })
+          .limit(1000),
+        base.from("echecs_coros").select("activite_id").gte("essais", MAX_ESSAIS),
+      ]);
+      verifier(seances.error, "Lecture des séances");
+      verifier(echecs.error, "Lecture des échecs COROS");
+      return new Set([
+        ...(seances.data ?? []).map((s) => String(s.source_id)),
+        ...(echecs.data ?? []).map((e) => String(e.activite_id)),
+      ]);
+    },
+
+    async enregistrer(activite, fit, octets) {
+      const sport = await base.from("sports").select("id").eq("code", fit.sport).single();
+      verifier(sport.error, "Lecture du sport");
+
+      const [annee, mois] = fit.debut.toISOString().split("-");
+      const chemin = `${annee}/${mois}/${fit.sha256}.fit`;
+      const stockage = await base.storage
+        .from("fichiers-fit")
+        .upload(chemin, octets, { contentType: "application/octet-stream", upsert: true });
+      verifier(stockage.error, "Rangement du fichier FIT");
+
+      const seance = await base
+        .from("seances")
+        .insert({
+          debut: fit.debut.toISOString(),
+          sport_id: sport.data?.id,
+          titre: activite.nom,
+          duree_s: fit.dureeS,
+          distance_m: fit.distanceM,
+          denivele_positif_m: fit.denivelePositifM,
+          denivele_negatif_m: fit.deniveleNegatifM,
+          fc_moyenne: fit.fcMoyenne,
+          fc_max: fit.fcMax,
+          calories_kcal: fit.caloriesKcal,
+          source: "coros",
+          source_id: activite.id,
+        })
+        .select("id")
+        .single();
+      verifier(seance.error, "Ajout de la séance");
+
+      const fichier = await base.from("fichiers_fit").insert({
+        seance_id: seance.data?.id,
+        chemin_stockage: chemin,
+        taille_octets: octets.byteLength,
+        sha256: fit.sha256,
+        donnees: fit.details,
+      });
+      if (fichier.error) {
+        // Sans son fichier, la séance ne serait jamais réimportée : on l'enlève.
+        await base.from("seances").delete().eq("id", seance.data?.id);
+        verifier(fichier.error, "Ajout du fichier FIT");
+      }
+    },
+
+    async noterEchec(id, message) {
+      const ancien = await base
+        .from("echecs_coros")
+        .select("essais")
+        .eq("activite_id", id)
+        .maybeSingle();
+      verifier(ancien.error, "Lecture des échecs COROS");
+      const { error } = await base.from("echecs_coros").upsert({
+        activite_id: id,
+        essais: (ancien.data?.essais ?? 0) + 1,
+        message: message.slice(0, 500),
+        dernier_essai: new Date().toISOString(),
+      });
+      verifier(error, "Suivi des échecs COROS");
+    },
+  };
+}

@@ -1,0 +1,59 @@
+import "server-only";
+import {
+  depotSeances,
+  garderJetons,
+  lireEtat,
+  prendreVerrou,
+  rendreVerrou,
+} from "./depot";
+import { clientMcp } from "./mcp";
+import { AutorisationRefusee, renouveler, type Jetons } from "./oauth";
+import { synchroniserSeances, type BilanSynchro } from "./synchro";
+
+const JOUR_MS = 86_400_000;
+/** Les jetons durent environ 30 jours : on les renouvelle avant la fin. */
+const MARGE_RENOUVELLEMENT_MS = 7 * JOUR_MS;
+const INTERVALLE_AUTO_MS = 60 * 60_000;
+
+export type ResultatSynchro =
+  | ({ etat: "ok" } & BilanSynchro)
+  | { etat: "non_connecte" | "en_cours" | "recente" }
+  | { etat: "erreur"; message: string };
+
+/** `auto` : ne refait rien si la dernière synchro a moins d'une heure. */
+export async function synchroniser({ auto }: { auto: boolean }): Promise<ResultatSynchro> {
+  const etat = await lireEtat();
+  if (!etat) return { etat: "non_connecte" };
+  const age = Date.now() - Date.parse(etat.derniereSynchro ?? "1970-01-01");
+  if (auto && age < INTERVALLE_AUTO_MS) return { etat: "recente" };
+
+  const jetons = await prendreVerrou();
+  if (!jetons) return { etat: "en_cours" };
+  let erreur: string | null = "Synchro interrompue.";
+  try {
+    const { emetteur, acces } = await rafraichir(jetons);
+    const bilan = await synchroniserSeances(clientMcp(emetteur, acces), depotSeances());
+    erreur = null;
+    return { etat: "ok", ...bilan };
+  } catch (e) {
+    erreur = e instanceof Error ? e.message : String(e);
+    console.error("Synchro COROS :", erreur);
+    return { etat: "erreur", message: erreur };
+  } finally {
+    await rendreVerrou(erreur);
+  }
+}
+
+async function rafraichir(jetons: Jetons): Promise<Jetons> {
+  const reste = jetons.expireLe.getTime() - Date.now();
+  if (reste > MARGE_RENOUVELLEMENT_MS) return jetons;
+  try {
+    const nouveaux = await renouveler(jetons);
+    await garderJetons(nouveaux);
+    return nouveaux;
+  } catch (e) {
+    // Refusé en avance, mais l'ancien jeton marche encore : on continue.
+    if (e instanceof AutorisationRefusee && reste > 60_000) return jetons;
+    throw e;
+  }
+}
