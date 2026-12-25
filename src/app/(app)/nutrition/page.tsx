@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Nutrition" };
 export default async function PageNutrition() {
   const { typeJournee, cible, mange, repas, astuce } = await lireJournee();
   const macros = [
-    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "orange" },
-    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "moutarde" },
-    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "bleu" },
+    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "marine" },
+    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "taupe" },
+    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "sable" },
   ];
   return (
     <>
@@ -67,7 +67,7 @@ export default async function PageNutrition() {
 
         <div className="pile pile--large">
           <section className="carte carte--pleine">
-            <div className="bandeau fond-moutarde">
+            <div className="bandeau fond-marine">
               <h2>Repas du jour</h2>
               <span>{nombre(mange.kcal)} kcal</span>
             </div>
@@ -75,7 +75,7 @@ export default async function PageNutrition() {
               <LigneRepas key={r.type} repas={r} />
             ))}
           </section>
-          <section className="carte carte--bleu carte--ligne">
+          <section className="carte carte--moutarde carte--ligne">
             <h2>Astuce</h2>
             <p>{astuce}</p>
           </section>

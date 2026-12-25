@@ -11,6 +11,9 @@
   --rouge: #c8441c;
   --moutarde: #f2b33d;
   --bleu: #2c6fb7;
+  /* Crème foncé, pour les repères des chiffres qui ne comparent pas des sports. */
+  --taupe: #96897a;
+  --sable: #dccba6;
 
   --contour: 2.5px solid var(--marine);
   --pointille: 2px dashed var(--marine);
@@ -224,6 +227,16 @@ h2,
 .fond-rouge {
   background: var(--rouge);
 }
+.fond-marine {
+  background: var(--marine);
+  color: var(--creme);
+}
+.fond-taupe {
+  background: var(--taupe);
+}
+.fond-sable {
+  background: var(--sable);
+}
 .fond-raye {
   background: repeating-linear-gradient(135deg, var(--orange) 0 10px, var(--moutarde) 10px 20px);
 }
@@ -410,11 +423,20 @@ h2,
   gap: 12px;
 }
 .conseil-ecart {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .conseils-legende {
   padding: 12px 16px;
+}
+.conseil-signe {
+  display: flex;
+  padding: 2px;
+  border: 2px solid var(--marine);
+  border-radius: 99px;
 }
 
 .pastille {
@@ -428,11 +450,9 @@ h2,
   font-size: 11px;
   text-transform: uppercase;
 }
-.pastille.fond-orange {
-  background: var(--orange);
-}
-.pastille.fond-moutarde {
-  background: var(--moutarde);
+.pastille.fond-marine {
+  background: var(--marine);
+  color: var(--creme);
 }
 
 .medaille {
@@ -444,15 +464,13 @@ h2,
   height: 86px;
   border: var(--contour);
   border-radius: 50%;
-  background: var(--moutarde);
-  box-shadow:
-    inset 0 0 0 6px var(--papier),
-    inset 0 0 0 8.5px var(--marine);
+  background: var(--marine);
+  color: var(--creme);
+  box-shadow: inset 0 0 0 6px var(--papier);
 }
 .medaille--grande {
   width: 104px;
   height: 104px;
-  background: var(--orange);
 }
 .medaille--grande .chiffre {
   font-size: 40px;
@@ -839,7 +857,7 @@ input:focus-visible + .interrupteur-piste {
 }
 .colonne-nom--active {
   font-weight: 800;
-  text-decoration: underline 3px var(--orange);
+  text-decoration: underline 3px var(--marine);
   text-underline-offset: 3px;
 }
 .colonnes--serrees {

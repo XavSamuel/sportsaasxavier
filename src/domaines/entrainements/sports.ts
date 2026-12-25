@@ -11,6 +11,8 @@ export type TypeJour = CodeSport | "repos";
 
 /** Couleurs du système de design : voir design/systeme/systeme-retro.md. */
 export type Ton = "orange" | "moutarde" | "bleu" | "creme";
+/** Chiffres qui ne comparent pas des sports : marine pour la valeur, sable pour le repère. */
+export type TonNeutre = "marine" | "taupe" | "sable";
 
 export const NOMS_SPORT: Record<TypeJour, string> = {
   trail: "Trail",

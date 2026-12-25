@@ -44,14 +44,14 @@ export type Constat = {
   geste: Geste | null;
 };
 
-/** `part` : longueur de la barre, de 0 à 100. */
-export type Barre = { nom: string; valeur: string; part: number };
+/** `part` : longueur de la barre, de 0 à 100. `sport` : la barre compare des sports. */
+export type Barre = { nom: string; valeur: string; part: number; sport?: CodeSport };
 
 /** Barres à la même échelle, la plus grande au bout. */
-export function comparer(barres: { nom: string; valeur: string; mesure: number }[]): Barre[] {
+export function comparer(barres: (Omit<Barre, "part"> & { mesure: number })[]): Barre[] {
   const max = Math.max(...barres.map((b) => b.mesure));
-  return barres.map(({ nom, valeur, mesure }) => ({
-    nom, valeur, part: max > 0 ? Math.round((mesure / max) * 100) : 0,
+  return barres.map(({ mesure, ...barre }) => ({
+    ...barre, part: max > 0 ? Math.round((mesure / max) * 100) : 0,
   }));
 }
 

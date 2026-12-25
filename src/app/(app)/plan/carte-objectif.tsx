@@ -20,7 +20,7 @@ export function CarteObjectif({ aujourdhui }: { aujourdhui: string }) {
   if (!parcours.accepte) {
     return (
       <div className="pile">
-        <section className="carte carte--moutarde carte--ligne">
+        <section className="carte carte--ligne">
           <Kettlebell />
           <div>
             <h2 style={{ fontSize: 22 }}>Pas encore d’objectif</h2>

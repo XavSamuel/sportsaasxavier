@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { Chiffre, Jauge, Legende } from "@/composants/base";
+import { Chiffre, Jauge } from "@/composants/base";
+import { IconeAlerte, IconeCoche } from "@/composants/icones";
 import type { Conseil } from "@/domaines/conseils/conseils";
 import { lireConseils } from "@/domaines/conseils/donnees";
 import type { Seance } from "@/domaines/entrainements/seance";
+import { TONS_SPORT } from "@/domaines/entrainements/sports";
 
 const TONS = {
-  attention: { nom: "À surveiller", ton: "orange" },
-  bravo: { nom: "Bravo", ton: "moutarde" },
-  repere: { nom: "Repère", ton: "creme" },
+  attention: { nom: "À surveiller", fond: "fond-marine", icone: <IconeAlerte /> },
+  bravo: { nom: "Bravo", fond: "fond-creme", icone: <IconeCoche taille={14} /> },
+  repere: { nom: "Repère", fond: "fond-creme", icone: null },
 } as const;
 
 /** Les chiffres de la semaine qui comptent, comparés à d'habitude. Sans IA. */
@@ -22,7 +24,7 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
   }
   return (
     <section className="carte carte--pleine large">
-      <div className="bandeau fond-orange">
+      <div className="bandeau fond-marine">
         <h2>Ton coach</h2>
       </div>
       <ul className="conseils">
@@ -30,7 +32,8 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
           <li key={c.sujet} className="conseil">
             <div className="conseil-tete">
               <Chiffre taille="l" valeur={c.valeur} unite={c.unite} etiquette={c.etiquette} />
-              <span className={`pastille conseil-ecart fond-${TONS[c.ton].ton}`}>
+              <span className={`pastille conseil-ecart ${TONS[c.ton].fond}`}>
+                {TONS[c.ton].icone}
                 {c.ecart ?? TONS[c.ton].nom}
                 {c.ecart ? <span className="lecteur-ecran"> ({TONS[c.ton].nom})</span> : null}
               </span>
@@ -41,7 +44,7 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
                   <span>{b.nom}</span>
                   <strong>{b.valeur}</strong>
                 </div>
-                <Jauge part={b.part} ton={i === 0 ? "orange" : i === 1 ? "bleu" : "moutarde"} />
+                <Jauge part={b.part} ton={b.sport ? TONS_SPORT[b.sport] : i === 0 ? "marine" : "sable"} />
               </div>
             ))}
             {c.action ? (
@@ -54,7 +57,14 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
       </ul>
       {conseils.length > 0 ? (
         <div className="conseils-legende">
-          <Legende entrees={Object.values(TONS)} />
+          <ul className="legende">
+            {[TONS.attention, TONS.bravo].map(({ nom, fond, icone }) => (
+              <li key={nom}>
+                <span aria-hidden="true" className={`conseil-signe ${fond}`}>{icone}</span>
+                {nom}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
     </section>

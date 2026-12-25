@@ -13,6 +13,20 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 | Accent 2, natation | Moutarde | #F2B33D |
 | Accent 3, muscu | Bleu | #2C6FB7 |
 
+### Règle d'usage dans les chiffres
+
+Dans un chiffre, un graphique ou une jauge, **une couleur vive veut dire un sport**, jamais autre chose.
+
+| Ce qu'on montre | Couleur |
+| --- | --- |
+| Séances, temps par sport, calendrier | Couleur du sport (à pied : orange, natation et vélo : moutarde, muscu : bleu) |
+| Valeur actuelle : récup, VFC, sommeil, volume, macros, coach | Marine |
+| Repère ou passé auquel on la compare | Sable `#DCCBA6` (intermédiaire : taupe `#96897A`) |
+| À surveiller, bravo | Pastille avec un signe (`!` sur marine, coche sur crème), pas une couleur |
+| Bandeau de carte | Couleur du sport si la carte parle d'une séance, sinon marine |
+
+Le moutarde sert aussi aux boutons secondaires et à la sélection. Au plus une carte pleine moutarde par écran. Les rayures, les objets et les ombres gardent toute la palette.
+
 - Rayures : 3 bandes horizontales orange, moutarde, bleu (7 px sous l'en-tête, 4 px au-dessus de la barre d'onglets).
 - Texte sur orange ou moutarde : marine. Texte sur bleu ou marine : crème. Pas de texte blanc ni crème sur orange (contraste insuffisant).
 
@@ -27,9 +41,9 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 - Bouton principal : fond marine, texte crème en majuscules, ombre décalée orange 3 px.
 - Bouton secondaire : fond moutarde, texte marine.
 - Sélection (segments, puces) : moutarde ; choix fort : orange.
-- Bandeau de carte : fond plein de couleur avec texte en étiquette.
+- Bandeau de carte : fond plein, marine ou couleur du sport, avec texte en étiquette.
 - Séparateurs internes : pointillés marine 2 px.
-- Barres et jauges : contour marine, remplissage couleur ; rayures diagonales orange et moutarde pour les progressions et le dénivelé.
+- Barres et jauges : contour marine, remplissage couleur ; rayures diagonales orange et moutarde pour la progression vers l'objectif, à la couleur du sport pour le dénivelé.
 - Cibles tactiles : 44 px minimum.
 
 ## Objets vintage (SVG en trait marine 3 px, aplats)

@@ -44,6 +44,10 @@ export const IconeNutrition = () => (
 export const IconeSante = () => (
   <Icone><path d="M12 20 Q3 13 4 8 Q5 4 9 4 Q11 4 12 7 Q13 4 15 4 Q19 4 20 8 Q21 13 12 20 Z" /></Icone>
 );
+export const IconeAlerte = () => (
+  <Icone taille={14} trait={3.5}><path d="M12 4 V13 M12 19.5 V20" /></Icone>
+);
+
 export const IconeCoche = ({ taille = 16 }: { taille?: number }) => (
   <Icone taille={taille} trait={4}><path d="M5 13 L10 18 L19 7" /></Icone>
 );

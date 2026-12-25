@@ -65,7 +65,7 @@ export function Mois({
       <ul className="legende">
         {(["faite", "prevue", "manquee"] as const).map((statut) => (
           <li key={statut}>
-            <span aria-hidden="true" className={`puce cal-marque--${statut} fond-orange`} />
+            <span aria-hidden="true" className={`puce cal-marque--${statut} fond-marine`} />
             {NOMS_STATUT[statut]}
           </li>
         ))}

@@ -6,7 +6,6 @@ import { Colonnes, Tendance } from "@/composants/graphiques";
 import { Chaussette } from "@/composants/objets";
 import type { Seance } from "@/domaines/entrainements/seance";
 import { lireSeances } from "@/domaines/entrainements/seances";
-import type { Ton } from "@/domaines/entrainements/sports";
 import { lirePesees, lireSante } from "@/domaines/sante/mesures";
 import { lireRecuperation } from "@/domaines/sante/recuperation";
 import { derniere, ecartHabitude, moyenne, type EtatSante, type Mesure } from "@/domaines/sante/serie";
@@ -63,8 +62,8 @@ async function Forme() {
       <CarteRecuperation mesure={derniere(sante.recuperation)} aujourdhui={aujourdhui} />
 
       <div className="duo">
-        <CarteMesure nom="VFC" unite="ms" serie={sante.vfcMs} ton="orange" aujourdhui={aujourdhui} />
-        <CarteMesure nom="FC repos" unite="bpm" serie={sante.fcRepos} ton="bleu" aujourdhui={aujourdhui} />
+        <CarteMesure nom="VFC" unite="ms" serie={sante.vfcMs} aujourdhui={aujourdhui} />
+        <CarteMesure nom="FC repos" unite="bpm" serie={sante.fcRepos} aujourdhui={aujourdhui} />
       </div>
 
       <CarteSommeil serie={sante.sommeilMin} aujourdhui={aujourdhui} />
@@ -91,7 +90,6 @@ function CartePoids({ pesees }: { pesees: Mesure[] }) {
       {pesees.length > 1 ? (
         <Tendance
           valeurs={pesees.map((m) => m.valeur)}
-          ton="moutarde"
           description={`Poids, de ${poids(pesees[0].valeur)} à ${poids(pesees[pesees.length - 1].valeur)}`}
         />
       ) : null}
@@ -151,7 +149,7 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
               cle: j.date,
               etiquette: j.jour.initiale,
               hauteur: j.minutes === null ? 0 : proportion(j.minutes, max),
-              ton: "bleu",
+              ton: j.date === nuit.date ? "marine" : "sable",
               fantome: j.minutes === null,
               active: j.date === aujourdhui,
             }))}
@@ -168,13 +166,11 @@ function CarteMesure({
   nom,
   unite,
   serie,
-  ton,
   aujourdhui,
 }: {
   nom: string;
   unite: string;
   serie: Mesure[];
-  ton: Exclude<Ton, "creme">;
   aujourdhui: string;
 }) {
   const mesure = derniere(serie);
@@ -197,7 +193,6 @@ function CarteMesure({
           {serie.length > 1 ? (
             <Tendance
               valeurs={serie.map((m) => m.valeur)}
-              ton={ton}
               description={`${nom} sur 28 jours, de ${serie[0].valeur} à ${mesure.valeur} ${unite}`}
             />
           ) : null}

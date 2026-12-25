@@ -6,6 +6,7 @@ import { ProfilDenivele } from "@/composants/graphiques";
 import { Chrono, Espadrille, Haltere } from "@/composants/objets";
 import type { Seance, Tour } from "@/domaines/entrainements/seance";
 import { lireSeance } from "@/domaines/entrainements/seances";
+import { TONS_SPORT } from "@/domaines/entrainements/sports";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { ajouterJours, dateCourte } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
@@ -53,7 +54,7 @@ async function Detail({ params }: { params: PageProps<"/seances/[id]">["params"]
         {seance.profil.length > 0 ? (
           <section className="carte">
             <h2 className="titre-section">Profil</h2>
-            <ProfilDenivele altitudes={seance.profil} distanceM={seance.distanceM} />
+            <ProfilDenivele altitudes={seance.profil} distanceM={seance.distanceM} ton={TONS_SPORT[seance.sport]} />
           </section>
         ) : null}
         {seance.tours.length > 0 ? <Tours tours={seance.tours} sport={seance.sport} /> : null}
@@ -90,7 +91,7 @@ function Resume({ seance }: { seance: Seance }) {
 function Tours({ tours, sport }: { tours: Tour[]; sport: Seance["sport"] }) {
   return (
     <section className="carte carte--pleine">
-      <div className="bandeau fond-bleu">
+      <div className={`bandeau fond-${TONS_SPORT[sport]}`}>
         <h2>Tours</h2>
       </div>
       <table className="tableau">

@@ -120,7 +120,7 @@ function varie(ctx: Contexte): Constat | null {
       familles
         .map((f) => {
           const dureeS = somme(semaine.filter((s) => famille(s.sport) === f).map((s) => s.dureeS));
-          return { nom: nomFamille(f), valeur: heuresMinutes(dureeS), mesure: dureeS };
+          return { nom: nomFamille(f), sport: f, valeur: heuresMinutes(dureeS), mesure: dureeS };
         })
         .sort((a, b) => b.mesure - a.mesure),
     ),

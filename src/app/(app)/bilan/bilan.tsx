@@ -70,7 +70,7 @@ function CarteBilan({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: st
   const { nombre } = totaux(jours);
   return (
     <section className="carte carte--pleine large">
-      <div className="bandeau fond-bleu">
+      <div className="bandeau fond-marine">
         <h2>Bilan de la semaine</h2>
         <span>{nombre > 1 ? `${nombre} séances` : `${nombre} séance`}</span>
       </div>
