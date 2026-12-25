@@ -10,7 +10,8 @@ export function proportion(valeur: number, max: number): number {
 
 /**
  * Place une série de gauche à droite ; un point seul est centré. Une série plate
- * est tracée à mi-hauteur, sauf si l'appelant fixe `min` : elle part alors du bas.
+ * est tracée à mi-hauteur. Si l'appelant fixe `min`, l'échelle va de `min` (en bas)
+ * au maximum (en haut) : un parcours plat à 100 m remplit donc le profil.
  */
 export function placerPoints(
   valeurs: number[],
