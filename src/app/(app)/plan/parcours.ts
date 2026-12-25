@@ -11,7 +11,7 @@ import type { Objectif } from "@/domaines/plans/objectif";
 export type Preferences = {
   joursParSemaine: "3" | "4" | "5" | "6";
   /** Rangs des jours impossibles : 0 = lundi. */
-  joursExclus: number[];
+  joursExclus: readonly number[];
   plusLongue: "moins_10" | "10_20" | "20_30" | "30_plus" | null;
   jourLongue: "samedi" | "dimanche";
   natation: boolean;
@@ -23,7 +23,7 @@ export type Ajustements = {
   intensite: number;
   volume: number;
   picLongueKm: "28" | "32" | "35";
-  contraintes: string[];
+  contraintes: readonly string[];
 };
 
 export type Parcours = {
