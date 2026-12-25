@@ -19,8 +19,8 @@ notification. Vercel gratuit ne permet qu’une tâche planifiée par jour.
   bouton des réglages, et chaque nuit. Elle remplace la tâche horaire prévue.
 - Historique de 90 jours, 15 séances par synchro. Une activité sans fichier
   lisible est abandonnée après 3 essais ; reconnecter la montre remet à zéro.
-- Les jetons COROS sont dans la table `connexion_coros`, lisible par le serveur
-  seulement. Un verrou évite deux synchros en même temps : le jeton de
+- Les jetons COROS sont chiffrés dans la table `connexion_coros`, avec une clé
+  tirée de `SESSION_SECRET` : changer ce secret oblige à reconnecter la montre. Un verrou évite deux synchros en même temps : le jeton de
   renouvellement change à chaque usage.
 
 ## Conséquences

@@ -147,6 +147,15 @@ describe("synchro des séances", () => {
     expect(echecs).toEqual(["480123456789012345"]);
   });
 
+  it("ne prend pas un fichier trop gros pour un quota", async () => {
+    const { depot, echecs } = preparer();
+    const refuser = outil(() => {
+      throw new ErreurOutil("File size exceeds what this tool can return");
+    });
+    expect(await synchroniserSeances(refuser, depot)).toMatchObject({ restantes: 0, echecs: 2 });
+    expect(echecs).toHaveLength(2);
+  });
+
   it("s'arrête au quota sans blâmer les séances", async () => {
     const { depot, echecs } = preparer();
     const quota = outil(() => {

@@ -10,7 +10,7 @@
 
 const encodeur = new TextEncoder();
 
-function secret(): string {
+export function secret(): string {
   const valeur = process.env.SESSION_SECRET;
   if (!valeur || valeur.length < 32) {
     throw new Error(

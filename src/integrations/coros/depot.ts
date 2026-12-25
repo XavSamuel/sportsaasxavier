@@ -1,4 +1,5 @@
 import "server-only";
+import { chiffrer, dechiffrer } from "@/lib/acces/coffre";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Jetons } from "./oauth";
 import type { DepotSeances } from "./synchro";
@@ -35,14 +36,16 @@ export async function lireEtat(): Promise<EtatConnexion | null> {
 const colonnesJetons = (j: Jetons) => ({
   emetteur: j.emetteur,
   client_id: j.clientId,
-  jeton_acces: j.acces,
-  jeton_renouvellement: j.renouvellement,
+  jeton_acces: chiffrer(j.acces),
+  jeton_renouvellement: chiffrer(j.renouvellement),
   expire_le: j.expireLe.toISOString(),
 });
 
 /** Nouvelle connexion : remplace l'ancienne et ses échecs. */
 export async function creerConnexion(jetons: Jetons): Promise<void> {
   const base = supabaseServeur();
+  const echecs = await base.from("echecs_coros").delete().neq("activite_id", "");
+  verifier(echecs.error, "Remise à zéro des échecs COROS");
   const { error } = await base.from("connexion_coros").upsert({
     id: 1,
     ...colonnesJetons(jetons),
@@ -51,8 +54,6 @@ export async function creerConnexion(jetons: Jetons): Promise<void> {
     derniere_erreur: null,
   });
   verifier(error, "Enregistrement de la connexion COROS");
-  const echecs = await base.from("echecs_coros").delete().neq("activite_id", "");
-  verifier(echecs.error, "Remise à zéro des échecs COROS");
 }
 
 export async function garderJetons(jetons: Jetons): Promise<void> {
@@ -82,15 +83,20 @@ export async function prendreVerrou(): Promise<Jetons | null> {
     .select("emetteur, client_id, jeton_acces, jeton_renouvellement, expire_le")
     .maybeSingle();
   verifier(error, "Verrou de la synchro COROS");
-  return data
-    ? {
-        emetteur: data.emetteur,
-        clientId: data.client_id,
-        acces: data.jeton_acces,
-        renouvellement: data.jeton_renouvellement,
-        expireLe: new Date(data.expire_le),
-      }
-    : null;
+  if (!data) return null;
+  try {
+    return {
+      emetteur: data.emetteur,
+      clientId: data.client_id,
+      acces: dechiffrer(data.jeton_acces),
+      renouvellement: dechiffrer(data.jeton_renouvellement),
+      expireLe: new Date(data.expire_le),
+    };
+  } catch {
+    const message = "Jetons COROS illisibles : reconnecte la montre.";
+    await rendreVerrou(message);
+    throw new Error(message);
+  }
 }
 
 export async function rendreVerrou(erreur: string | null): Promise<void> {
@@ -112,7 +118,8 @@ export function depotSeances(): DepotSeances {
       const [seances, echecs] = await Promise.all([
         base
           .from("seances")
-          .select("source_id")
+          // Une séance sans son fichier (import interrompu) sera reprise.
+          .select("source_id, fichiers_fit!inner(id)")
           .eq("source", "coros")
           .order("debut", { ascending: false })
           .limit(1000),
@@ -139,20 +146,23 @@ export function depotSeances(): DepotSeances {
 
       const seance = await base
         .from("seances")
-        .insert({
-          debut: fit.debut.toISOString(),
-          sport_id: sport.data?.id,
-          titre: activite.nom,
-          duree_s: fit.dureeS,
-          distance_m: fit.distanceM,
-          denivele_positif_m: fit.denivelePositifM,
-          denivele_negatif_m: fit.deniveleNegatifM,
-          fc_moyenne: fit.fcMoyenne,
-          fc_max: fit.fcMax,
-          calories_kcal: fit.caloriesKcal,
-          source: "coros",
-          source_id: activite.id,
-        })
+        .upsert(
+          {
+            debut: fit.debut.toISOString(),
+            sport_id: sport.data?.id,
+            titre: activite.nom,
+            duree_s: fit.dureeS,
+            distance_m: fit.distanceM,
+            denivele_positif_m: fit.denivelePositifM,
+            denivele_negatif_m: fit.deniveleNegatifM,
+            fc_moyenne: fit.fcMoyenne,
+            fc_max: fit.fcMax,
+            calories_kcal: fit.caloriesKcal,
+            source: "coros",
+            source_id: activite.id,
+          },
+          { onConflict: "source,source_id" },
+        )
         .select("id")
         .single();
       verifier(seance.error, "Ajout de la séance");
@@ -164,11 +174,7 @@ export function depotSeances(): DepotSeances {
         sha256: fit.sha256,
         donnees: fit.details,
       });
-      if (fichier.error) {
-        // Sans son fichier, la séance ne serait jamais réimportée : on l'enlève.
-        await base.from("seances").delete().eq("id", seance.data?.id);
-        verifier(fichier.error, "Ajout du fichier FIT");
-      }
+      verifier(fichier.error, "Ajout du fichier FIT");
     },
 
     async noterEchec(id, message) {

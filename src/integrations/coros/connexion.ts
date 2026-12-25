@@ -27,7 +27,12 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
   const age = Date.now() - Date.parse(etat.derniereSynchro ?? "1970-01-01");
   if (auto && age < INTERVALLE_AUTO_MS) return { etat: "recente" };
 
-  const jetons = await prendreVerrou();
+  let jetons: Jetons | null;
+  try {
+    jetons = await prendreVerrou();
+  } catch (e) {
+    return { etat: "erreur", message: e instanceof Error ? e.message : String(e) };
+  }
   if (!jetons) return { etat: "en_cours" };
   let erreur: string | null = "Synchro interrompue.";
   try {
