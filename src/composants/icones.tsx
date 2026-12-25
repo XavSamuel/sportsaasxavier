@@ -67,3 +67,10 @@ export const IconeCodeBarres = () => (
     <path d="M3 7 V4 H6 M18 4 H21 V7 M21 17 V20 H18 M6 20 H3 V17 M7 8 V16 M10 8 V16 M13 8 V16 M16 8 V16" />
   </Icone>
 );
+export const IconeReglages = () => (
+  <Icone>
+    <path d="M4 7 H20 M4 17 H20" />
+    <circle cx="9" cy="7" r="2.5" fill="var(--marine)" />
+    <circle cx="15" cy="17" r="2.5" fill="var(--marine)" />
+  </Icone>
+);

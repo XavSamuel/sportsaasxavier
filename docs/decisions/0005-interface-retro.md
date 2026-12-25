@@ -32,4 +32,4 @@ création de plans et la nutrition ne sont pas encore construites.
 ## À faire quand les données seront branchées
 
 - Remplacer les fichiers `exemples.ts`.
-- Passer `DONNEES_EXEMPLE` à `false` dans `src/composants/base.tsx`.
+- Passer `exemple={false}` à l’`Entete` de l’écran.

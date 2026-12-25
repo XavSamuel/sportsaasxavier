@@ -36,11 +36,6 @@ export async function lireSemaine(
   });
 }
 
-/** Variation de la charge par rapport à la semaine d'avant, en %. */
-export async function lireVariationCharge(): Promise<number> {
-  return 8;
-}
-
 export type PlanPropose = {
   volumes: { hauteur: number; phase: "base" | "developpement" | "affutage" }[];
   premiereSemaine: { rang: number; sport: TypeJour; titre: string }[];

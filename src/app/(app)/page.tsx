@@ -1,26 +1,26 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Attente, Barre, Chiffre, Entete, Legende, Recuperation } from "@/composants/base";
-import { ActionAVenir } from "@/composants/controles";
-import { Colonnes } from "@/composants/graphiques";
+import { Attente, Chiffre, Entete, Recuperation } from "@/composants/base";
 import { Chrono } from "@/composants/objets";
+import type { Seance } from "@/domaines/entrainements/seance";
+import { lireSeances } from "@/domaines/entrainements/seances";
+import { joursFaits } from "@/domaines/entrainements/semaine";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
-import { lireJournee } from "@/domaines/nutrition/exemples";
-import { lireSemaine } from "@/domaines/plans/exemples";
-import { totauxSemaine, type JourDeSemaine } from "@/domaines/plans/semaine";
-import { lireRecuperation, lireSante } from "@/domaines/sante/exemples";
+import { lireSante } from "@/domaines/sante/mesures";
+import { lireRecuperation } from "@/domaines/sante/recuperation";
+import { derniere, type EtatSante } from "@/domaines/sante/serie";
 import { lireAujourdhui } from "@/lib/aujourdhui";
-import { JOURS, dateLongue, lundiDe, numeroSemaine, rangDuJour } from "@/lib/dates";
-import { heuresLongues, heuresMinutes, nombre } from "@/lib/formats";
-import { proportion } from "@/lib/geometrie";
+import { dateCourte, dateLongue, lundiDe, numeroSemaine, rangDuJour } from "@/lib/dates";
+import { heuresLongues, heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { Bilan } from "./bilan/bilan";
+import { ColonnesSemaine, TotauxSemaine } from "./semaine-faite";
 
 export default function PageAccueil() {
   return (
     <Suspense
       fallback={
         <>
-          <Entete titre="Salut Xavier !" objet={<Chrono />} />
+          <Entete titre="Salut Xavier !" objet={<Chrono />} exemple={false} />
           <Attente />
         </>
       }
@@ -35,40 +35,35 @@ async function Accueil() {
   // Le dimanche, l'accueil devient le bilan : c'est le moment de planifier.
   if (rangDuJour(aujourdhui) === 6) return <Bilan aujourdhui={aujourdhui} />;
 
-  const [semaine, sante, journee] = await Promise.all([
-    lireSemaine(lundiDe(aujourdhui), aujourdhui),
-    lireSante(),
-    lireJournee(),
-  ]);
-  const duJour = semaine[rangDuJour(aujourdhui)];
-  const totaux = totauxSemaine(semaine);
-  const { cible, mange } = journee;
+  let seances: Seance[];
+  let sante: EtatSante;
+  try {
+    [seances, sante] = await Promise.all([lireSeances(), lireSante(aujourdhui)]);
+  } catch (e) {
+    console.error("Accueil :", e);
+    return (
+      <>
+        <Entete surtitre={dateLongue(aujourdhui)} titre="Salut Xavier !" objet={<Chrono />} exemple={false} />
+        <div className="ecran-corps">
+          <p className="note large">La base de données ne répond pas. Réessaie dans un instant.</p>
+          <Link href="/reglages" className="lien">Réglages</Link>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
-      <Entete surtitre={dateLongue(aujourdhui)} titre="Salut Xavier !" objet={<Chrono />} />
+      <Entete surtitre={dateLongue(aujourdhui)} titre="Salut Xavier !" objet={<Chrono />} exemple={false} />
       <div className="ecran-corps">
-        <SeanceDuJour seance={duJour} />
+        <DerniereSeance seance={seances[0]} aujourdhui={aujourdhui} />
 
         <div className="duo">
-          <Link href="/sante" className="carte" style={{ textDecoration: "none" }}>
-            <span className="etiquette">Récup</span>
-            <Recuperation score={sante.recuperation} />
-            <strong>{lireRecuperation(sante.recuperation).titre}</strong>
-            <span className="discret">
-              VFC {sante.vfcMs.at(-1)} ms · FC repos {sante.fcRepos.at(-1)} · Sommeil{" "}
-              {heuresLongues(sante.sommeilMin.at(-1) ?? 0)}
-            </span>
-          </Link>
+          <CarteRecuperation sante={sante} aujourdhui={aujourdhui} />
           <Link href="/nutrition" className="carte" style={{ textDecoration: "none" }}>
             <span className="etiquette">Carburant</span>
-            <span className="chiffre chiffre--l">
-              {nombre(Math.max(0, cible.kcal - mange.kcal))}
-            </span>
-            <span className="discret">kcal restantes sur {nombre(cible.kcal)}</span>
-            <Barre nom="Protéines" valeur={mange.proteinesG} cible={cible.proteinesG} unite="g" ton="orange" />
-            <Barre nom="Glucides" valeur={mange.glucidesG} cible={cible.glucidesG} unite="g" ton="moutarde" />
-            <Barre nom="Lipides" valeur={mange.lipidesG} cible={cible.lipidesG} unite="g" ton="bleu" />
+            <strong>Pas encore branché</strong>
+            <span className="discret">Tes repas et tes macros viendront ici.</span>
           </Link>
         </div>
 
@@ -77,20 +72,7 @@ async function Accueil() {
             <h2 className="titre-section">Cette semaine</h2>
             <span className="etiquette">Sem. {numeroSemaine(aujourdhui)}</span>
           </div>
-          <div className="trio">
-            <Chiffre taille="s" valeur={nombre(totaux.distanceM / 1000, 1)} unite="km" etiquette="Distance" />
-            <Chiffre taille="s" valeur={heuresMinutes(totaux.dureeS)} etiquette="Temps" />
-            <Chiffre taille="s" valeur={nombre(totaux.deniveleM)} unite="m" etiquette="D+" />
-          </div>
-          <SemaineEnColonnes semaine={semaine} />
-          <Legende
-            entrees={[
-              { nom: "Trail", ton: "orange" },
-              { nom: "Natation", ton: "moutarde" },
-              { nom: "Muscu", ton: "bleu" },
-            ]}
-          />
-          <p className="discret">En pointillé : prévu, pas encore fait.</p>
+          <SemaineEnCours seances={seances} aujourdhui={aujourdhui} />
         </section>
 
         <div className="rangee large">
@@ -102,70 +84,90 @@ async function Accueil() {
   );
 }
 
-function SeanceDuJour({ seance }: { seance: JourDeSemaine }) {
-  const nomSport = NOMS_SPORT[seance.sport];
+function SemaineEnCours({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: string }) {
+  const jours = joursFaits(seances, lundiDe(aujourdhui));
+  if (jours.every((j) => j.seances.length === 0)) {
+    return <p>Pas encore de séance cette semaine.</p>;
+  }
+  return (
+    <>
+      <TotauxSemaine jours={jours} />
+      <ColonnesSemaine jours={jours} aujourdhui={aujourdhui} />
+    </>
+  );
+}
+
+function DerniereSeance({ seance, aujourdhui }: { seance?: Seance; aujourdhui: string }) {
+  if (!seance) {
+    return (
+      <section className="carte large">
+        <h2 className="titre-section">Aucune séance pour l’instant</h2>
+        <p>Connecte ta montre COROS pour voir tes séances ici.</p>
+        <Link href="/reglages" className="lien">Ouvrir les réglages</Link>
+      </section>
+    );
+  }
+  const { distance, unite } = mesures(seance.sport, seance.dureeS, seance.distanceM);
   return (
     <section className="carte carte--pleine large">
       <div className={`bandeau fond-${TONS_SPORT[seance.sport]}`}>
-        <span>{seance.sport === "repos" ? "Aujourd’hui" : "Séance du jour"}</span>
+        <span>{seance.date === aujourdhui ? "Fait aujourd’hui" : "Dernière séance"}</span>
         <span className="pastille">
-          {nomSport}
-          {seance.zone ? ` · ${seance.zone}` : null}
+          {NOMS_SPORT[seance.sport]}
+          {seance.date === aujourdhui ? null : ` · ${dateCourte(seance.date)}`}
         </span>
       </div>
       <div className="carte-corps">
         <h2>{seance.titre}</h2>
-        {seance.sport === "repos" ? (
-          <p>{seance.resume}</p>
-        ) : (
-          <div className="trio">
-            {seance.distanceM > 0 ? (
-              <Chiffre valeur={nombre(seance.distanceM / 1000, 1)} unite="km" etiquette="Distance" />
-            ) : null}
-            <Chiffre valeur={heuresMinutes(seance.dureeS)} etiquette="Durée" />
-            {seance.deniveleM > 0 ? (
-              <Chiffre valeur={nombre(seance.deniveleM)} unite="m" etiquette="Dénivelé" />
-            ) : null}
-          </div>
-        )}
-        <div className="actions">
-          {seance.sport === "muscu" ? (
-            <Link href="/seances/muscu" className="bouton">
-              Commencer
-            </Link>
-          ) : seance.sport !== "repos" ? (
-            <ActionAVenir message="Pas encore branché : l’envoi à la montre arrive avec la connexion COROS.">
-              Envoyer à la montre
-            </ActionAVenir>
+        <div className="trio">
+          {seance.distanceM > 0 ? (
+            <Chiffre valeur={distance} unite={unite} etiquette="Distance" />
           ) : null}
-          <Link href="/plan" className="bouton bouton--second">
-            Voir le plan
-          </Link>
+          <Chiffre valeur={heuresMinutes(seance.dureeS)} etiquette="Durée" />
+          {seance.deniveleM > 0 ? (
+            <Chiffre valeur={nombre(seance.deniveleM)} unite="m" etiquette="Dénivelé" />
+          ) : null}
+        </div>
+        <div className="actions">
+          <Link href={`/seances/${seance.id}`} className="bouton">Voir la séance</Link>
+          <Link href="/seances" className="bouton bouton--second">Toutes mes séances</Link>
         </div>
       </div>
     </section>
   );
 }
 
-function SemaineEnColonnes({ semaine }: { semaine: JourDeSemaine[] }) {
-  const max = Math.max(...semaine.map((j) => j.dureeS));
-  const description = semaine
-    .map((j, i) => {
-      const etat = j.statut === "faite" ? "fait" : j.statut === "sautee" ? "sauté" : "prévu";
-      return `${JOURS[i].nom} : ${NOMS_SPORT[j.sport]} ${heuresMinutes(j.dureeS)}, ${etat}`;
-    })
-    .join(" ; ");
+function CarteRecuperation({ sante, aujourdhui }: { sante: EtatSante; aujourdhui: string }) {
+  const recuperation = derniere(sante.recuperation);
+  const vfc = derniere(sante.vfcMs);
+  const fcRepos = derniere(sante.fcRepos);
+  const sommeil = derniere(sante.sommeilMin);
+  // Une mesure d'un autre jour le dit : elle ne décrit pas la forme d'aujourd'hui.
+  const quand = (date: string) => (date === aujourdhui ? "" : ` (${dateCourte(date)})`);
+  const details = [
+    vfc && `VFC ${vfc.valeur} ms${quand(vfc.date)}`,
+    fcRepos && `FC repos ${fcRepos.valeur}${quand(fcRepos.date)}`,
+    sommeil && `Sommeil ${heuresLongues(sommeil.valeur)}${quand(sommeil.date)}`,
+  ].filter(Boolean);
   return (
-    <Colonnes
-      description={`Temps d’entraînement par jour. ${description}`}
-      colonnes={semaine.map((j, i) => ({
-        cle: j.date,
-        etiquette: JOURS[i].initiale,
-        hauteur: proportion(j.dureeS, max),
-        ton: TONS_SPORT[j.sport],
-        fantome: j.statut !== "faite" || j.dureeS === 0,
-        active: j.statut === "aujourdhui",
-      }))}
-    />
+    <Link href="/sante" className="carte" style={{ textDecoration: "none" }}>
+      <span className="etiquette">Récup</span>
+      {recuperation ? (
+        <>
+          <Recuperation score={recuperation.valeur} />
+          <strong>
+            {lireRecuperation(recuperation.valeur).titre}
+            {quand(recuperation.date)}
+          </strong>
+        </>
+      ) : null}
+      {details.length > 0 ? <span className="discret">{details.join(" · ")}</span> : null}
+      {!recuperation && details.length === 0 ? (
+        <>
+          <strong>Pas encore de mesure</strong>
+          <span className="discret">Elles arrivent avec la synchro COROS.</span>
+        </>
+      ) : null}
+    </Link>
   );
 }

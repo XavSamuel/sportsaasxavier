@@ -12,7 +12,7 @@ export type ActiviteCoros = {
 };
 
 /** Le texte arrive parfois encodé en JSON (« "Sport Records…\n…" »). */
-function decoder(brut: string): string {
+export function decoder(brut: string): string {
   const texte = brut.trim();
   if (!texte.startsWith('"')) return texte;
   try {

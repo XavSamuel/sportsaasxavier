@@ -12,7 +12,7 @@ export default function PageBilan() {
     <Suspense
       fallback={
         <>
-          <Entete titre="Ton bilan" objet={<Chrono />} />
+          <Entete titre="Ton bilan" objet={<Chrono />} exemple={false} />
           <Attente />
         </>
       }

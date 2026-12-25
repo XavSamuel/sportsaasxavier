@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  depotSante,
   depotSeances,
   garderJetons,
   lireEtat,
@@ -8,6 +9,7 @@ import {
 } from "./depot";
 import { clientMcp } from "./mcp";
 import { AutorisationRefusee, renouveler, type Jetons } from "./oauth";
+import { synchroniserSante, type BilanSante } from "./sante";
 import { synchroniserSeances, type BilanSynchro } from "./synchro";
 
 const JOUR_MS = 86_400_000;
@@ -16,7 +18,7 @@ const MARGE_RENOUVELLEMENT_MS = 7 * JOUR_MS;
 const INTERVALLE_AUTO_MS = 60 * 60_000;
 
 export type ResultatSynchro =
-  | ({ etat: "ok" } & BilanSynchro)
+  | ({ etat: "ok"; sante: BilanSante | null } & BilanSynchro)
   | { etat: "non_connecte" | "en_cours" | "recente" }
   | { etat: "erreur"; message: string };
 
@@ -37,9 +39,21 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
   let erreur: string | null = "Synchro interrompue.";
   try {
     const { emetteur, acces } = await rafraichir(jetons);
-    const bilan = await synchroniserSeances(clientMcp(emetteur, acces), depotSeances());
+    const client = clientMcp(emetteur, acces);
+    // En même temps, pour tenir dans la minute que Vercel accorde. La santé peut
+    // échouer sans bloquer les séances.
+    const [seances, sante] = await Promise.allSettled([
+      synchroniserSeances(client.appeler, depotSeances()),
+      synchroniserSante(client, depotSante()),
+    ]);
+    if (sante.status === "rejected") console.error("Synchro santé COROS :", sante.reason);
+    if (seances.status === "rejected") throw seances.reason;
     erreur = null;
-    return { etat: "ok", ...bilan };
+    return {
+      etat: "ok",
+      ...seances.value,
+      sante: sante.status === "fulfilled" ? sante.value : null,
+    };
   } catch (e) {
     erreur = e instanceof Error ? e.message : String(e);
     console.error("Synchro COROS :", erreur);

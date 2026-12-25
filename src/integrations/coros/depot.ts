@@ -2,6 +2,7 @@ import "server-only";
 import { chiffrer, dechiffrer } from "@/lib/acces/coffre";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Jetons } from "./oauth";
+import type { DepotSante } from "./sante";
 import type { DepotSeances } from "./synchro";
 
 const MAX_ESSAIS = 3;
@@ -115,6 +116,34 @@ export async function rendreVerrou(erreur: string | null): Promise<void> {
     })
     .eq("id", 1);
   verifier(error, "Fin de la synchro COROS");
+}
+
+export function depotSante(): DepotSante {
+  const base = supabaseServeur();
+  return {
+    async enregistrer(jours) {
+      const { data, error } = await base
+        .from("mesures_sante")
+        .select("date, vfc_ms, fc_repos, sommeil_min, score_recuperation")
+        .eq("source", "coros")
+        .in("date", jours.map((j) => j.date));
+      verifier(error, "Lecture des mesures de santé");
+      const connus = new Map((data ?? []).map((l) => [l.date, l]));
+      const lignes = jours.map((j) => {
+        const connu = connus.get(j.date);
+        return {
+          date: j.date,
+          source: "coros",
+          vfc_ms: j.vfcMs ?? connu?.vfc_ms ?? null,
+          fc_repos: j.fcRepos ?? connu?.fc_repos ?? null,
+          sommeil_min: j.sommeilMin ?? connu?.sommeil_min ?? null,
+          score_recuperation: j.recuperation ?? connu?.score_recuperation ?? null,
+        };
+      });
+      const ajout = await base.from("mesures_sante").upsert(lignes, { onConflict: "date,source" });
+      verifier(ajout.error, "Ajout des mesures de santé");
+    },
+  };
 }
 
 export function depotSeances(): DepotSeances {
