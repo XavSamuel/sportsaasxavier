@@ -37,36 +37,37 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
   }
 
   return (
-    <div className="connexion">
+    <div className="ecran-corps ecran-corps--etroit">
       {cleDisponible ? (
         <>
-          <button type="button" onClick={entrerAvecCle} disabled={cleEnCours}>
+          <button type="button" className="bouton" onClick={entrerAvecCle} disabled={cleEnCours}>
             {cleEnCours ? "Vérification…" : "Entrer avec Face ID / Touch ID"}
           </button>
           {erreurCle ? (
-            <p role="alert" className="connexion-erreur">
+            <p role="alert" className="erreur">
               {erreurCle}
             </p>
           ) : null}
-          <p className="connexion-ou">ou</p>
+          <p className="etiquette">ou avec ton code</p>
         </>
       ) : null}
 
-      <form action={action} className="connexion-formulaire">
-        <label htmlFor="code">Code d’accès</label>
+      <form action={action} className="carte">
+        <label htmlFor="code" className="question">Code d’accès</label>
         <input
           id="code"
+          className="saisie"
           name="code"
           type="password"
           autoComplete="current-password"
           required
         />
         {suite ? <input type="hidden" name="suite" value={suite} /> : null}
-        <button type="submit" disabled={enCours}>
+        <button type="submit" className="bouton" disabled={enCours}>
           {enCours ? "Vérification…" : "Entrer"}
         </button>
         {etat.erreur ? (
-          <p role="alert" className="connexion-erreur">
+          <p role="alert" className="erreur">
             {etat.erreur}
           </p>
         ) : null}

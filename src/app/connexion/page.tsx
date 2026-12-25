@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Rayures } from "@/composants/base";
+import { Haltere } from "@/composants/objets";
 import { FormulaireConnexion } from "./formulaire";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -17,8 +19,18 @@ async function Formulaire({
 
 export default function PageConnexion({ searchParams }: PageProps<"/connexion">) {
   return (
-    <main className="page-centree">
-      <h1>Sport</h1>
+    <main className="connexion">
+      <div className="entete">
+        <div className="entete-ligne">
+          <div className="entete-textes">
+            <h1>Sport</h1>
+          </div>
+          <div className="entete-objet">
+            <Haltere />
+          </div>
+        </div>
+        <Rayures />
+      </div>
       <Suspense fallback={<FormulaireConnexion />}>
         <Formulaire searchParams={searchParams} />
       </Suspense>

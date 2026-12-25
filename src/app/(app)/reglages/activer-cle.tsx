@@ -5,7 +5,7 @@ import { startRegistration } from "@simplewebauthn/browser";
 import {
   debuterEnregistrementCle,
   terminerEnregistrementCle,
-} from "./connexion/actions";
+} from "@/app/connexion/actions";
 import { useCleAccesDisponible } from "@/lib/acces/support-cle";
 
 /** Bouton pour activer Face ID / Touch ID sur l'appareil en cours. */
@@ -41,11 +41,11 @@ export function ActiverCle() {
   }
 
   return (
-    <div className="activer-cle">
-      <button type="button" onClick={activer} disabled={enCours}>
+    <div className="pile">
+      <button type="button" className="bouton" onClick={activer} disabled={enCours}>
         {enCours ? "Activation…" : "Activer Face ID / Touch ID"}
       </button>
-      {message ? <p role="status">{message}</p> : null}
+      {message ? <p role="status" className="note">{message}</p> : null}
     </div>
   );
 }
