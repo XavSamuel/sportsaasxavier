@@ -811,6 +811,14 @@ input:focus-visible + .interrupteur-piste {
   gap: 3px;
   height: 104px;
 }
+/* Un long plan : les contours mangeraient les barres. */
+.colonnes--serrees:has(> :nth-child(27)) {
+  gap: 1px;
+}
+.colonnes--serrees:has(> :nth-child(27)) .colonne-barre {
+  border-width: 1px;
+  border-radius: 2px;
+}
 
 .legende {
   display: flex;

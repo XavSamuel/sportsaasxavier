@@ -3,7 +3,7 @@ import { dateValide } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { lireNombre } from "./objectif";
 
-/** Séance planifiée, à la main ou plus tard par un plan. 0 = non précisé. */
+/** Séance planifiée, à la main ou par un plan. 0 = non précisé. */
 export type SeancePrevue = {
   id: string;
   date: string;
@@ -15,9 +15,11 @@ export type SeancePrevue = {
   details: string;
   /** Cochée à la main (la montre, elle, est lue dans les séances faites). */
   faite: boolean;
+  /** Vient d'un plan et n'a pas été modifiée à la main. */
+  duPlan?: boolean;
 };
 
-export type ContenuPrevue = Omit<SeancePrevue, "id" | "faite">;
+export type ContenuPrevue = Omit<SeancePrevue, "id" | "faite" | "duPlan">;
 
 export type SaisiePrevue = {
   sport: string;

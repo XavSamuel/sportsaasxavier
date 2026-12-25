@@ -1,9 +1,18 @@
 # Plans
 
-Calendrier d’entraînement, prévu contre réalisé. Tables : `seances_prevues`,
-`plans` (pas encore utilisée).
+Calendrier d’entraînement, prévu contre réalisé, et plans vers un objectif.
+Tables : `seances_prevues`, `plans`.
 
 - `prevue.ts` : une séance prévue, lecture et contrôle du formulaire.
 - `prevues.ts` : lecture et écriture dans la base (serveur seulement).
 - `calendrier.ts` : associe chaque jour les séances prévues et faites.
-- `objectif.ts` : objectif de course. `exemples.ts` : plan proposé d’exemple.
+- `objectif.ts` : une course, ou garder la forme.
+- `reglages.ts` : ce que Xavier choisit pour son plan, et leurs bornes.
+- `niveau.ts` : point de départ, mesuré sur les vraies séances.
+- `demande.ts` : rassemble tout pour un plan (jours occupés, date de début).
+- `generer.ts` : construit le plan, avec ses garde-fous ; `gabarits.ts` écrit le
+  contenu des séances.
+- `verifier.ts` : relit le plan terminé avant de l’enregistrer.
+- `plans.ts` : plan en cours, dans la base (serveur seulement).
+
+Voir `docs/decisions/0010-plans-generes.md`.
