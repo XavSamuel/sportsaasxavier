@@ -3,8 +3,10 @@ import { chiffrer, dechiffrer } from "@/lib/acces/coffre";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Jetons } from "./oauth";
 import type { DepotSante } from "./sante";
-import type { DepotSeances } from "./synchro";
+import type { DepotRelecture, DepotSeances } from "./synchro";
 
+/** Le coach regarde environ 90 jours : inutile de relire plus loin. */
+const JOURS_RELECTURE = 100;
 const MAX_ESSAIS = 3;
 /** Une synchro plus vieille que ça a planté : on reprend le verrou. */
 const VERROU_MS = 5 * 60_000;
@@ -226,6 +228,33 @@ export function depotSeances(): DepotSeances {
         dernier_essai: new Date().toISOString(),
       });
       verifier(error, "Suivi des échecs COROS");
+    },
+  };
+}
+
+export function depotRelecture(): DepotRelecture {
+  const base = supabaseServeur();
+  return {
+    async aRelire() {
+      const depuis = new Date(Date.now() - JOURS_RELECTURE * 86_400_000).toISOString();
+      const { data, error } = await base
+        .from("fichiers_fit")
+        .select("id, chemin_stockage, donnees, seances!inner(debut)")
+        .gte("seances.debut", depuis)
+        .order("id");
+      verifier(error, "Lecture des fichiers FIT");
+      return (data ?? [])
+        .filter((f) => !f.donnees?.tempsFc)
+        .map((f) => ({ id: f.id as number, chemin: f.chemin_stockage as string }));
+    },
+    async lireFichier(chemin) {
+      const { data, error } = await base.storage.from("fichiers-fit").download(chemin);
+      verifier(error, "Lecture d'un fichier FIT");
+      return new Uint8Array(await data!.arrayBuffer());
+    },
+    async completer(id, details) {
+      const { error } = await base.from("fichiers_fit").update({ donnees: details }).eq("id", id);
+      verifier(error, "Mise à jour d'un fichier FIT");
     },
   };
 }

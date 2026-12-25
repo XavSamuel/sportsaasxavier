@@ -12,6 +12,7 @@ import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "../plan/carte-objectif";
 import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
+import { Coach } from "./coach";
 import { Ressenti } from "./ressenti";
 
 /** Bilan de la semaine : c'est aussi l'accueil du dimanche. */
@@ -37,7 +38,12 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
           <ProgrammeDuJour aujourdhui={aujourdhui} />
         </Suspense>
         {seances ? (
-          <CarteBilan seances={seances} aujourdhui={aujourdhui} />
+          <>
+            <CarteBilan seances={seances} aujourdhui={aujourdhui} />
+            <Suspense fallback={<div className="attente large" />}>
+              <Coach seances={seances} aujourdhui={aujourdhui} />
+            </Suspense>
+          </>
         ) : (
           <p className="note large">La base de données ne répond pas. Réessaie dans un instant.</p>
         )}

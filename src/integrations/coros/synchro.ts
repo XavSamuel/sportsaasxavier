@@ -13,7 +13,7 @@ const MAX_ACTIVITES = 200;
 /** COROS permet 50 fichiers par 24 h : on étale le rattrapage de l'historique. */
 const MAX_IMPORTS = 15;
 /** Au-delà, on s'arrête : la suite viendra à la prochaine synchro. */
-const BUDGET_MS = 40_000;
+export const BUDGET_MS = 40_000;
 const DELAI_FICHIER_MS = 20_000;
 const TOUS_LES_SPORTS = 65535;
 
@@ -22,6 +22,13 @@ export type DepotSeances = {
   idsAIgnorer(): Promise<Set<string>>;
   enregistrer(activite: ActiviteCoros, fit: ActiviteFit, octets: Uint8Array): Promise<void>;
   noterEchec(id: string, message: string): Promise<void>;
+};
+
+/** Fichiers déjà importés, à relire pour y ajouter un nouveau calcul. */
+export type DepotRelecture = {
+  aRelire(): Promise<{ id: number; chemin: string }[]>;
+  lireFichier(chemin: string): Promise<Uint8Array>;
+  completer(id: number, details: ActiviteFit["details"]): Promise<void>;
 };
 
 export type BilanSynchro = { ajoutees: number; restantes: number; echecs: number };
@@ -84,6 +91,25 @@ export async function synchroniserSeances(
     bilan.restantes--;
   }
   return bilan;
+}
+
+/**
+ * Relit les fichiers gardés dans l'app, sans rien redemander à COROS. S'arrête à
+ * `fin` : la suite viendra à la prochaine synchro.
+ */
+export async function relireFichiers(
+  depot: DepotRelecture,
+  fin: number,
+  maintenant = () => Date.now(),
+): Promise<void> {
+  for (const { id, chemin } of await depot.aRelire()) {
+    if (maintenant() > fin) return;
+    try {
+      await depot.completer(id, lireFit(await depot.lireFichier(chemin)).details);
+    } catch (e) {
+      console.error(`Relecture du fichier ${id} :`, e);
+    }
+  }
 }
 
 const parleDeQuota = (texte: string) =>

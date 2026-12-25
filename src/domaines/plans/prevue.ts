@@ -112,6 +112,37 @@ export function versSaisie(p: ContenuPrevue): SaisiePrevue {
   };
 }
 
+/** Adresse du formulaire d'ajout, déjà rempli. Rien n'est enregistré avant la validation. */
+export function lienNouvelle(
+  p: Pick<ContenuPrevue, "date" | "sport" | "titre" | "details"> & { minutes: number },
+): string {
+  const { minutes, ...reste } = p;
+  return `/plan/seance/nouvelle?${new URLSearchParams({ ...reste, minutes: String(minutes) })}`;
+}
+
+/** Lit l'adresse ci-dessus ; null si elle ne propose pas de séance. */
+export function lireProposition(
+  parametres: Record<string, string | string[] | undefined>,
+  date: string,
+): SaisiePrevue | null {
+  const lire = (nom: string) => {
+    const valeur = parametres[nom];
+    return typeof valeur === "string" ? valeur : "";
+  };
+  const sport = lire("sport");
+  if (!estSport(sport)) return null;
+  const minutes = lireFacultatif(lire("minutes"), 600) ?? 0;
+  return versSaisie({
+    date,
+    sport,
+    titre: lire("titre").slice(0, 120),
+    dureeS: Math.round(minutes) * 60,
+    distanceM: 0,
+    deniveleM: 0,
+    details: lire("details").slice(0, 2000),
+  });
+}
+
 /** « 18 km · 2:15 · 650 m D+ » ; vide si rien n'est précisé. */
 export function resumer(
   s: Pick<SeancePrevue, "sport" | "dureeS" | "distanceM" | "deniveleM">,

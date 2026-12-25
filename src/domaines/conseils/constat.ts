@@ -1,0 +1,86 @@
+import type { Seance, TempsFc } from "@/domaines/entrainements/seance";
+import type { CodeSport } from "@/domaines/entrainements/sports";
+import type { JourCalendrier } from "@/domaines/plans/calendrier";
+import { ajouterJours } from "@/lib/dates";
+
+/** Tout ce que les règles regardent, déjà lu dans la base. */
+export type Contexte = {
+  aujourdhui: string;
+  /** Séances faites, environ 90 jours. */
+  seances: Seance[];
+  /** Temps par fréquence cardiaque, par id de séance. Absent = pas encore relu. */
+  tempsFc: Map<string, TempsFc>;
+  /** Calendrier : les 4 dernières semaines et les 7 jours qui viennent. */
+  jours: JourCalendrier[];
+};
+
+export type SeanceProposee = {
+  sport: CodeSport;
+  titre: string;
+  minutes: number;
+  details: string;
+};
+
+/** Ce qu'une règle propose ; le jour est choisi plus tard. */
+export type Geste = { ajouter: SeanceProposee } | Lien;
+export type Lien = { nom: string; href: string };
+
+export type Constat = {
+  sujet: "charge" | "intensite" | "progression" | "equilibre";
+  /** À corriger, bonne nouvelle, ou simple repère. */
+  ton: "attention" | "bravo" | "repere";
+  /** Le plus grand passe en premier. */
+  poids: number;
+  titre: string;
+  texte: string;
+  /** Les chiffres derrière le constat. */
+  preuve: string;
+  geste: Geste;
+};
+
+/** Séances des `jours` jours qui finissent à `fin`, compris. */
+export const fenetre = (seances: Seance[], fin: string, jours: number) => {
+  const debut = ajouterJours(fin, 1 - jours);
+  return seances.filter((s) => s.date >= debut && s.date <= fin);
+};
+
+export const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
+
+export function mediane(valeurs: number[]): number {
+  const triees = [...valeurs].sort((a, b) => a - b);
+  const milieu = Math.floor(triees.length / 2);
+  return triees.length % 2 ? triees[milieu] : (triees[milieu - 1] + triees[milieu]) / 2;
+}
+
+const A_PIED: readonly CodeSport[] = ["trail", "course", "randonnee"];
+export const aPied = (s: { sport: CodeSport }) => A_PIED.includes(s.sport);
+export const enCourant = (s: { sport: CodeSport }) => s.sport === "trail" || s.sport === "course";
+
+/** Trail ou course, selon ce qui est le plus fréquent ces 4 dernières semaines. */
+export function sportDeCourse({ seances, aujourdhui }: Contexte): CodeSport {
+  const recentes = fenetre(seances, aujourdhui, 28).filter(enCourant);
+  const trails = recentes.filter((s) => s.sport === "trail").length;
+  return trails * 2 >= recentes.length ? "trail" : "course";
+}
+
+export const VOIR_SEMAINE: Lien = { nom: "Planifier la semaine prochaine", href: "/plan?semaine=prochaine" };
+
+export const sortieFacile = (sport: CodeSport, plafondFc?: number): Geste => ({
+  ajouter: {
+    sport,
+    titre: "Sortie facile",
+    minutes: 40,
+    details: plafondFc
+      ? `Reste sous ${plafondFc} bpm, même si ça veut dire marcher dans les côtes.`
+      : "Allure où tu peux parler en phrases complètes. Marche dans les côtes au besoin.",
+  },
+});
+
+export const cotes = (sport: CodeSport): Geste => ({
+  ajouter: {
+    sport,
+    titre: "Côtes courtes",
+    minutes: 45,
+    details: "15 min facile, 6 × 1 min en côte à bon rythme avec retour en marchant, 10 min facile.",
+  },
+});

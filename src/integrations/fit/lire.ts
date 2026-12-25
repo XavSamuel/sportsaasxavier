@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { Decoder, Stream } from "@garmin/fitsdk";
 import type { CodeSport } from "@/domaines/entrainements/sports";
-import type { DetailsSeance, Tour } from "@/domaines/entrainements/seance";
+import type { DetailsSeance, TempsFc, Tour } from "@/domaines/entrainements/seance";
 
 export type ActiviteFit = {
   sha256: string;
@@ -81,6 +81,7 @@ export function lireFit(octets: Uint8Array): ActiviteFit {
     details: {
       profil: tracerProfil(messages.recordMesgs ?? []),
       tours: lireTours(messages.lapMesgs ?? []),
+      tempsFc: compterTempsFc(messages.recordMesgs ?? []),
     },
   };
 }
@@ -104,6 +105,23 @@ export function tracerProfil(records: Point[]): number[] {
     while (i < points.length - 1 && points[i].distance < cible) i++;
     return Math.round(points[i].altitude - bas);
   });
+}
+
+/** Au-delà de cet écart entre deux points, la montre était en pause. */
+const PAUSE_S = 10;
+
+/** Secondes passées à chaque fréquence cardiaque, sans les pauses. */
+export function compterTempsFc(records: { timestamp?: unknown; heartRate?: number }[]): TempsFc {
+  const temps: TempsFc = {};
+  for (let i = 0; i < records.length - 1; i++) {
+    const { timestamp, heartRate } = records[i];
+    const suivant = records[i + 1].timestamp;
+    const fc = nombre(heartRate);
+    if (!(timestamp instanceof Date) || !(suivant instanceof Date) || !fc) continue;
+    const secondes = (suivant.getTime() - timestamp.getTime()) / 1000;
+    if (secondes > 0 && secondes <= PAUSE_S) temps[fc] = (temps[fc] ?? 0) + secondes;
+  }
+  return temps;
 }
 
 type TourFit = { totalDistance?: number; totalTimerTime?: number; avgHeartRate?: number };

@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  depotRelecture,
   depotSante,
   depotSeances,
   garderJetons,
@@ -10,7 +11,7 @@ import {
 import { clientMcp } from "./mcp";
 import { AutorisationRefusee, renouveler, type Jetons } from "./oauth";
 import { synchroniserSante, type BilanSante } from "./sante";
-import { synchroniserSeances, type BilanSynchro } from "./synchro";
+import { BUDGET_MS, relireFichiers, synchroniserSeances, type BilanSynchro } from "./synchro";
 
 const JOUR_MS = 86_400_000;
 /** Les jetons durent environ 30 jours : on les renouvelle avant la fin. */
@@ -37,6 +38,7 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
   }
   if (!jetons) return { etat: "en_cours" };
   let erreur: string | null = "Synchro interrompue.";
+  const debut = Date.now();
   try {
     const { emetteur, acces } = await rafraichir(jetons);
     const client = clientMcp(emetteur, acces);
@@ -49,6 +51,10 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
     ]);
     if (sante.status === "rejected") console.error("Synchro santé COROS :", sante.reason);
     if (seances.status === "rejected") throw seances.reason;
+    // Un calcul en retard ne doit pas faire passer la synchro pour ratée.
+    await relireFichiers(depotRelecture(), debut + BUDGET_MS).catch((e) =>
+      console.error("Relecture des fichiers :", e),
+    );
     erreur = null;
     return {
       etat: "ok",

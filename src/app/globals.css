@@ -388,6 +388,29 @@ h2,
   letter-spacing: 0.02em;
 }
 
+.conseils {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conseil {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+}
+.conseil + .conseil,
+.conseils + .conseil {
+  border-top: var(--pointille);
+}
+.conseil h3 {
+  font-size: 20px;
+}
+.conseil p {
+  max-width: 65ch;
+}
+
 .pastille {
   flex: none;
   padding: 3px 9px;
@@ -398,6 +421,12 @@ h2,
   font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
+}
+.pastille.fond-orange {
+  background: var(--orange);
+}
+.pastille.fond-moutarde {
+  background: var(--moutarde);
 }
 
 .medaille {

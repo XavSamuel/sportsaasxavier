@@ -3,7 +3,7 @@ import type { ActiviteFit } from "@/integrations/fit/lire";
 import { ErreurOutil, clientMcp, lireReponseRpc } from "@/integrations/coros/mcp";
 import { emetteurValide, renouveler, AutorisationRefusee } from "@/integrations/coros/oauth";
 import { lireActivites, lireAdresseFichier } from "@/integrations/coros/reponses";
-import { synchroniserSeances, type DepotSeances } from "@/integrations/coros/synchro";
+import { relireFichiers, synchroniserSeances, type DepotSeances } from "@/integrations/coros/synchro";
 import { fitDeTrail } from "./_fit";
 
 // Forme reconstituée d'après la documentation et les retours d'autres projets,
@@ -167,5 +167,30 @@ describe("synchro des séances", () => {
       echecs: 0,
     });
     expect(echecs).toEqual([]);
+  });
+});
+
+describe("relecture des fichiers gardés", () => {
+  const preparer = () => {
+    const completes: number[] = [];
+    return {
+      completes,
+      depot: {
+        aRelire: async () => [{ id: 1, chemin: "abime" }, { id: 2, chemin: "bon" }, { id: 3, chemin: "bon" }],
+        lireFichier: async (chemin: string) => (chemin === "bon" ? fitDeTrail() : new Uint8Array([1])),
+        completer: async (id: number) => void completes.push(id),
+      },
+    };
+  };
+  it("passe un fichier abîmé et complète les autres", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { depot, completes } = preparer();
+    await relireFichiers(depot, 10, () => 0);
+    expect(completes).toEqual([2, 3]);
+  });
+  it("s'arrête quand le temps est écoulé", async () => {
+    const { depot, completes } = preparer();
+    await relireFichiers(depot, 10, () => 11);
+    expect(completes).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lireFit, tracerProfil } from "@/integrations/fit/lire";
+import { compterTempsFc, lireFit, tracerProfil } from "@/integrations/fit/lire";
 import { DEBUT, fitDeTrail } from "./_fit";
 
 describe("lecture d'un fichier FIT", () => {
@@ -40,5 +40,12 @@ describe("lecture d'un fichier FIT", () => {
   it("ne trace rien sans distance ni altitude", () => {
     expect(tracerProfil([])).toEqual([]);
     expect(tracerProfil([{ distance: 0 }, { distance: 10 }])).toEqual([]);
+  });
+
+  it("compte le temps à chaque fréquence, sans les pauses", () => {
+    const point = (s: number, heartRate?: number) => ({ timestamp: new Date(s * 1000), heartRate });
+    expect(
+      compterTempsFc([point(0, 140), point(1, 140), point(3, 150), point(300, 120), point(301), point(302, 130)]),
+    ).toEqual({ "140": 3, "120": 1 });
   });
 });
