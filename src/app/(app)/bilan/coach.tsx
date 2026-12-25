@@ -24,7 +24,7 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
   }
   return (
     <section className="carte carte--pleine large">
-      <div className="bandeau fond-marine">
+      <div className="bandeau fond-orange">
         <h2>Ton coach</h2>
       </div>
       <ul className="conseils">
@@ -44,7 +44,7 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
                   <span>{b.nom}</span>
                   <strong>{b.valeur}</strong>
                 </div>
-                <Jauge part={b.part} ton={b.sport ? TONS_SPORT[b.sport] : i === 0 ? "marine" : "sable"} />
+                <Jauge part={b.part} ton={b.sport ? TONS_SPORT[b.sport] : i === 0 ? "valeur" : "repere"} />
               </div>
             ))}
             {c.action ? (

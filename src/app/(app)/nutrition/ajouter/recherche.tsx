@@ -35,7 +35,7 @@ export function RechercheAliment({
   }
 
   return (
-    <div className="ecran-corps ecran-corps--etroit">
+    <div className="ecran-corps ecran-corps--etroit theme-moutarde">
       <div className="actions recherche">
         <label className="recherche-champ">
           <IconeLoupe />
@@ -131,9 +131,9 @@ function AlimentChoisi({
   const macros = macrosPourPortion(aliment.pour100g, portionG);
   const tuiles = [
     { nom: "kcal", valeur: nombre(macros.kcal), ton: "" },
-    { nom: "Prot.", valeur: `${macros.proteinesG} g`, ton: "fond-marine" },
-    { nom: "Gluc.", valeur: `${macros.glucidesG} g`, ton: "fond-taupe" },
-    { nom: "Lip.", valeur: `${macros.lipidesG} g`, ton: "fond-sable" },
+    { nom: "Prot.", valeur: `${macros.proteinesG} g`, ton: "fond-valeur" },
+    { nom: "Gluc.", valeur: `${macros.glucidesG} g`, ton: "fond-milieu" },
+    { nom: "Lip.", valeur: `${macros.lipidesG} g`, ton: "fond-repere" },
   ];
   return (
     <section className="carte carte--accent">

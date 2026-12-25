@@ -66,9 +66,9 @@ export function Tendance({
 }
 
 const ANNEAUX = [
-  { cle: "proteinesG", nom: "protéines", rayon: 78, couleur: "var(--marine)" },
-  { cle: "glucidesG", nom: "glucides", rayon: 62, couleur: "var(--taupe)" },
-  { cle: "lipidesG", nom: "lipides", rayon: 46, couleur: "var(--sable)" },
+  { cle: "proteinesG", nom: "protéines", rayon: 78, couleur: "var(--valeur)" },
+  { cle: "glucidesG", nom: "glucides", rayon: 62, couleur: "var(--milieu)" },
+  { cle: "lipidesG", nom: "lipides", rayon: 46, couleur: "var(--repere)" },
 ] as const;
 
 export function AnneauxMacros({ mange, cible }: { mange: Macros; cible: Macros }) {

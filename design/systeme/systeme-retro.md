@@ -15,17 +15,18 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 
 ### Règle d'usage dans les chiffres
 
-Dans un chiffre, un graphique ou une jauge, **une couleur vive veut dire un sport**, jamais autre chose.
+**Un écran, une couleur.** Vive pour maintenant, claire pour avant ou pour la moyenne.
 
-| Ce qu'on montre | Couleur |
-| --- | --- |
-| Séances, temps par sport, calendrier | Couleur du sport (à pied : orange, natation et vélo : moutarde, muscu : bleu) |
-| Valeur actuelle : récup, VFC, sommeil, volume, macros, coach | Marine |
-| Repère ou passé auquel on la compare | Sable `#DCCBA6` (intermédiaire : taupe `#96897A`) |
-| À surveiller, bravo | Pastille avec un signe (`!` sur marine, coche sur crème), pas une couleur |
-| Bandeau de carte | Couleur du sport si la carte parle d'une séance, sinon marine |
+| Écran | Vive | Moyenne | Claire |
+| --- | --- | --- | --- |
+| Santé, récup | Bleu | `#7BA6D4` | `#B9D1EA` |
+| Bilan, coach | Orange | `#F09A70` | `#F8CDB3` |
+| Nutrition | Ocre `#D08A1A` | Moutarde | `#FAE0A3` |
 
-Le moutarde sert aussi aux boutons secondaires et à la sélection. Au plus une carte pleine moutarde par écran. Les rayures, les objets et les ombres gardent toute la palette.
+- Seule exception : les sports gardent toujours leur couleur (à pied orange, natation et vélo moutarde, muscu bleu), avec leur nom à côté.
+- À surveiller et bravo : un signe (`!`, coche), pas une couleur.
+- Tendances, textes et chiffres : marine. Pas de gris ni de beige pour les données.
+- Dans le code : `fond-valeur`, `fond-milieu`, `fond-repere`, et une classe `theme-*` sur l'écran.
 
 - Rayures : 3 bandes horizontales orange, moutarde, bleu (7 px sous l'en-tête, 4 px au-dessus de la barre d'onglets).
 - Texte sur orange ou moutarde : marine. Texte sur bleu ou marine : crème. Pas de texte blanc ni crème sur orange (contraste insuffisant).
@@ -41,7 +42,7 @@ Le moutarde sert aussi aux boutons secondaires et à la sélection. Au plus une 
 - Bouton principal : fond marine, texte crème en majuscules, ombre décalée orange 3 px.
 - Bouton secondaire : fond moutarde, texte marine.
 - Sélection (segments, puces) : moutarde ; choix fort : orange.
-- Bandeau de carte : fond plein, marine ou couleur du sport, avec texte en étiquette.
+- Bandeau de carte : fond plein, couleur de l'écran ou du sport, avec texte en étiquette.
 - Séparateurs internes : pointillés marine 2 px.
 - Barres et jauges : contour marine, remplissage couleur ; rayures diagonales orange et moutarde pour la progression vers l'objectif, à la couleur du sport pour le dénivelé.
 - Cibles tactiles : 44 px minimum.

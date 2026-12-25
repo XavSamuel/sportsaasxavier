@@ -102,7 +102,7 @@ function CarteRecuperation({ mesure, aujourdhui }: { mesure?: Mesure; aujourdhui
   if (!mesure) return null;
   const { titre, conseil } = lireRecuperation(mesure.valeur);
   return (
-    <section className="carte carte--moutarde carte--ligne large">
+    <section className="carte carte--bleu carte--ligne large">
       <Recuperation score={mesure.valeur} grande />
       <div>
         <h2>{titre}</h2>
@@ -149,7 +149,7 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
               cle: j.date,
               etiquette: j.jour.initiale,
               hauteur: j.minutes === null ? 0 : proportion(j.minutes, max),
-              ton: j.date === nuit.date ? "marine" : "sable",
+              ton: j.date === nuit.date ? "valeur" : "repere",
               fantome: j.minutes === null,
               active: j.date === aujourdhui,
             }))}

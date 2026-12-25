@@ -11,9 +11,11 @@
   --rouge: #c8441c;
   --moutarde: #f2b33d;
   --bleu: #2c6fb7;
-  /* Crème foncé, pour les repères des chiffres qui ne comparent pas des sports. */
-  --taupe: #96897a;
-  --sable: #dccba6;
+  /* Chiffres : la couleur de l'écran, vive pour maintenant, claire pour avant. */
+  --valeur: var(--bleu);
+  --sur-valeur: var(--papier);
+  --milieu: #7ba6d4;
+  --repere: #b9d1ea;
 
   --contour: 2.5px solid var(--marine);
   --pointille: 2px dashed var(--marine);
@@ -227,15 +229,31 @@ h2,
 .fond-rouge {
   background: var(--rouge);
 }
+.theme-orange {
+  --valeur: var(--orange);
+  --sur-valeur: var(--marine);
+  --milieu: #f09a70;
+  --repere: #f8cdb3;
+}
+.theme-moutarde {
+  --valeur: #d08a1a;
+  --sur-valeur: var(--marine);
+  --milieu: var(--moutarde);
+  --repere: #fae0a3;
+}
 .fond-marine {
   background: var(--marine);
   color: var(--creme);
 }
-.fond-taupe {
-  background: var(--taupe);
+.fond-valeur {
+  background: var(--valeur);
+  color: var(--sur-valeur);
 }
-.fond-sable {
-  background: var(--sable);
+.fond-milieu {
+  background: var(--milieu);
+}
+.fond-repere {
+  background: var(--repere);
 }
 .fond-raye {
   background: repeating-linear-gradient(135deg, var(--orange) 0 10px, var(--moutarde) 10px 20px);
@@ -464,13 +482,19 @@ h2,
   height: 86px;
   border: var(--contour);
   border-radius: 50%;
-  background: var(--marine);
-  color: var(--creme);
-  box-shadow: inset 0 0 0 6px var(--papier);
+  background: var(--valeur);
+  color: var(--sur-valeur);
+  box-shadow:
+    inset 0 0 0 6px var(--papier),
+    inset 0 0 0 8.5px var(--marine);
 }
 .medaille--grande {
   width: 104px;
   height: 104px;
+}
+.carte--bleu .medaille {
+  background: var(--papier);
+  color: var(--marine);
 }
 .medaille--grande .chiffre {
   font-size: 40px;

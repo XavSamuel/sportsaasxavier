@@ -37,7 +37,7 @@ export function CarteVolume({ seances, aujourdhui }: { seances: Seance[]; aujour
           cle: s.lundi,
           etiquette: String(Number(s.lundi.slice(8))),
           hauteur: proportion(s.dureeS, max),
-          ton: s === enCours ? "marine" : "sable",
+          ton: s === enCours ? "valeur" : "repere",
           fantome: s.dureeS === 0,
           active: s === enCours,
         }))}

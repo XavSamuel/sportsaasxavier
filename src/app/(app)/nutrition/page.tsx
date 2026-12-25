@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Nutrition" };
 export default async function PageNutrition() {
   const { typeJournee, cible, mange, repas, astuce } = await lireJournee();
   const macros = [
-    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "marine" },
-    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "taupe" },
-    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "sable" },
+    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "valeur" },
+    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "milieu" },
+    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "repere" },
   ];
   return (
     <>
@@ -30,7 +30,7 @@ export default async function PageNutrition() {
           </>
         }
       />
-      <div className="ecran-corps">
+      <div className="ecran-corps theme-moutarde">
         <div className="pile pile--large">
           <section className="carte carte--ligne" aria-label="Macros du jour">
             <AnneauxMacros mange={mange} cible={cible} />
@@ -67,7 +67,7 @@ export default async function PageNutrition() {
 
         <div className="pile pile--large">
           <section className="carte carte--pleine">
-            <div className="bandeau fond-marine">
+            <div className="bandeau fond-moutarde">
               <h2>Repas du jour</h2>
               <span>{nombre(mange.kcal)} kcal</span>
             </div>
@@ -75,7 +75,7 @@ export default async function PageNutrition() {
               <LigneRepas key={r.type} repas={r} />
             ))}
           </section>
-          <section className="carte carte--moutarde carte--ligne">
+          <section className="carte carte--ligne">
             <h2>Astuce</h2>
             <p>{astuce}</p>
           </section>
