@@ -26,6 +26,13 @@ export function ajouterJours(iso: string, jours: number): string {
   return enIso(new Date(enUtc(iso).getTime() + jours * JOUR_MS));
 }
 
+/** Vrai pour une date réelle écrite AAAA-MM-JJ : refuse « 2026-02-30 ». */
+export function dateValide(texte: string): boolean {
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(texte)) return false;
+  const date = enUtc(texte);
+  return !Number.isNaN(date.getTime()) && enIso(date) === texte;
+}
+
 /** Rang du jour dans la semaine : 0 = lundi, 6 = dimanche. */
 export function rangDuJour(iso: string): number {
   return (enUtc(iso).getUTCDay() + 6) % 7;
@@ -65,6 +72,17 @@ export function dateLongue(iso: string): string {
 /** « 24 déc. » */
 export function dateCourte(iso: string): string {
   return formater(iso, { day: "numeric", month: "short" });
+}
+
+/** « décembre 2026 » */
+export function moisLong(iso: string): string {
+  return formater(iso, { month: "long", year: "numeric" });
+}
+
+/** Premier jour du mois, décalé de `mois` mois. */
+export function debutDuMois(iso: string, mois = 0): string {
+  const date = enUtc(iso);
+  return enIso(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + mois, 1)));
 }
 
 export const JOURS = [

@@ -13,6 +13,7 @@ import { lireAujourdhui } from "@/lib/aujourdhui";
 import { dateCourte, dateLongue, lundiDe, numeroSemaine, rangDuJour } from "@/lib/dates";
 import { heuresLongues, heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { Bilan } from "./bilan/bilan";
+import { ProgrammeDuJour } from "./plan/programme-du-jour";
 import { ColonnesSemaine, TotauxSemaine } from "./semaine-faite";
 
 export default function PageAccueil() {
@@ -56,6 +57,9 @@ async function Accueil() {
     <>
       <Entete surtitre={dateLongue(aujourdhui)} titre="Salut Xavier !" objet={<Chrono />} exemple={false} />
       <div className="ecran-corps">
+        <Suspense fallback={null}>
+          <ProgrammeDuJour aujourdhui={aujourdhui} />
+        </Suspense>
         <DerniereSeance seance={seances[0]} aujourdhui={aujourdhui} />
 
         <div className="duo">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Entete } from "@/composants/base";
 import { IconeCoche } from "@/composants/icones";
 import { Chrono } from "@/composants/objets";
@@ -9,6 +10,7 @@ import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
 import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "../plan/carte-objectif";
+import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
 import { Ressenti } from "./ressenti";
 
@@ -31,6 +33,9 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
         exemple={false}
       />
       <div className="ecran-corps">
+        <Suspense fallback={null}>
+          <ProgrammeDuJour aujourdhui={aujourdhui} />
+        </Suspense>
         {seances ? (
           <CarteBilan seances={seances} aujourdhui={aujourdhui} />
         ) : (

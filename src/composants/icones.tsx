@@ -74,3 +74,12 @@ export const IconeReglages = () => (
     <circle cx="15" cy="17" r="2.5" fill="var(--marine)" />
   </Icone>
 );
+export const IconeCrayon = () => (
+  <Icone taille={18} trait={2.5}><path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z" /></Icone>
+);
+export const IconeGauche = () => (
+  <Icone taille={20} trait={3.5}><path d="M15 5 L8 12 L15 19" /></Icone>
+);
+export const IconeDroite = () => (
+  <Icone taille={20} trait={3.5}><path d="M9 5 L16 12 L9 19" /></Icone>
+);
