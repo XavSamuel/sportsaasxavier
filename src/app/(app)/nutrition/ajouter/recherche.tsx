@@ -131,9 +131,9 @@ function AlimentChoisi({
   const macros = macrosPourPortion(aliment.pour100g, portionG);
   const tuiles = [
     { nom: "kcal", valeur: nombre(macros.kcal), ton: "" },
-    { nom: "Prot.", valeur: `${macros.proteinesG} g`, ton: "fond-orange" },
-    { nom: "Gluc.", valeur: `${macros.glucidesG} g`, ton: "fond-moutarde" },
-    { nom: "Lip.", valeur: `${macros.lipidesG} g`, ton: "fond-bleu" },
+    { nom: "Prot.", valeur: `${macros.proteinesG} g`, ton: "fond-valeur" },
+    { nom: "Gluc.", valeur: `${macros.glucidesG} g`, ton: "fond-milieu" },
+    { nom: "Lip.", valeur: `${macros.lipidesG} g`, ton: "fond-repere" },
   ];
   return (
     <section className="carte carte--accent">

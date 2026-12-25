@@ -4,7 +4,7 @@ import { Entete } from "@/composants/base";
 import { ActionAVenir } from "@/composants/controles";
 import { AnneauxMacros } from "@/composants/graphiques";
 import { IconePlus } from "@/composants/icones";
-import { Bidon, Pomme } from "@/composants/objets";
+import { Pomme } from "@/composants/objets";
 import { lireJournee, type RepasDuJour } from "@/domaines/nutrition/exemples";
 import { REPAS } from "@/domaines/nutrition/macros";
 import { nombre } from "@/lib/formats";
@@ -14,21 +14,16 @@ export const metadata: Metadata = { title: "Nutrition" };
 export default async function PageNutrition() {
   const { typeJournee, cible, mange, repas, astuce } = await lireJournee();
   const macros = [
-    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "orange" },
-    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "moutarde" },
-    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "bleu" },
+    { nom: "Protéines", valeur: mange.proteinesG, cible: cible.proteinesG, ton: "valeur" },
+    { nom: "Glucides", valeur: mange.glucidesG, cible: cible.glucidesG, ton: "milieu" },
+    { nom: "Lipides", valeur: mange.lipidesG, cible: cible.lipidesG, ton: "repere" },
   ];
   return (
     <>
       <Entete
         surtitre={typeJournee}
         titre="Le carburant"
-        objet={
-          <>
-            <Pomme />
-            <Bidon />
-          </>
-        }
+        objet={<Pomme />}
       />
       <div className="ecran-corps">
         <div className="pile pile--large">
@@ -75,7 +70,7 @@ export default async function PageNutrition() {
               <LigneRepas key={r.type} repas={r} />
             ))}
           </section>
-          <section className="carte carte--bleu carte--ligne">
+          <section className="carte carte--ligne">
             <h2>Astuce</h2>
             <p>{astuce}</p>
           </section>

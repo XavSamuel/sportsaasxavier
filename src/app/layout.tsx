@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Shrikhand } from "next/font/google";
 import "./globals.css";
+import "./sections.css";
 
 const titre = Shrikhand({
   subsets: ["latin", "latin-ext"],

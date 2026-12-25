@@ -38,6 +38,43 @@ Naps Total: 20 min`;
     expect(lire("sommeilMin", texte, { dediee: true })).toEqual({ "2026-10-15": 477 });
   });
 
+  // Format d'une vraie réponse de décembre 2026 ; les chiffres sont inventés.
+  it("gère une nuit absente, une sieste seule et une nuit avec sieste", () => {
+    const texte = JSON.stringify(`Sleep Overview
+========================
+Note: each record below is dated by its wake-up day.
+
+2026-11-02
+Sleep Score: 0
+Sleep detail for this day is not available yet.
+
+2026-11-03
+Sleep Score: -1
+Daily Sleep: 1h 5min (incl. naps)
+Sleep metrics scope: daily
+Naps Total (asleep): 1h 5min
+Naps Period (incl. awake): 1h 10min
+Nap Window: 2026-11-03 14:00 - 2026-11-03 15:10
+
+2026-11-04
+Sleep Score: 80
+Daily Sleep: 7h 12min (incl. naps)
+Main Sleep Period (incl. awake): 7h 20min
+Main Sleep (asleep): 7h 0min
+Sleep metrics scope: daily
+Deep Sleep Ratio: 20%
+Awake Time: 20 min
+Awake Count (>5 min): 0
+Main Sleep Window: 2026-11-04 00:00 - 2026-11-04 07:20
+Naps Total: 12 min (includes legacy reported durations)
+Nap Window: 2026-11-04 16:00 - 2026-11-04 16:12
+
+2026-11-05
+Sleep Score: 0
+Sleep detail for this day is not available yet.`);
+    expect(lire("sommeilMin", texte, { dediee: true })).toEqual({ "2026-11-04": 420 });
+  });
+
   it("lit la VFC moyenne, pas la plage normale ni la courbe", () => {
     const texte = `2026-12-24
   HRV Baseline: 42 ms

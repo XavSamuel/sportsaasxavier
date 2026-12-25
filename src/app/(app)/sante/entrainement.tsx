@@ -19,7 +19,7 @@ export function CarteVolume({ seances, aujourdhui }: { seances: Seance[]; aujour
   return (
     <section className="carte">
       <div className="rangee">
-        <h2 className="etiquette">Volume d’entraînement</h2>
+        <h2 className="titre-section">Ton volume</h2>
         <span className="discret">8 semaines</span>
       </div>
       <span className="chiffre">
@@ -37,7 +37,7 @@ export function CarteVolume({ seances, aujourdhui }: { seances: Seance[]; aujour
           cle: s.lundi,
           etiquette: String(Number(s.lundi.slice(8))),
           hauteur: proportion(s.dureeS, max),
-          ton: "orange",
+          ton: s === enCours ? "valeur" : "repere",
           fantome: s.dureeS === 0,
           active: s === enCours,
         }))}
@@ -53,7 +53,7 @@ export function CarteSports({ seances, aujourdhui }: { seances: Seance[]; aujour
   return (
     <section className="carte">
       <div className="rangee">
-        <h2 className="etiquette">Tes sports</h2>
+        <h2 className="titre-section">Tes sports</h2>
         <span className="discret">28 jours</span>
       </div>
       {sports.map(({ sport, dureeS, nombre }) => (

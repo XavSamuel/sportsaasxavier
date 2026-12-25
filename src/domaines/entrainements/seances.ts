@@ -1,7 +1,7 @@
 import "server-only";
 import { ajouterJours, dateDuJour } from "@/lib/dates";
 import { supabaseServeur } from "@/lib/supabase/serveur";
-import type { DetailsSeance, Seance } from "./seance";
+import type { DetailsSeance, Seance, TempsFc } from "./seance";
 import { NOMS_SPORT, type CodeSport } from "./sports";
 
 const MAX_LISTE = 200;
@@ -63,6 +63,22 @@ export async function lireSeancesEntre(debut: string, fin: string): Promise<Sean
     .overrideTypes<Ligne[], { merge: false }>();
   if (error) throw new Error(`Lecture des séances : ${error.message}`);
   return data.map(versSeance).filter((s) => s.date >= debut && s.date <= fin);
+}
+
+/** Temps par fréquence cardiaque des séances depuis `debut`, par id de séance. */
+export async function lireTempsFc(debut: string): Promise<Map<string, TempsFc>> {
+  const { data, error } = await supabaseServeur()
+    .from("seances")
+    .select("id, fichiers_fit(donnees)")
+    .gte("debut", `${debut}T00:00:00Z`)
+    .overrideTypes<Pick<Ligne, "id" | "fichiers_fit">[], { merge: false }>();
+  if (error) throw new Error(`Lecture des fréquences cardiaques : ${error.message}`);
+  return new Map(
+    data.flatMap((l): [string, TempsFc][] => {
+      const temps = l.fichiers_fit?.donnees?.tempsFc;
+      return temps ? [[String(l.id), temps]] : [];
+    }),
+  );
 }
 
 export async function lireSeance(id: string): Promise<Seance | null> {

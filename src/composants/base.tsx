@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Ton } from "@/domaines/entrainements/sports";
+import type { Ton, TonNeutre } from "@/domaines/entrainements/sports";
 import { pourcentage } from "@/lib/formats";
 
 export function Rayures({ fines = false }: { fines?: boolean }) {
@@ -93,7 +93,7 @@ export function Barre({
 }
 
 /** Jauge horizontale ; `part` de 0 à 100. La valeur doit aussi être écrite à côté. */
-export function Jauge({ part, ton }: { part: number; ton: Ton | "raye" | "rouge" }) {
+export function Jauge({ part, ton }: { part: number; ton: Ton | TonNeutre | "raye" | "rouge" }) {
   return (
     <div className="jauge" aria-hidden="true">
       {part > 0 ? <div className={`fond-${ton}`} style={{ width: `${part}%` }} /> : null}
@@ -101,7 +101,7 @@ export function Jauge({ part, ton }: { part: number; ton: Ton | "raye" | "rouge"
   );
 }
 
-export function Legende({ entrees }: { entrees: { nom: string; ton: Ton }[] }) {
+export function Legende({ entrees }: { entrees: { nom: string; ton: Ton | TonNeutre }[] }) {
   return (
     <ul className="legende">
       {entrees.map(({ nom, ton }) => (
@@ -127,7 +127,7 @@ export function Etapes({ etape, total = 3 }: { etape: number; total?: number }) 
   return (
     <div className="etapes" role="img" aria-label={`Étape ${etape} sur ${total}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={i < etape ? "fond-orange" : undefined} />
+        <span key={i} className={i < etape ? "fond-accent" : undefined} />
       ))}
       <span className="etiquette etapes-texte">
         {etape}/{total}

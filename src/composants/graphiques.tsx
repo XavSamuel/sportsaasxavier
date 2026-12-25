@@ -1,15 +1,17 @@
-import type { Ton } from "@/domaines/entrainements/sports";
+import type { Ton, TonNeutre } from "@/domaines/entrainements/sports";
 import type { Macros } from "@/domaines/nutrition/macros";
 import { nombre, pourcentage } from "@/lib/formats";
 import { placerPoints } from "@/lib/geometrie";
 
-/** Profil de dénivelé rempli de rayures diagonales. */
+/** Profil de dénivelé rempli de rayures diagonales, à la couleur du sport. */
 export function ProfilDenivele({
   altitudes,
   distanceM,
+  ton,
 }: {
   altitudes: number[];
   distanceM: number;
+  ton: Ton;
 }) {
   if (altitudes.length < 2) return null; // un profil a besoin d'au moins deux points
   const points = placerPoints(
@@ -25,8 +27,8 @@ export function ProfilDenivele({
       <svg role="img" aria-label="Profil de dénivelé" viewBox="0 0 340 130">
         <defs>
           <pattern id="rayures-profil" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="12" height="12" fill="var(--moutarde)" />
-            <rect width="6" height="12" fill="var(--orange)" />
+            <rect width="12" height="12" fill="var(--papier)" />
+            <rect width="6" height="12" fill={`var(--${ton})`} />
           </pattern>
         </defs>
         <path d={`M${points} L340,130 L0,130 Z`} fill="url(#rayures-profil)" />
@@ -45,11 +47,9 @@ export function ProfilDenivele({
 /** Petite courbe de tendance avec le dernier point marqué. */
 export function Tendance({
   valeurs,
-  ton,
   description,
 }: {
   valeurs: number[];
-  ton: Exclude<Ton, "creme">;
   description: string;
 }) {
   if (valeurs.length === 0) return null;
@@ -59,17 +59,16 @@ export function Tendance({
   const trait = { fill: "none", strokeLinejoin: "round", strokeLinecap: "round" } as const;
   return (
     <svg className="tendance" role="img" aria-label={description} viewBox="0 0 300 60">
-      <polyline points={points} stroke={`var(--${ton})`} strokeWidth="7" {...trait} />
-      <polyline points={points} stroke="var(--marine)" strokeWidth="2.5" {...trait} />
-      <circle cx={x} cy={y} r="6" fill="var(--moutarde)" stroke="var(--marine)" strokeWidth="2.5" />
+      <polyline points={points} stroke="var(--marine)" strokeWidth="4" {...trait} />
+      <circle cx={x} cy={y} r="6" fill="var(--papier)" stroke="var(--marine)" strokeWidth="3.5" />
     </svg>
   );
 }
 
 const ANNEAUX = [
-  { cle: "proteinesG", nom: "protéines", rayon: 78, couleur: "var(--orange)" },
-  { cle: "glucidesG", nom: "glucides", rayon: 62, couleur: "var(--moutarde)" },
-  { cle: "lipidesG", nom: "lipides", rayon: 46, couleur: "var(--bleu)" },
+  { cle: "proteinesG", nom: "protéines", rayon: 78, couleur: "var(--valeur)" },
+  { cle: "glucidesG", nom: "glucides", rayon: 62, couleur: "var(--milieu)" },
+  { cle: "lipidesG", nom: "lipides", rayon: 46, couleur: "var(--repere)" },
 ] as const;
 
 export function AnneauxMacros({ mange, cible }: { mange: Macros; cible: Macros }) {
@@ -100,7 +99,7 @@ export type Colonne = {
   etiquette?: string;
   /** Part de la hauteur, de 0 à 1. */
   hauteur: number;
-  ton: Ton;
+  ton: Ton | TonNeutre;
   /** Prévu mais pas (encore) fait : contour pointillé. */
   fantome?: boolean;
   active?: boolean;

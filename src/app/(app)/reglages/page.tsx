@@ -25,7 +25,7 @@ export default function PageReglages({ searchParams }: PageProps<"/reglages">) {
           <ActiverCle />
         </section>
         <form action={seDeconnecter} className="actions">
-          <button type="submit" className="bouton bouton--second">
+          <button type="submit" className="bouton bouton--second bouton--discret">
             Se déconnecter
           </button>
         </form>

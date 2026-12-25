@@ -270,7 +270,7 @@ function AjoutExercice({ onAjouter }: { onAjouter: (nom: string) => void }) {
       </label>
       <div className="actions">
         <button type="submit" className="bouton">Ajouter</button>
-        <button type="button" className="bouton bouton--second" onClick={() => setOuvert(false)}>Annuler</button>
+        <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setOuvert(false)}>Annuler</button>
       </div>
     </form>
   );

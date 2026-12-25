@@ -28,7 +28,7 @@ const nombreAvecUnite = (m: RegExpExecArray) => Math.round(Number(m[1] ?? m[2]))
 const REGLES: Record<CleMesure, Regle> = {
   sommeilMin: {
     noms: [/main sleep/i, /sleep duration|total sleep/i, /^\W*sleep\W*$/i],
-    exclus: /deep|light|\brem\b|nap|awake|score|target|goal|average|avg|window|start|\bend\b/i,
+    exclus: /deep|light|\brem\b|nap|awake|score|target|goal|average|avg|period|window|start|\bend\b/i,
     valeur: /(\d{1,2})\s*h(?:ours?|rs?)?\b\s*(?:(\d{1,2})\s*m)?|(\d{1,2})h(\d{1,2})m|\b(\d{2,4})\s*min/i,
     convertir: (m) =>
       m[5] ? Number(m[5]) : Number(m[1] ?? m[3]) * 60 + Number(m[2] ?? m[4] ?? 0),

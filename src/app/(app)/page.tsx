@@ -65,7 +65,7 @@ async function Accueil() {
         <div className="duo">
           <CarteRecuperation sante={sante} aujourdhui={aujourdhui} />
           <Link href="/nutrition" className="carte" style={{ textDecoration: "none" }}>
-            <span className="etiquette">Carburant</span>
+            <h2 className="titre-section">Carburant</h2>
             <strong>Pas encore branché</strong>
             <span className="discret">Tes repas et tes macros viendront ici.</span>
           </Link>
@@ -155,7 +155,7 @@ function CarteRecuperation({ sante, aujourdhui }: { sante: EtatSante; aujourdhui
   ].filter(Boolean);
   return (
     <Link href="/sante" className="carte" style={{ textDecoration: "none" }}>
-      <span className="etiquette">Récup</span>
+      <h2 className="titre-section">Récup</h2>
       {recuperation ? (
         <>
           <Recuperation score={recuperation.valeur} />

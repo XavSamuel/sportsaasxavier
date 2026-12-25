@@ -98,7 +98,7 @@ export function FormulaireSeance({
           {enCours ? "Enregistrement…" : id ? "Enregistrer" : "Ajouter au calendrier"}
         </button>
         {/* Next garde l'écran en mémoire : sans remise à zéro, il rouvrirait avec le brouillon. */}
-        <Link href={retour} className="bouton bouton--second" onClick={() => setSaisie(depart)}>
+        <Link href={retour} className="bouton bouton--second bouton--discret" onClick={() => setSaisie(depart)}>
           Annuler
         </Link>
       </div>

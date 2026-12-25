@@ -43,7 +43,7 @@ export function Enlever({ id, date }: { id: string; date: string }) {
         <button type="submit" className="bouton" disabled={enCours}>
           {enCours ? "Un instant…" : "Oui, enlever"}
         </button>
-        <button type="button" className="bouton bouton--second" onClick={() => setDemande(false)}>
+        <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setDemande(false)}>
           Garder
         </button>
       </div>
