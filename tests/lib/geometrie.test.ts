@@ -18,5 +18,6 @@ describe("géométrie des graphiques", () => {
     expect(placerPoints([62], CADRE)).toEqual([[50, 25]]);
     expect(placerPoints([62, 62], CADRE)).toEqual([[0, 25], [100, 25]]);
     expect(placerPoints([0, 0], CADRE, { min: 0 })).toEqual([[0, 50], [100, 50]]);
+    expect(placerPoints([100, 100], CADRE, { min: 0 })).toEqual([[0, 0], [100, 0]]);
   });
 });
