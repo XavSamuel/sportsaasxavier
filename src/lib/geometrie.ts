@@ -15,10 +15,11 @@ export function proportion(valeur: number, max: number): number {
 export function placerPoints(
   valeurs: number[],
   cadre: { gauche: number; droite: number; haut: number; bas: number },
-  bornes: { min?: number; max?: number } = {},
+  bornes: { min?: number } = {},
 ): [number, number][] {
   const { gauche, droite, haut, bas } = cadre;
-  const { min = Math.min(...valeurs), max = Math.max(...valeurs) } = bornes;
+  const { min = Math.min(...valeurs) } = bornes;
+  const max = Math.max(...valeurs);
   const plate = bornes.min === undefined && min === max;
   return valeurs.map((v, i) => [
     gauche + (valeurs.length > 1 ? i / (valeurs.length - 1) : 0.5) * (droite - gauche),
