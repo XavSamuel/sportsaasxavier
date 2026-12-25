@@ -35,7 +35,7 @@ export function RechercheAliment({
   }
 
   return (
-    <div className="ecran-corps ecran-corps--etroit theme-moutarde">
+    <div className="ecran-corps ecran-corps--etroit">
       <div className="actions recherche">
         <label className="recherche-champ">
           <IconeLoupe />

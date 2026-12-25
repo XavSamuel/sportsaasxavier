@@ -102,7 +102,7 @@ function CarteRecuperation({ mesure, aujourdhui }: { mesure?: Mesure; aujourdhui
   if (!mesure) return null;
   const { titre, conseil } = lireRecuperation(mesure.valeur);
   return (
-    <section className="carte carte--bleu carte--ligne large">
+    <section className="carte carte--ligne large">
       <Recuperation score={mesure.valeur} grande />
       <div>
         <h2>{titre}</h2>

@@ -13,6 +13,21 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 | Accent 2, natation | Moutarde | #F2B33D |
 | Accent 3, muscu | Bleu | #2C6FB7 |
 
+### Identité de chaque section
+
+On doit savoir où on est sans lire le titre. Chaque section a sa couleur, son motif d'en-tête, son écusson (l'objet dans un rond) et son onglet assorti.
+
+| Section | Couleur | Motif | Écusson | Rayures |
+| --- | --- | --- | --- | --- |
+| Accueil, bilan, réglages | Crème | Aucun | Objet libre, sans rond | Orange, moutarde, bleu |
+| Séances | Orange | Couloirs de piste | Espadrille ou haltère | Orange qui pâlit |
+| Plan | Marine et moutarde | Cases de calendrier | Kettlebell | Moutarde et crème |
+| Nutrition | Moutarde | Pois de nappe | Pomme | Moutarde qui pâlit |
+| Santé | Bleu | Battements de coeur | Chaussette | Bleu qui pâlit |
+
+- L'ombre des boutons, les liens et la sélection prennent la couleur de la section.
+- Dans le code : `src/app/sections.css` et `src/composants/section.tsx`, posés par le `layout.tsx` de chaque section.
+
 ### Règle d'usage dans les chiffres
 
 **Un écran, une couleur.** Vive pour maintenant, claire pour avant ou pour la moyenne.
@@ -26,7 +41,7 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 - Seule exception : les sports gardent toujours leur couleur (à pied orange, natation et vélo moutarde, muscu bleu), avec leur nom à côté.
 - À surveiller et bravo : un signe (`!`, coche), pas une couleur.
 - Tendances, textes et chiffres : marine. Pas de gris ni de beige pour les données.
-- Dans le code : `fond-valeur`, `fond-milieu`, `fond-repere`, et une classe `theme-*` sur l'écran.
+- Dans le code : `fond-valeur`, `fond-milieu`, `fond-repere`, réglés par section (`theme-orange` pour le bilan).
 
 - Rayures : 3 bandes horizontales orange, moutarde, bleu (7 px sous l'en-tête, 4 px au-dessus de la barre d'onglets).
 - Texte sur orange ou moutarde : marine. Texte sur bleu ou marine : crème. Pas de texte blanc ni crème sur orange (contraste insuffisant).
@@ -48,7 +63,7 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 - Cibles tactiles : 44 px minimum.
 
 ## Objets vintage (SVG en trait marine 3 px, aplats)
-Chrono, espadrille de course, haltère, kettlebell, chaussette tube à rayures, pomme, bidon. Un objet par en-tête d'écran, à droite du titre.
+Chrono, espadrille de course, haltère, kettlebell, chaussette tube à rayures, pomme, bidon. Un objet par en-tête d'écran, à droite du titre, dans un écusson rond pour les sections.
 
 ## Navigation
-Barre d'onglets marine en bas : Accueil, Séances, Plan, Nutrition, Santé. Onglet actif en moutarde.
+Barre d'onglets marine en bas : Accueil, Séances, Plan, Nutrition, Santé. Onglet actif à la couleur de sa section.

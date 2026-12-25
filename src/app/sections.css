@@ -1,0 +1,154 @@
+/*
+ * Identité de chaque section. L'accueil garde les trois rayures de la maison ;
+ * les autres ont leur couleur, leur motif et leur écusson.
+ * Référence : design/systeme/systeme-retro.md
+ */
+.section--seances {
+  --fond: var(--orange);
+  --encre: var(--marine);
+  --accent: var(--orange);
+  --second: #f7b48f;
+  --rayure-1: #f2925f;
+  --rayure-2: #f8bd97;
+  --rayure-3: #fbdcc6;
+  /* Couloirs de piste. */
+  --motif: repeating-radial-gradient(circle at 100% 130%, #d4541f 0 3px, transparent 3px 20px);
+}
+.section--plan {
+  --fond: var(--marine);
+  --encre: var(--creme);
+  --accent: var(--moutarde);
+  --rayure-1: var(--moutarde);
+  --rayure-2: var(--creme);
+  --rayure-3: var(--moutarde);
+  /* Cases de calendrier. */
+  --motif:
+    linear-gradient(#34487a 2px, transparent 2px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #34487a 2px, transparent 2px) 0 0 / 24px 24px;
+}
+.section--nutrition {
+  --fond: var(--moutarde);
+  --encre: var(--marine);
+  --accent: var(--moutarde);
+  --rayure-1: #f6c76c;
+  --rayure-2: #f9dba0;
+  --rayure-3: #fcecca;
+  /* Pois de nappe. */
+  --motif:
+    radial-gradient(circle, #dd9a20 5px, transparent 5.5px) 0 0 / 28px 28px,
+    radial-gradient(circle, #dd9a20 5px, transparent 5.5px) 14px 14px / 28px 28px;
+  --valeur: #d08a1a;
+  --sur-valeur: var(--marine);
+  --milieu: var(--moutarde);
+  --repere: #fae0a3;
+}
+.section--sante {
+  --fond: var(--bleu);
+  --encre: var(--papier);
+  --accent: var(--bleu);
+  --second: #b9d1ea;
+  --rayure-1: #6f9fd2;
+  --rayure-2: #a3c3e4;
+  --rayure-3: #d0e1f1;
+  /* Battements de coeur. */
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='40' fill='none' stroke='%235590cd' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M0 24H30L38 8L50 36L58 24H96'/%3E%3C/svg%3E") 0 0 / 96px 40px;
+}
+
+.section .entete {
+  padding: 0;
+}
+.section .entete-ligne {
+  position: relative;
+  align-items: center;
+  min-height: 132px;
+  padding: calc(env(safe-area-inset-top) + 18px) var(--marge) 18px;
+  background: var(--fond);
+  color: var(--encre);
+  overflow: hidden;
+}
+.section .entete-ligne::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 45%;
+  background: var(--motif);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.section .entete-ligne > * {
+  position: relative;
+}
+.section .entete-textes {
+  padding: 0;
+}
+.section h1 {
+  font-size: clamp(27px, 9.2vw, 38px);
+}
+.section .entete .etiquette {
+  color: inherit;
+}
+/* Écusson : l'objet de la section dans un rond, comme un patch cousu. */
+.section .entete-objet {
+  align-items: center;
+  justify-content: center;
+  width: clamp(72px, 22vw, 88px);
+  height: auto;
+  aspect-ratio: 1;
+  max-width: none;
+  padding: 12px;
+  border: var(--contour);
+  border-radius: 50%;
+  background: var(--papier);
+  box-shadow:
+    inset 0 0 0 4px var(--papier),
+    inset 0 0 0 6px var(--fond);
+}
+.section .entete-objet .objet {
+  max-width: 100%;
+  max-height: 100%;
+}
+.section .entete .rayures span:nth-child(1) {
+  background: var(--rayure-1);
+}
+.section .entete .rayures span:nth-child(2) {
+  background: var(--rayure-2);
+}
+.section .entete .rayures span:nth-child(3) {
+  background: var(--rayure-3);
+}
+.section .avis-exemple {
+  padding: 8px var(--marge) 0;
+}
+
+/* L'onglet actif porte la couleur de sa section. */
+.onglet[aria-current="page"] {
+  background: var(--creme);
+  color: var(--marine);
+}
+.onglet[aria-current="page"][href="/seances"] {
+  background: var(--orange);
+}
+.onglet[aria-current="page"][href="/plan"] {
+  background: #34487a;
+  color: var(--moutarde);
+  box-shadow: inset 0 0 0 2px var(--moutarde);
+}
+.onglet[aria-current="page"][href="/nutrition"] {
+  background: var(--moutarde);
+}
+.onglet[aria-current="page"][href="/sante"] {
+  background: var(--bleu);
+  color: var(--papier);
+}
+
+@media (min-width: 900px) {
+  .section h1 {
+    font-size: 56px;
+  }
+  .section .entete-ligne {
+    min-height: 168px;
+    padding: 24px max(var(--marge), 100% - 1080px + var(--marge)) 24px var(--marge);
+  }
+  .section .entete-objet {
+    width: 116px;
+    padding: 16px;
+  }
+}

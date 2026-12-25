@@ -17,6 +17,10 @@
   --milieu: #7ba6d4;
   --repere: #b9d1ea;
 
+  /* Changent d'une section à l'autre (sections.css). */
+  --accent: var(--orange);
+  --second: var(--moutarde);
+
   --contour: 2.5px solid var(--marine);
   --pointille: 2px dashed var(--marine);
   --marge: 20px;
@@ -177,7 +181,7 @@ h2,
   font-weight: 700;
   text-underline-offset: 3px;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--accent);
 }
 
 .chiffre {
@@ -234,12 +238,6 @@ h2,
   --sur-valeur: var(--marine);
   --milieu: #f09a70;
   --repere: #f8cdb3;
-}
-.theme-moutarde {
-  --valeur: #d08a1a;
-  --sur-valeur: var(--marine);
-  --milieu: var(--moutarde);
-  --repere: #fae0a3;
 }
 .fond-marine {
   background: var(--marine);
@@ -389,7 +387,7 @@ h2,
 }
 .carte--marine,
 .carte--accent {
-  box-shadow: 4px 4px 0 var(--orange);
+  box-shadow: 4px 4px 0 var(--accent);
 }
 .carte-corps {
   display: flex;
@@ -517,7 +515,7 @@ h2,
   border-radius: 12px;
   background: var(--marine);
   color: var(--creme);
-  box-shadow: 3px 3px 0 var(--orange);
+  box-shadow: 3px 3px 0 var(--accent);
   font-weight: 800;
   font-size: 13px;
   line-height: 1.2;
@@ -533,7 +531,7 @@ h2,
   flex: 1;
 }
 .bouton--second {
-  background: var(--moutarde);
+  background: var(--second);
   color: var(--marine);
   box-shadow: none;
 }
@@ -546,7 +544,7 @@ h2,
 }
 .bouton:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--orange);
+  box-shadow: 1px 1px 0 var(--accent);
 }
 .bouton--second:active,
 .bouton--fantome:active {
@@ -559,10 +557,10 @@ h2,
 @media (hover: hover) {
   .bouton--second:hover,
   .bouton-rond:hover {
-    background: var(--orange);
+    background: var(--accent);
   }
   .bouton:not(.bouton--second, .bouton--fantome):hover:not(:disabled) {
-    box-shadow: 4px 4px 0 var(--orange);
+    box-shadow: 4px 4px 0 var(--accent);
   }
 }
 
@@ -577,7 +575,7 @@ h2,
   padding: 0;
   border: var(--contour);
   border-radius: 50%;
-  background: var(--moutarde);
+  background: var(--second);
   color: var(--marine);
 }
 .bouton-carre {
@@ -670,7 +668,7 @@ h2,
   text-align: center;
 }
 .segment input:checked + span {
-  background: var(--moutarde);
+  background: var(--second);
 }
 .segment input:focus-visible + span {
   outline: 3px solid var(--bleu);
@@ -960,7 +958,6 @@ input:focus-visible + .interrupteur-piste {
   display: none;
 }
 .onglet[aria-current="page"] {
-  color: var(--moutarde);
   font-weight: 800;
 }
 .onglet:focus-visible {
@@ -974,7 +971,7 @@ a.segment {
   text-decoration: none;
 }
 a.segment[aria-current="page"] span {
-  background: var(--moutarde);
+  background: var(--second);
 }
 .saisie--longue {
   padding: 12px 14px;
@@ -1212,7 +1209,7 @@ a.segment[aria-current="page"] span {
   overflow: hidden;
 }
 .jour--aujourdhui {
-  box-shadow: 4px 4px 0 var(--orange);
+  box-shadow: 4px 4px 0 var(--accent);
 }
 .jour-date {
   flex: none;
@@ -1360,7 +1357,7 @@ a.segment[aria-current="page"] span {
   border-top: var(--pointille);
 }
 .serie--active {
-  background: var(--moutarde);
+  background: var(--second);
 }
 .serie .chiffre {
   font-size: 20px;
@@ -1593,8 +1590,14 @@ a.segment[aria-current="page"] span {
   }
   .ecran {
     width: 100%;
-    max-width: 1080px;
     padding-bottom: 56px;
+  }
+  .ecran-corps,
+  .entete {
+    max-width: 1080px;
+  }
+  .section .entete {
+    max-width: none;
   }
   h1 {
     font-size: 52px;

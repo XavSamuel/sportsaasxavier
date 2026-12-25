@@ -4,7 +4,7 @@ import { Entete } from "@/composants/base";
 import { ActionAVenir } from "@/composants/controles";
 import { AnneauxMacros } from "@/composants/graphiques";
 import { IconePlus } from "@/composants/icones";
-import { Bidon, Pomme } from "@/composants/objets";
+import { Pomme } from "@/composants/objets";
 import { lireJournee, type RepasDuJour } from "@/domaines/nutrition/exemples";
 import { REPAS } from "@/domaines/nutrition/macros";
 import { nombre } from "@/lib/formats";
@@ -23,14 +23,9 @@ export default async function PageNutrition() {
       <Entete
         surtitre={typeJournee}
         titre="Le carburant"
-        objet={
-          <>
-            <Pomme />
-            <Bidon />
-          </>
-        }
+        objet={<Pomme />}
       />
-      <div className="ecran-corps theme-moutarde">
+      <div className="ecran-corps">
         <div className="pile pile--large">
           <section className="carte carte--ligne" aria-label="Macros du jour">
             <AnneauxMacros mange={mange} cible={cible} />
