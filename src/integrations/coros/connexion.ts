@@ -44,7 +44,8 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
     // échouer sans bloquer les séances.
     const [seances, sante] = await Promise.allSettled([
       synchroniserSeances(client.appeler, depotSeances()),
-      synchroniserSante(client, depotSante()),
+      // Le bouton des réglages remonte plus loin et montre les réponses de COROS.
+      synchroniserSante(client, depotSante(), { jours: auto ? 7 : 28, decouvrir: !auto }),
     ]);
     if (sante.status === "rejected") console.error("Synchro santé COROS :", sante.reason);
     if (seances.status === "rejected") throw seances.reason;

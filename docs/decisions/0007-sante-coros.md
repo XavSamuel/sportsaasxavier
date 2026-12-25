@@ -13,7 +13,8 @@ montre presque pas d’exemples de réponses.
 ## Décision
 
 - À chaque synchro, l’app demande à COROS la liste de ses outils et essaie les
-  noms connus, anciens et nouveaux. Elle couvre les 7 derniers jours.
+  noms connus, anciens et nouveaux. Elle couvre les 7 derniers jours, ou 28 avec
+  le bouton des réglages.
 - Un chiffre n’est gardé que s’il suit un nom connu, avec une valeur plausible.
   Sinon la mesure reste vide : jamais de valeur devinée.
 - Les réglages affichent, après « Synchroniser maintenant », ce qui a été lu et
@@ -26,5 +27,8 @@ montre presque pas d’exemples de réponses.
 ## Conséquences
 
 - La récupération est celle du moment : une valeur par jour, la dernière reçue.
-- VO2max, charge et poids sont retirés de l’écran Santé en attendant une source.
+- L’écran Santé ajoute le volume d’entraînement, tiré des séances, et le poids
+  saisi à la main (source `manuel`).
+- VO2max, charge, pas et stress : leurs réponses s’affichent dans les réglages.
+  On les ajoutera une fois leur vrai format connu.
 - À vérifier avec le vrai compte : la lecture des quatre mesures.

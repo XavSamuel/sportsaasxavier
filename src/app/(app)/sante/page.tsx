@@ -2,17 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Attente, Entete, Recuperation } from "@/composants/base";
-import { ActionAVenir } from "@/composants/controles";
 import { Colonnes, Tendance } from "@/composants/graphiques";
 import { Chaussette } from "@/composants/objets";
+import type { Seance } from "@/domaines/entrainements/seance";
+import { lireSeances } from "@/domaines/entrainements/seances";
 import type { Ton } from "@/domaines/entrainements/sports";
-import { lireSante } from "@/domaines/sante/mesures";
+import { lirePesees, lireSante } from "@/domaines/sante/mesures";
 import { lireRecuperation } from "@/domaines/sante/recuperation";
-import { derniere, ecartHabitude, type EtatSante, type Mesure } from "@/domaines/sante/serie";
+import { derniere, ecartHabitude, moyenne, type EtatSante, type Mesure } from "@/domaines/sante/serie";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, ajouterJours, dateCourte, rangDuJour } from "@/lib/dates";
-import { ecart, heuresLongues } from "@/lib/formats";
+import { ecart, heuresLongues, nombre } from "@/lib/formats";
 import { proportion } from "@/lib/geometrie";
+import { CarteSports, CarteVolume } from "./entrainement";
+import { SaisiePoids } from "./saisie-poids";
 
 export const metadata: Metadata = { title: "Santé" };
 
@@ -30,8 +33,14 @@ export default function PageSante() {
 async function Forme() {
   const aujourdhui = await lireAujourdhui();
   let sante: EtatSante;
+  let seances: Seance[];
+  let pesees: Mesure[];
   try {
-    sante = await lireSante(aujourdhui);
+    [sante, seances, pesees] = await Promise.all([
+      lireSante(aujourdhui, 28),
+      lireSeances(),
+      lirePesees(),
+    ]);
   } catch (e) {
     console.error("Santé :", e);
     return (
@@ -60,19 +69,34 @@ async function Forme() {
 
       <CarteSommeil serie={sante.sommeilMin} aujourdhui={aujourdhui} />
 
-      <section className="carte">
-        <h2 className="etiquette">Poids</h2>
-        <p>Pas encore de pesée.</p>
-        <div className="actions">
-          <ActionAVenir
-            className="bouton bouton--second"
-            message="Pas encore branché : la saisie du poids arrive plus tard."
-          >
-            Saisir mon poids
-          </ActionAVenir>
-        </div>
-      </section>
+      <CarteVolume seances={seances} aujourdhui={aujourdhui} />
+      <CarteSports seances={seances} aujourdhui={aujourdhui} />
+      <CartePoids pesees={pesees} />
     </div>
+  );
+}
+
+function CartePoids({ pesees }: { pesees: Mesure[] }) {
+  const pesee = derniere(pesees);
+  const poids = (kg: number) => `${nombre(kg, 1)} kg`;
+  return (
+    <section className="carte">
+      <h2 className="etiquette">Poids</h2>
+      {pesee ? (
+        <span className="chiffre">
+          {nombre(pesee.valeur, 1)}
+          <small> kg, le {dateCourte(pesee.date)}</small>
+        </span>
+      ) : null}
+      {pesees.length > 1 ? (
+        <Tendance
+          valeurs={pesees.map((m) => m.valeur)}
+          ton="moutarde"
+          description={`Poids, de ${poids(pesees[0].valeur)} à ${poids(pesees[pesees.length - 1].valeur)}`}
+        />
+      ) : null}
+      <SaisiePoids />
+    </section>
   );
 }
 
@@ -94,7 +118,6 @@ function CarteRecuperation({ mesure, aujourdhui }: { mesure?: Mesure; aujourdhui
 
 function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: string }) {
   const nuit = derniere(serie);
-  const max = Math.max(...serie.map((m) => m.valeur));
   const jours = Array.from({ length: 7 }, (_, i) => {
     const date = ajouterJours(aujourdhui, i - 6);
     return {
@@ -103,13 +126,14 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
       jour: JOURS[rangDuJour(date)],
     };
   });
+  const max = Math.max(...jours.map((j) => j.minutes ?? 0));
   return (
     <section className="carte">
       <div className="rangee">
         <h2 className="etiquette">Sommeil</h2>
         {serie.length > 1 ? (
           <span className="discret">
-            moy. {heuresLongues(serie.reduce((a, m) => a + m.valeur, 0) / serie.length)}
+            moy. {heuresLongues(moyenne(serie))} sur {serie.length} nuits
           </span>
         ) : null}
       </div>
@@ -168,14 +192,20 @@ function CarteMesure({
             <span className="discret">le {dateCourte(mesure.date)}</span>
           )}
           {variation === null ? null : (
-            <strong className="discret">{ecart(variation)} sur 7 j</strong>
+            <strong className="discret">{ecart(variation)} vs ta moyenne</strong>
           )}
           {serie.length > 1 ? (
             <Tendance
               valeurs={serie.map((m) => m.valeur)}
               ton={ton}
-              description={`${nom} sur 7 jours, de ${serie[0].valeur} à ${mesure.valeur} ${unite}`}
+              description={`${nom} sur 28 jours, de ${serie[0].valeur} à ${mesure.valeur} ${unite}`}
             />
+          ) : null}
+          {serie.length > 1 ? (
+            <span className="discret">
+              {Math.min(...serie.map((m) => m.valeur))} à {Math.max(...serie.map((m) => m.valeur))}{" "}
+              {unite} depuis le {dateCourte(serie[0].date)}
+            </span>
           ) : null}
         </>
       ) : (

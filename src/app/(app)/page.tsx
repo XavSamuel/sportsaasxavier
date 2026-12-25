@@ -38,7 +38,7 @@ async function Accueil() {
   let seances: Seance[];
   let sante: EtatSante;
   try {
-    [seances, sante] = await Promise.all([lireSeances(), lireSante(aujourdhui)]);
+    [seances, sante] = await Promise.all([lireSeances(), lireSante(aujourdhui, 7)]);
   } catch (e) {
     console.error("Accueil :", e);
     return (

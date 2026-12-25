@@ -1,4 +1,4 @@
-import { ajouterJours } from "@/lib/dates";
+import { ajouterJours, lundiDe } from "@/lib/dates";
 import type { Seance } from "./seance";
 import type { CodeSport } from "./sports";
 
@@ -31,4 +31,25 @@ export function totaux(jours: JourFait[]) {
     distanceM: somme(seances, "distanceM"),
     deniveleM: somme(seances, "deniveleM"),
   };
+}
+
+/** Temps d'entraînement des `nombre` dernières semaines, celle en cours à la fin. */
+export function volumeParSemaine(seances: Seance[], aujourdhui: string, nombre: number) {
+  const lundi = lundiDe(aujourdhui);
+  return Array.from({ length: nombre }, (_, i) => {
+    const debut = ajouterJours(lundi, (i + 1 - nombre) * 7);
+    return { lundi: debut, dureeS: totaux(joursFaits(seances, debut)).dureeS };
+  });
+}
+
+/** Temps par sport sur les derniers jours, du plus pratiqué au moins pratiqué. */
+export function tempsParSport(seances: Seance[], aujourdhui: string, jours: number) {
+  const debut = ajouterJours(aujourdhui, 1 - jours);
+  const recentes = seances.filter((s) => s.date >= debut && s.date <= aujourdhui);
+  return [...new Set(recentes.map((s) => s.sport))]
+    .map((sport) => {
+      const siennes = recentes.filter((s) => s.sport === sport);
+      return { sport, nombre: siennes.length, dureeS: somme(siennes, "dureeS") };
+    })
+    .sort((a, b) => b.dureeS - a.dureeS);
 }

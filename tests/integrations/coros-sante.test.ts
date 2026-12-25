@@ -24,6 +24,20 @@ describe("mesures de santé de COROS", () => {
     expect(lire("sommeilMin", uneLigne, { dediee: true })).toEqual({ "2026-12-24": 477 });
   });
 
+  it("lit l'exemple de la documentation COROS", () => {
+    const texte = `Sleep Overview
+
+2026-10-15
+Sleep Score: 91
+Daily Sleep: 8h 17min (incl. naps)
+Main Sleep (asleep): 7h 57min
+Deep Sleep Ratio: 27%
+Awake Time: 5 min
+Main Sleep Window: 2026-10-15 00:28 - 2026-10-15 08:30
+Naps Total: 20 min`;
+    expect(lire("sommeilMin", texte, { dediee: true })).toEqual({ "2026-10-15": 477 });
+  });
+
   it("lit la VFC moyenne, pas la plage normale ni la courbe", () => {
     const texte = `2026-12-24
   HRV Baseline: 42 ms
@@ -46,6 +60,7 @@ describe("mesures de santé de COROS", () => {
   it("lit la récupération, sauf absente", () => {
     expect(lireActuelle("recuperation", "Recovery: 96%\nFull recovery in 5 h")).toBe(96);
     expect(lireActuelle("recuperation", "Recovery: -1%")).toBeNull();
+    expect(lireActuelle("recuperation", "Recovery Level: 4\nCurrent Recovery (%): 96")).toBe(96);
     expect(lireActuelle("recuperation", "Load ratio: 80%")).toBeNull();
   });
 
@@ -71,6 +86,7 @@ describe("mesures de santé de COROS", () => {
     const bilan = await synchroniserSante(
       client,
       { enregistrer: async (jours) => void (gardes = jours) },
+      { jours: 7 },
       () => Date.parse("2026-12-25T18:00:00Z"),
     );
     expect(gardes).toHaveLength(2);
@@ -80,5 +96,34 @@ describe("mesures de santé de COROS", () => {
     expect(bilan.mesures[1].reponse).toContain("Refusé");
     expect(appels).toContainEqual(["queryEvoLab", { section: "recovery" }]);
     expect(appels).toContainEqual(["querySleepOverview", { days: 7, startDate: "20261219", endDate: "20261225" }]);
+  });
+
+  it("remonte plus loin par tranches et choisit la bonne mesure", async () => {
+    const appels: [string, object][] = [];
+    const client: ClientMcp = {
+      listerOutils: async () => [
+        { name: "querySleepHrv", inputSchema: { properties: { startDate: {}, endDate: {}, days: {} } } },
+        { name: "queryDailyHealthData", inputSchema: { properties: { days: {}, metric: { enum: ["steps", "heartRate", "sleep"] } } } },
+        { name: "queryEvoLab", inputSchema: { properties: { section: {}, days: {} } } },
+      ],
+      appeler: async (nom, p) => {
+        appels.push([nom, p]);
+        if (nom === "queryDailyHealthData" && (p as { days: number }).days > 7) throw new Error("Max 7");
+        return "";
+      },
+    };
+    const bilan = await synchroniserSante(
+      client, { enregistrer: async () => {} }, { jours: 28, decouvrir: true },
+      () => Date.parse("2026-12-25T18:00:00Z"),
+    );
+    expect(appels.filter(([nom]) => nom === "querySleepHrv").map(([, p]) => p)).toEqual([
+      { days: 7, startDate: "20261219", endDate: "20261225" },
+      { days: 7, startDate: "20261212", endDate: "20261218" },
+      { days: 7, startDate: "20261205", endDate: "20261211" },
+      { days: 7, startDate: "20261128", endDate: "20261204" },
+    ]);
+    expect(appels).toContainEqual(["queryDailyHealthData", { days: 7, metric: "heartRate" }]);
+    expect(appels).toContainEqual(["queryEvoLab", { section: "recovery" }]);
+    expect(bilan.autres).toHaveLength(3);
   });
 });
