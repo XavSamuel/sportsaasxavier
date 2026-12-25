@@ -51,16 +51,22 @@ export async function creerConnexion(jetons: Jetons): Promise<void> {
     ...colonnesJetons(jetons),
     connecte_le: new Date().toISOString(),
     synchro_debut: null,
+    derniere_synchro: null, // sinon la synchro automatique attendrait une heure
     derniere_erreur: null,
   });
   verifier(error, "Enregistrement de la connexion COROS");
 }
 
+/**
+ * Chaque connexion a son propre `client_id` : une synchro encore en cours ne peut
+ * donc pas écraser les jetons d'une reconnexion faite entre-temps.
+ */
 export async function garderJetons(jetons: Jetons): Promise<void> {
   const { error } = await supabaseServeur()
     .from("connexion_coros")
     .update(colonnesJetons(jetons))
-    .eq("id", 1);
+    .eq("id", 1)
+    .eq("client_id", jetons.clientId);
   verifier(error, "Renouvellement de la connexion COROS");
 }
 

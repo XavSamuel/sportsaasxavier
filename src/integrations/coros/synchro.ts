@@ -87,7 +87,7 @@ export async function synchroniserSeances(
 }
 
 const parleDeQuota = (texte: string) =>
-  /quota|rate.?limit|too many|limit (?:has been |was )?(?:reached|exceeded)|exceed\w* .{0,40}limit/i.test(texte);
+  /quota|rate.?limit|too many|(?:daily|request|download) limit|limit (?:has been |was )?(?:reached|exceeded)/i.test(texte);
 
 async function telecharger(adresse: string): Promise<Uint8Array> {
   const reponse = await fetch(adresse, { signal: AbortSignal.timeout(DELAI_FICHIER_MS) });

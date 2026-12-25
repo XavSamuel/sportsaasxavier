@@ -150,7 +150,7 @@ describe("synchro des séances", () => {
   it("ne prend pas un fichier trop gros pour un quota", async () => {
     const { depot, echecs } = preparer();
     const refuser = outil(() => {
-      throw new ErreurOutil("File size exceeds what this tool can return");
+      throw new ErreurOutil("File size exceeds the maximum length, limit 4096");
     });
     expect(await synchroniserSeances(refuser, depot)).toMatchObject({ restantes: 0, echecs: 2 });
     expect(echecs).toHaveLength(2);
