@@ -1,7 +1,7 @@
 import "server-only";
 import { ajouterJours, dateDuJour } from "@/lib/dates";
 import { supabaseServeur } from "@/lib/supabase/serveur";
-import type { DetailsSeance, Seance, TempsFc } from "./seance";
+import type { DetailsSeance, Seance, SeanceDetaillee, TempsFc } from "./seance";
 import { NOMS_SPORT, type CodeSport } from "./sports";
 
 const MAX_LISTE = 200;
@@ -21,6 +21,13 @@ type Ligne = {
   fichiers_fit?: { donnees: Partial<DetailsSeance> | null } | null;
 };
 
+type LigneDetaillee = Ligne & {
+  fc_max: number | null;
+  calories_kcal: number | null;
+  denivele_negatif_m: number | null;
+  notes: string | null;
+};
+
 function versSeance(ligne: Ligne): Seance {
   const sport = ligne.sports.code;
   const details = ligne.fichiers_fit?.donnees;
@@ -36,6 +43,9 @@ function versSeance(ligne: Ligne): Seance {
     fcMoyenne: ligne.fc_moyenne,
     profil: details?.profil ?? [],
     tours: details?.tours ?? [],
+    ...(details?.tempsFc ? { tempsFc: details.tempsFc } : {}),
+    ...(details?.courbeFc ? { courbeFc: details.courbeFc } : {}),
+    ...(details?.cadence ? { cadence: details.cadence } : {}),
   };
 }
 
@@ -81,14 +91,21 @@ export async function lireTempsFc(debut: string): Promise<Map<string, TempsFc>> 
   );
 }
 
-export async function lireSeance(id: string): Promise<Seance | null> {
+export async function lireSeance(id: string): Promise<SeanceDetaillee | null> {
   if (!/^\d{1,15}$/.test(id)) return null;
   const { data, error } = await supabaseServeur()
     .from("seances")
-    .select(`${COLONNES}, fichiers_fit(donnees)`)
+    .select(`${COLONNES}, fc_max, calories_kcal, denivele_negatif_m, notes, fichiers_fit(donnees)`)
     .eq("id", id)
     .maybeSingle()
-    .overrideTypes<Ligne, { merge: false }>();
+    .overrideTypes<LigneDetaillee, { merge: false }>();
   if (error) throw new Error(`Lecture de la séance : ${error.message}`);
-  return data ? versSeance(data) : null;
+  if (!data) return null;
+  return {
+    ...versSeance(data),
+    fcMax: data.fc_max,
+    caloriesKcal: data.calories_kcal,
+    deniveleNegatifM: data.denivele_negatif_m ?? 0,
+    notes: data.notes ?? "",
+  };
 }

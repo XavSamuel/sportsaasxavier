@@ -27,7 +27,7 @@ function sommet(temps: TempsFc): number {
  * FC max vue par la montre, ou null si elle n'est pas crédible. On prend la
  * deuxième plus haute séance, car une montre au poignet peut se tromper sur une.
  */
-function fcMaxVue({ seances, tempsFc }: Contexte): number | null {
+export function fcMaxVue({ seances, tempsFc }: Pick<Contexte, "seances" | "tempsFc">): number | null {
   const courses = seances.filter(enCourant);
   const sommets = courses
     .map((s) => sommet(tempsFc.get(s.id) ?? {}))

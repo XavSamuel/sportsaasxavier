@@ -1,5 +1,6 @@
 import "server-only";
 import { chiffrer, dechiffrer } from "@/lib/acces/coffre";
+import { VERSION_DETAILS } from "@/domaines/entrainements/seance";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Jetons } from "./oauth";
 import type { DepotSante } from "./sante";
@@ -241,10 +242,10 @@ export function depotRelecture(): DepotRelecture {
         .from("fichiers_fit")
         .select("id, chemin_stockage, donnees, seances!inner(debut)")
         .gte("seances.debut", depuis)
-        .order("id");
+        .order("id", { ascending: false }); // les plus récentes d'abord
       verifier(error, "Lecture des fichiers FIT");
       return (data ?? [])
-        .filter((f) => !f.donnees?.tempsFc)
+        .filter((f) => f.donnees?.version !== VERSION_DETAILS)
         .map((f) => ({ id: f.id as number, chemin: f.chemin_stockage as string }));
     },
     async lireFichier(chemin) {

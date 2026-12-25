@@ -1,6 +1,6 @@
 import type { Ton, TonNeutre } from "@/domaines/entrainements/sports";
 import type { Macros } from "@/domaines/nutrition/macros";
-import { nombre, pourcentage } from "@/lib/formats";
+import { heuresMinutes, nombre, pourcentage } from "@/lib/formats";
 import { placerPoints } from "@/lib/geometrie";
 
 /** Profil de dénivelé rempli de rayures diagonales, à la couleur du sport. */
@@ -39,6 +39,30 @@ export function ProfilDenivele({
         <span>0 km</span>
         <span>{nombre(km / 2, 1)} km</span>
         <span>{nombre(km, 1)} km</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Fréquence cardiaque du début à la fin de la séance. */
+export function CourbeFc({ valeurs, dureeS }: { valeurs: number[]; dureeS: number }) {
+  if (valeurs.length < 2) return null;
+  const min = Math.min(...valeurs);
+  const max = Math.max(...valeurs);
+  const points = placerPoints(valeurs, { gauche: 0, droite: 340, haut: 8, bas: 88 })
+    .map((p) => p.join(","))
+    .join(" L");
+  return (
+    <figure className="graphique">
+      <svg role="img" aria-label={`Fréquence cardiaque, de ${min} à ${max} bpm`} viewBox="0 0 340 104">
+        <path d={`M${points} L340,104 L0,104 Z`} fill="var(--repere)" />
+        <path d={`M${points}`} fill="none" stroke="var(--marine)" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M0 103 H340" stroke="var(--marine)" strokeWidth="2" />
+      </svg>
+      <figcaption className="graphique-axe">
+        <span>0:00</span>
+        <span>{min} à {max} bpm</span>
+        <span>{heuresMinutes(dureeS)}</span>
       </figcaption>
     </figure>
   );

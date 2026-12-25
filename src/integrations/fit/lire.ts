@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { Decoder, Stream } from "@garmin/fitsdk";
 import type { CodeSport } from "@/domaines/entrainements/sports";
-import type { DetailsSeance, TempsFc, Tour } from "@/domaines/entrainements/seance";
+import { VERSION_DETAILS, type DetailsSeance, type TempsFc, type Tour } from "@/domaines/entrainements/seance";
 
 export type ActiviteFit = {
   sha256: string;
@@ -19,6 +19,7 @@ export type ActiviteFit = {
 };
 
 const POINTS_PROFIL = 60;
+const POINTS_FC = 60;
 
 const SPORTS: Record<string, CodeSport> = {
   running: "course",
@@ -67,10 +68,11 @@ export function lireFit(octets: Uint8Array): ActiviteFit {
       : nombre(avecFc[0]?.avgHeartRate);
   const fcMax = sessions.map((s) => nombre(s.maxHeartRate)).filter((v) => v !== null);
 
+  const sport = sports.size === 1 ? [...sports][0] : "autre";
   return {
     sha256: createHash("sha256").update(octets).digest("hex"),
     debut,
-    sport: sports.size === 1 ? [...sports][0] : "autre",
+    sport,
     dureeS: Math.round(dureeS),
     distanceM: total("totalDistance"),
     denivelePositifM: total("totalAscent"),
@@ -82,6 +84,9 @@ export function lireFit(octets: Uint8Array): ActiviteFit {
       profil: tracerProfil(messages.recordMesgs ?? []),
       tours: lireTours(messages.lapMesgs ?? []),
       tempsFc: compterTempsFc(messages.recordMesgs ?? []),
+      courbeFc: tracerFc(messages.recordMesgs ?? []),
+      cadence: lireCadence(sport, sessions[0]),
+      version: VERSION_DETAILS,
     },
   };
 }
@@ -110,21 +115,52 @@ export function tracerProfil(records: Point[]): number[] {
 /** Au-delà de cet écart entre deux points, la montre était en pause. */
 const PAUSE_S = 10;
 
-/** Secondes passées à chaque fréquence cardiaque, sans les pauses. */
-export function compterTempsFc(records: { timestamp?: unknown; heartRate?: number }[]): TempsFc {
-  const temps: TempsFc = {};
+type PointFc = { timestamp?: unknown; heartRate?: number };
+
+/** Durée tenue à chaque point, sans les pauses. */
+function* tenues(records: PointFc[]): Generator<{ fc: number; secondes: number }> {
   for (let i = 0; i < records.length - 1; i++) {
     const { timestamp, heartRate } = records[i];
     const suivant = records[i + 1].timestamp;
     const fc = nombre(heartRate);
     if (!(timestamp instanceof Date) || !(suivant instanceof Date) || !fc) continue;
     const secondes = (suivant.getTime() - timestamp.getTime()) / 1000;
-    if (secondes > 0 && secondes <= PAUSE_S) temps[fc] = (temps[fc] ?? 0) + secondes;
+    if (secondes > 0 && secondes <= PAUSE_S) yield { fc, secondes };
   }
+}
+
+/** Secondes passées à chaque fréquence cardiaque, sans les pauses. */
+export function compterTempsFc(records: PointFc[]): TempsFc {
+  const temps: TempsFc = {};
+  for (const { fc, secondes } of tenues(records)) temps[fc] = (temps[fc] ?? 0) + secondes;
   return temps;
 }
 
-type TourFit = { totalDistance?: number; totalTimerTime?: number; avgHeartRate?: number };
+/** Fréquence cardiaque moyenne par tranche de temps égale ; vide sans capteur. */
+export function tracerFc(records: PointFc[]): number[] {
+  const points = [...tenues(records)];
+  const total = points.reduce((t, p) => t + p.secondes, 0);
+  if (total < POINTS_FC) return [];
+  const tranches = Array.from({ length: POINTS_FC }, () => ({ battements: 0, secondes: 0 }));
+  let ecoule = 0;
+  for (const { fc, secondes } of points) {
+    const tranche = tranches[Math.min(POINTS_FC - 1, Math.floor((ecoule / total) * POINTS_FC))];
+    tranche.battements += fc * secondes;
+    tranche.secondes += secondes;
+    ecoule += secondes;
+  }
+  return tranches.flatMap((t) => (t.secondes > 0 ? [Math.round(t.battements / t.secondes)] : []));
+}
+
+/** Le fichier compte les cycles d'une jambe : deux pas par cycle. */
+function lireCadence(sport: CodeSport, session: { avgCadence?: number; avgFractionalCadence?: number }) {
+  const cycles = nombre(session.avgCadence);
+  if (!["trail", "course", "randonnee"].includes(sport) || !cycles) return null;
+  return Math.round((cycles + (nombre(session.avgFractionalCadence) ?? 0)) * 2);
+}
+
+type TourFit = {
+  totalAscent?: number; totalDistance?: number; totalTimerTime?: number; avgHeartRate?: number };
 
 /** Un seul tour, c'est la séance entière : rien à détailler. */
 function lireTours(laps: TourFit[]): Tour[] {
@@ -133,5 +169,6 @@ function lireTours(laps: TourFit[]): Tour[] {
     distanceM: Math.round(nombre(l.totalDistance) ?? 0),
     dureeS: Math.round(nombre(l.totalTimerTime) ?? 0),
     fc: nombre(l.avgHeartRate),
+    deniveleM: nombre(l.totalAscent) ?? 0,
   }));
 }
