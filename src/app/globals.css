@@ -77,7 +77,8 @@ a {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -890,6 +891,237 @@ input:focus-visible + .interrupteur-piste {
   outline-offset: -3px;
 }
 
+/* Calendrier -------------------------------------------------------------- */
+
+a.segment {
+  text-decoration: none;
+}
+a.segment[aria-current="page"] span {
+  background: var(--moutarde);
+}
+.saisie--longue {
+  padding: 12px 14px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.cal-periode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+  text-align: center;
+}
+.cal-periode > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cal-semaine,
+.cal-mois {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cal-semaine {
+  display: flex;
+  flex-direction: column;
+  border: var(--contour);
+  border-radius: 18px;
+  background: var(--papier);
+  overflow: hidden;
+}
+.cal-jour {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+.cal-jour + .cal-jour {
+  border-top: var(--pointille);
+}
+.cal-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 0;
+  border-right: var(--contour);
+}
+.cal-date span:first-child,
+.cal-mois-entete {
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.cal-jour--aujourdhui .cal-date {
+  background: var(--marine);
+  color: var(--moutarde);
+}
+.cal-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+}
+.cal-ajouter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 2px dashed var(--marine);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.cal-seance {
+  display: flex;
+  border: var(--contour);
+  border-radius: 12px;
+  background: var(--papier);
+  overflow: hidden;
+}
+.cal-seance--prevue,
+.cal-seance--manquee {
+  border-style: dashed;
+}
+.cal-seance-lien {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 10px 8px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.cal-seance-lien strong {
+  font-size: 15px;
+  line-height: 1.25;
+}
+.cal-seance-sport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin: 0 -10px 6px;
+  padding: 0 10px;
+  border-bottom: 2px solid var(--marine);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cal-seance--manquee .cal-seance-sport {
+  background: var(--creme);
+  color: var(--marine);
+}
+.cal-statut {
+  display: flex;
+}
+.cal-seance-details {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+}
+.cal-seance-modifier {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  border-left: var(--pointille);
+}
+
+.cal-mois-entete,
+.cal-mois {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal-mois-entete {
+  text-align: center;
+}
+.cal-mois {
+  gap: 2px;
+  padding: 2px;
+  border: var(--contour);
+  border-radius: 14px;
+  background: var(--marine);
+  overflow: hidden;
+}
+.cal-case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  padding: 4px 2px;
+  border: 0;
+  background: var(--papier);
+}
+.cal-case--hors {
+  background: var(--creme);
+}
+.cal-case--hors .cal-case-date {
+  font-weight: 500;
+  color: var(--gris);
+}
+.cal-case-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cal-case--aujourdhui .cal-case-date {
+  background: var(--marine);
+  color: var(--moutarde);
+}
+.cal-case[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+.cal-case:focus-visible {
+  outline-offset: -4px;
+}
+.cal-marques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+.cal-marque {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--marine);
+  border-radius: 4px;
+}
+.cal-marque > span {
+  display: none;
+}
+/* Prévu : une bande de couleur seulement. Pas fait : vide, en pointillé. */
+.cal-marque--prevue {
+  background-image: linear-gradient(90deg, transparent 4px, var(--papier) 4px);
+  color: var(--marine);
+}
+.cal-marque--manquee {
+  border-style: dashed;
+  background: transparent;
+  color: var(--marine);
+}
+
 /* Écrans ------------------------------------------------------------------ */
 
 .jour {
@@ -1301,6 +1533,65 @@ input:focus-visible + .interrupteur-piste {
   }
   .ecran-corps--etroit {
     max-width: 640px;
+  }
+
+  .cal-semaine {
+    flex-direction: row;
+  }
+  .cal-jour {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 300px;
+  }
+  .cal-jour + .cal-jour {
+    border-top: 0;
+    border-left: var(--pointille);
+  }
+  .cal-date {
+    padding: 10px 0;
+    border-right: 0;
+    border-bottom: var(--contour);
+  }
+  .cal-contenu {
+    flex: 1;
+    padding: 8px 6px;
+  }
+  .cal-semaine .cal-seance {
+    flex-direction: column;
+  }
+  .cal-semaine .cal-seance-modifier {
+    width: auto;
+    min-height: 32px;
+    border-top: var(--pointille);
+    border-left: 0;
+  }
+  .cal-case {
+    align-items: stretch;
+    min-height: 104px;
+    padding: 6px;
+  }
+  .cal-case-date {
+    align-self: flex-start;
+  }
+  .cal-marques {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .cal-marque {
+    width: auto;
+    height: auto;
+    padding: 1px 5px 1px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .cal-marque > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

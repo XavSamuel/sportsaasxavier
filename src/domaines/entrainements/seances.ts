@@ -1,5 +1,5 @@
 import "server-only";
-import { dateDuJour } from "@/lib/dates";
+import { ajouterJours, dateDuJour } from "@/lib/dates";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { DetailsSeance, Seance } from "./seance";
 import { NOMS_SPORT, type CodeSport } from "./sports";
@@ -49,6 +49,20 @@ export async function lireSeances(): Promise<Seance[]> {
     .overrideTypes<Ligne[], { merge: false }>();
   if (error) throw new Error(`Lecture des séances : ${error.message}`);
   return data.map(versSeance);
+}
+
+/** Séances faites entre deux jours, les deux compris, dans l'ordre. */
+export async function lireSeancesEntre(debut: string, fin: string): Promise<Seance[]> {
+  // La base est en UTC : on lit un jour de plus de chaque côté, puis on trie.
+  const { data, error } = await supabaseServeur()
+    .from("seances")
+    .select(COLONNES)
+    .gte("debut", `${ajouterJours(debut, -1)}T00:00:00Z`)
+    .lt("debut", `${ajouterJours(fin, 2)}T00:00:00Z`)
+    .order("debut")
+    .overrideTypes<Ligne[], { merge: false }>();
+  if (error) throw new Error(`Lecture des séances : ${error.message}`);
+  return data.map(versSeance).filter((s) => s.date >= debut && s.date <= fin);
 }
 
 export async function lireSeance(id: string): Promise<Seance | null> {

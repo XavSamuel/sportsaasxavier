@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Attente, Entete } from "@/composants/base";
-import { ActionAVenir } from "@/composants/controles";
-import { IconeCoche, IconeCroix } from "@/composants/icones";
+import { Attente, Chiffre, Entete } from "@/composants/base";
+import { IconeDroite, IconeGauche } from "@/composants/icones";
 import { Kettlebell } from "@/composants/objets";
-import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
-import { lireSemaine } from "@/domaines/plans/exemples";
-import { totauxSemaine, type JourDeSemaine } from "@/domaines/plans/semaine";
+import { totauxCalendrier, type JourCalendrier } from "@/domaines/plans/calendrier";
+import { lireCalendrier } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
-import { JOURS, ajouterJours, dateCourte, lundiDe, numeroSemaine } from "@/lib/dates";
+import {
+  ajouterJours,
+  dateCourte,
+  dateValide,
+  debutDuMois,
+  lundiDe,
+  moisLong,
+  numeroSemaine,
+} from "@/lib/dates";
+import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "./carte-objectif";
+import { Mois } from "./mois";
+import { Semaine } from "./semaine";
 
 export const metadata: Metadata = { title: "Plan" };
 
@@ -19,7 +28,7 @@ export default function PagePlan({ searchParams }: PageProps<"/plan">) {
     <Suspense
       fallback={
         <>
-          <Entete titre="Le programme" objet={<Kettlebell />} />
+          <Entete titre="Le programme" objet={<Kettlebell />} exemple={false} />
           <Attente />
         </>
       }
@@ -29,94 +38,122 @@ export default function PagePlan({ searchParams }: PageProps<"/plan">) {
   );
 }
 
+/** Période affichée, d'après l'adresse : une semaine, ou un mois entier. */
+function lirePeriode(semaine: unknown, mois: unknown, aujourdhui: string) {
+  if (typeof mois === "string") {
+    const premier = dateValide(`${mois}-01`) ? `${mois}-01` : debutDuMois(aujourdhui);
+    const suivant = debutDuMois(premier, 1);
+    const debut = lundiDe(premier);
+    // Des semaines complètes, jusqu'au dimanche qui suit la fin du mois.
+    const fin = ajouterJours(lundiDe(ajouterJours(suivant, -1)), 6);
+    const nombre = (Date.parse(fin) - Date.parse(debut)) / 86_400_000 + 1;
+    return { vue: "mois" as const, premier, debut, nombre };
+  }
+  const jour =
+    semaine === "prochaine"
+      ? ajouterJours(aujourdhui, 7)
+      : typeof semaine === "string" && dateValide(semaine)
+        ? semaine
+        : aujourdhui;
+  return { vue: "semaine" as const, premier: jour, debut: lundiDe(jour), nombre: 7 };
+}
+
+const lienMois = (iso: string) => `/plan?mois=${iso.slice(0, 7)}`;
+const lienSemaine = (iso: string) => `/plan?semaine=${iso}`;
+
 async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["searchParams"] }) {
-  const prochaine = (await searchParams).semaine === "prochaine";
+  const { semaine, mois } = await searchParams;
   const aujourdhui = await lireAujourdhui();
-  const lundi = ajouterJours(lundiDe(aujourdhui), prochaine ? 7 : 0);
-  const semaine = await lireSemaine(lundi, aujourdhui);
-  const { faites, prevues } = totauxSemaine(semaine);
+  const { vue, premier, debut, nombre } = lirePeriode(semaine, mois, aujourdhui);
+
+  let jours: JourCalendrier[] | null = null;
+  try {
+    jours = await lireCalendrier(debut, nombre, aujourdhui);
+  } catch (e) {
+    console.error("Plan :", e);
+  }
+
+  const enMois = vue === "mois";
+  const avant = enMois ? lienMois(debutDuMois(premier, -1)) : lienSemaine(ajouterJours(debut, -7));
+  const apres = enMois ? lienMois(debutDuMois(premier, 1)) : lienSemaine(ajouterJours(debut, 7));
+  const enCours = enMois
+    ? premier === debutDuMois(aujourdhui)
+    : debut === lundiDe(aujourdhui);
+  // En changeant de vue, on reste sur la même période.
+  const versMois = lienMois(enCours ? aujourdhui : ajouterJours(debut, 3));
+  const versSemaine = enCours ? "/plan" : lienSemaine(premier);
 
   return (
     <>
       <Entete
-        surtitre={`Semaine ${numeroSemaine(lundi)}`}
+        surtitre={enMois ? "Ton calendrier" : `Semaine ${numeroSemaine(debut)}`}
         titre="Le programme"
         objet={<Kettlebell />}
+        exemple={false}
       />
       <div className="ecran-corps">
-        <CarteObjectif aujourdhui={aujourdhui} />
-        <section className="pile">
-          <div className="rangee">
-            <h2 className="titre-section">Semaine du {dateCourte(lundi)}</h2>
-            <span>{prochaine ? `${prevues} jours prévus` : `${faites} / ${prevues} faites`}</span>
+        <section className="pile large">
+          <nav aria-label="Vue du calendrier" className="segments">
+            <Link href={enMois ? versSemaine : lienSemaine(debut)} className="segment" aria-current={enMois ? undefined : "page"}>
+              <span>Semaine</span>
+            </Link>
+            <Link href={enMois ? lienMois(premier) : versMois} className="segment" aria-current={enMois ? "page" : undefined}>
+              <span>Mois</span>
+            </Link>
+          </nav>
+          <div className="cal-periode">
+            <Link href={avant} className="bouton-carre" aria-label={enMois ? "Mois précédent" : "Semaine précédente"}>
+              <IconeGauche />
+            </Link>
+            <div>
+              <h2 className="titre-section">
+                {enMois
+                  ? moisLong(premier)
+                  : `${dateCourte(debut)} au ${dateCourte(ajouterJours(debut, 6))}`}
+              </h2>
+              {enCours ? (
+                <span className="discret">{enMois ? "Ce mois-ci" : "Cette semaine"}</span>
+              ) : (
+                <Link href={enMois ? lienMois(aujourdhui) : "/plan"} className="lien">
+                  Revenir à aujourd’hui
+                </Link>
+              )}
+            </div>
+            <Link href={apres} className="bouton-carre" aria-label={enMois ? "Mois suivant" : "Semaine suivante"}>
+              <IconeDroite />
+            </Link>
           </div>
-          <ol className="pile" style={{ margin: 0, padding: 0, listStyle: "none" }}>
-            {semaine.map((jour, i) => (
-              <Jour key={jour.date} jour={jour} nomJour={JOURS[i].court} />
-            ))}
-          </ol>
-          <Link href={prochaine ? "/plan" : "/plan?semaine=prochaine"} className="lien">
-            {prochaine ? "Revenir à cette semaine" : "Voir la semaine prochaine"}
-          </Link>
-          <div className="actions">
-            <ActionAVenir message="Pas encore branché : l’envoi à la montre arrive avec la connexion COROS.">
-              Envoyer la semaine à la montre
-            </ActionAVenir>
-          </div>
+          {jours === null ? (
+            <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>
+          ) : enMois ? (
+            // La clé remet le jour choisi à zéro quand on change de mois.
+            <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
+          ) : (
+            <>
+              <Semaine jours={jours} aujourdhui={aujourdhui} />
+              <Totaux jours={jours} />
+            </>
+          )}
         </section>
+        <CarteObjectif aujourdhui={aujourdhui} />
       </div>
     </>
   );
 }
 
-function Jour({ jour, nomJour }: { jour: JourDeSemaine; nomJour: string }) {
-  const contenu = (
-    <>
-      <span className={`jour-date fond-${TONS_SPORT[jour.sport]}`}>
-        <span>{nomJour}</span>
-        <span className="chiffre chiffre--s">{Number(jour.date.slice(8))}</span>
-      </span>
-      <span className="jour-corps">
-        <span className="jour-textes">
-          <span className="etiquette">{NOMS_SPORT[jour.sport]}</span>
-          <strong>{jour.titre}</strong>
-          <span className="discret">{jour.resume}</span>
-        </span>
-        <Statut statut={jour.statut} />
-      </span>
-    </>
-  );
-  const classe = jour.statut === "aujourdhui" ? "jour jour--aujourdhui" : "jour";
+function Totaux({ jours }: { jours: JourCalendrier[] }) {
+  const t = totauxCalendrier(jours);
   return (
-    <li>
-      {jour.statut === "faite" && jour.seanceId ? (
-        <Link href={`/seances/${jour.seanceId}`} className={classe}>
-          {contenu}
-        </Link>
-      ) : (
-        <div className={classe}>{contenu}</div>
-      )}
-    </li>
+    <section className="carte" aria-label="Prévu et fait">
+      <div className="trio">
+        <Chiffre taille="s" valeur={heuresMinutes(t.dureePrevueS)} etiquette="Temps prévu" />
+        <Chiffre taille="s" valeur={heuresMinutes(t.dureeFaiteS)} etiquette="Temps fait" />
+        <Chiffre
+          taille="s"
+          valeur={t.prevues > 0 ? `${t.prevuesFaites} / ${t.prevues}` : t.faites}
+          etiquette={t.prevues > 0 ? "Prévues faites" : "Séances faites"}
+        />
+      </div>
+    </section>
   );
-}
-
-function Statut({ statut }: { statut: JourDeSemaine["statut"] }) {
-  switch (statut) {
-    case "faite":
-      return (
-        <span role="img" aria-label="Fait" className="rond rond--fait">
-          <IconeCoche taille={14} />
-        </span>
-      );
-    case "sautee":
-      return (
-        <span role="img" aria-label="Sauté" className="rond rond--vide">
-          <IconeCroix taille={12} />
-        </span>
-      );
-    case "aujourdhui":
-      return <span className="pastille fond-orange">Auj.</span>;
-    case "prevue":
-      return <span role="img" aria-label="Prévu" className="rond rond--vide" />;
-  }
 }

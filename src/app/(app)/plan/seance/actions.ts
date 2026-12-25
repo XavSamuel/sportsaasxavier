@@ -1,0 +1,74 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+  validerPrevue,
+  type ErreursPrevue,
+  type SaisiePrevue,
+} from "@/domaines/plans/prevue";
+import { cocherPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
+import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
+import { dateDuJour, dateValide, lundiDe } from "@/lib/dates";
+
+export type EtatPrevue = { erreurs?: ErreursPrevue; erreur?: string };
+
+const SESSION_FINIE = "Ta session est finie. Reconnecte-toi.";
+
+async function connecte() {
+  return sessionValide((await cookies()).get(NOM_COOKIE_SESSION)?.value);
+}
+
+const lire = (champs: FormData, nom: string) => {
+  const valeur = champs.get(nom);
+  return typeof valeur === "string" ? valeur : "";
+};
+
+const versSemaine = (date: string) =>
+  redirect(dateValide(date) ? `/plan?semaine=${lundiDe(date)}` : "/plan");
+
+/** Ajoute la séance, ou modifie celle dont le champ `seance` est rempli. */
+export async function enregistrerSeance(_: EtatPrevue, champs: FormData): Promise<EtatPrevue> {
+  if (!(await connecte())) return { erreur: SESSION_FINIE };
+  const saisie: SaisiePrevue = {
+    sport: lire(champs, "sport"),
+    titre: lire(champs, "titre"),
+    date: lire(champs, "date"),
+    heures: lire(champs, "heures"),
+    minutes: lire(champs, "minutes"),
+    distance: lire(champs, "distance"),
+    denivele: lire(champs, "denivele"),
+    details: lire(champs, "details"),
+  };
+  const resultat = validerPrevue(saisie);
+  if ("erreurs" in resultat) return { erreurs: resultat.erreurs };
+  try {
+    await enregistrerPrevue(resultat.contenu, lire(champs, "seance") || null, dateDuJour(new Date()));
+  } catch (e) {
+    console.error("Séance prévue :", e);
+    return { erreur: "La séance n’a pas pu être enregistrée. Réessaie." };
+  }
+  return versSemaine(resultat.contenu.date);
+}
+
+export async function enleverSeance(_: EtatPrevue, champs: FormData): Promise<EtatPrevue> {
+  if (!(await connecte())) return { erreur: SESSION_FINIE };
+  try {
+    await enleverPrevue(lire(champs, "seance"));
+  } catch (e) {
+    console.error("Séance prévue :", e);
+    return { erreur: "La séance n’a pas pu être enlevée. Réessaie." };
+  }
+  return versSemaine(lire(champs, "date"));
+}
+
+export async function cocherSeance(_: EtatPrevue, champs: FormData): Promise<EtatPrevue> {
+  if (!(await connecte())) return { erreur: SESSION_FINIE };
+  try {
+    await cocherPrevue(lire(champs, "seance"), lire(champs, "faite") === "oui");
+  } catch (e) {
+    console.error("Séance prévue :", e);
+    return { erreur: "Le changement n’a pas été enregistré. Réessaie." };
+  }
+  return versSemaine(lire(champs, "date"));
+}

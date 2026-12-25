@@ -3,6 +3,8 @@ import {
   ajouterJours,
   dateDuJour,
   dateLongue,
+  dateValide,
+  debutDuMois,
   lundiDe,
   numeroSemaine,
   rangDuJour,
@@ -13,6 +15,16 @@ describe("dates", () => {
   it("garde la date locale le soir, quand le serveur (UTC) est déjà demain", () => {
     expect(dateDuJour(new Date("2026-12-28T03:30:00Z"))).toBe("2026-12-27");
     expect(dateDuJour(new Date("2026-07-02T03:59:00Z"))).toBe("2026-07-01");
+  });
+
+  it("refuse une date qui n'existe pas", () => {
+    expect(dateValide("2028-02-29")).toBe(true);
+    for (const d of ["2026-02-29", "2026-13-01", "demain", ""]) expect(dateValide(d)).toBe(false);
+  });
+
+  it("change de mois, même au changement d'année", () => {
+    expect(debutDuMois("2026-12-31", 1)).toBe("2027-01-01");
+    expect(debutDuMois("2027-01-15", -1)).toBe("2026-12-01");
   });
 
   it("fait commencer la semaine le lundi", () => {
