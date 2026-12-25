@@ -21,7 +21,7 @@ export function SynchroAuto() {
       if (document.visibilityState !== "visible") return;
       try {
         const resultat = await lancer(true);
-        if (resultat.etat === "ok" && resultat.ajoutees > 0) router.refresh();
+        if (resultat.etat === "ok") router.refresh();
       } catch {
         // Hors ligne ou serveur occupé : on réessaiera à la prochaine ouverture.
       }
@@ -32,6 +32,8 @@ export function SynchroAuto() {
   }, [router]);
   return null;
 }
+
+type Sante = Extract<ResultatSynchro, { etat: "ok" }>["sante"];
 
 const seances = (n: number) => `${n} séance${n > 1 ? "s" : ""}`;
 
@@ -63,13 +65,17 @@ function resumer(resultat: ResultatSynchro): string {
 export function BoutonSynchro() {
   const router = useRouter();
   const [message, setMessage] = useState<string>();
+  const [sante, setSante] = useState<Sante>();
   const [enCours, setEnCours] = useState(false);
 
   async function synchroniser() {
     setEnCours(true);
     setMessage(undefined);
+    setSante(undefined);
     try {
-      setMessage(resumer(await lancer(false)));
+      const resultat = await lancer(false);
+      setMessage(resumer(resultat));
+      if (resultat.etat === "ok") setSante(resultat.sante);
       router.refresh();
     } catch {
       setMessage("La synchro n’a pas répondu. Réessaie dans une minute.");
@@ -84,6 +90,35 @@ export function BoutonSynchro() {
         {enCours ? "Synchro en cours…" : "Synchroniser maintenant"}
       </button>
       {message ? <p role="status" className="note">{message}</p> : null}
+      {sante === null ? (
+        <p className="erreur">Les mesures de santé n’ont pas pu être récupérées.</p>
+      ) : sante ? (
+        <BilanSante mesures={sante.mesures} />
+      ) : null}
     </>
+  );
+}
+
+/** Ce qui a été lu, et le texte de COROS : son format peut changer sans avis. */
+function BilanSante({ mesures }: { mesures: NonNullable<Sante>["mesures"] }) {
+  return (
+    <div className="pile">
+      <ul>
+        {mesures.map(({ nom, jours }) => (
+          <li key={nom}>
+            <strong>{nom}</strong> : {jours > 0 ? `${jours} jour${jours > 1 ? "s" : ""}` : "rien de lisible"}
+          </li>
+        ))}
+      </ul>
+      <details>
+        <summary>Voir les réponses de COROS</summary>
+        {mesures.map(({ nom, reponse }) => (
+          <div key={nom}>
+            <strong>{nom}</strong>
+            <pre className="reponse-brute">{reponse}</pre>
+          </div>
+        ))}
+      </details>
+    </div>
   );
 }

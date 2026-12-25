@@ -20,6 +20,7 @@ export function Ressenti() {
           { valeur: "en_feu", nom: "En feu" },
         ]}
       />
+      {niveau ? <p className="discret">Pas encore enregistré : ça arrive bientôt.</p> : null}
     </section>
   );
 }

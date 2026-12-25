@@ -85,10 +85,10 @@ describe("échanges avec COROS", () => {
       return Response.json({ jsonrpc: "2.0", id, result });
     });
     vi.stubGlobal("fetch", repondre);
-    await expect(clientMcp("https://mcpus.coros.com", "j")("x", {})).rejects.toThrow(ErreurOutil);
+    await expect(clientMcp("https://mcpus.coros.com", "j").appeler("x", {})).rejects.toThrow(ErreurOutil);
 
     vi.stubGlobal("fetch", async () => new Response("", { status: 401 }));
-    await expect(clientMcp("https://mcpus.coros.com", "j")("x", {})).rejects.toThrow(
+    await expect(clientMcp("https://mcpus.coros.com", "j").appeler("x", {})).rejects.toThrow(
       AutorisationRefusee,
     );
   });

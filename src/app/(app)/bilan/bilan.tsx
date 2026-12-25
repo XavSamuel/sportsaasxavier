@@ -1,30 +1,26 @@
 import Link from "next/link";
-import { Chiffre, Entete } from "@/composants/base";
-import { IconeCoche, IconeCroix } from "@/composants/icones";
+import { Entete } from "@/composants/base";
+import { IconeCoche } from "@/composants/icones";
 import { Chrono } from "@/composants/objets";
-import { TONS_SPORT } from "@/domaines/entrainements/sports";
-import { lireSemaine, lireVariationCharge } from "@/domaines/plans/exemples";
-import { totauxSemaine, type JourDeSemaine } from "@/domaines/plans/semaine";
-import { JOURS, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
-import { ecart, nombre } from "@/lib/formats";
+import type { Seance } from "@/domaines/entrainements/seance";
+import { lireSeances } from "@/domaines/entrainements/seances";
+import { joursFaits, totaux, type JourFait } from "@/domaines/entrainements/semaine";
+import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
+import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
+import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "../plan/carte-objectif";
+import { TotauxSemaine } from "../semaine-faite";
 import { Ressenti } from "./ressenti";
-
-const ETATS = {
-  faite: "fait",
-  sautee: "sauté",
-  aujourdhui: "aujourd’hui",
-  prevue: "à venir",
-} as const;
 
 /** Bilan de la semaine : c'est aussi l'accueil du dimanche. */
 export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
-  const [semaine, charge] = await Promise.all([
-    lireSemaine(lundiDe(aujourdhui), aujourdhui),
-    lireVariationCharge(),
-  ]);
-  const totaux = totauxSemaine(semaine);
   const dimanche = rangDuJour(aujourdhui) === 6;
+  let seances: Seance[] | null = null;
+  try {
+    seances = await lireSeances();
+  } catch (e) {
+    console.error("Bilan :", e);
+  }
 
   return (
     <>
@@ -32,35 +28,14 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
         surtitre={dateLongue(aujourdhui)}
         titre={dimanche ? "Bon dimanche !" : "Ton bilan"}
         objet={<Chrono />}
+        exemple={false}
       />
       <div className="ecran-corps">
-        <section className="carte carte--pleine large">
-          <div className="bandeau fond-bleu">
-            <h2>Bilan de la semaine</h2>
-            <span>
-              {totaux.faites} / {totaux.prevues} faites
-            </span>
-          </div>
-          <div className="carte-corps">
-            <ul className="semaine-ronds">
-              {semaine.map((jour, i) => (
-                <li key={jour.date}>
-                  <Rond jour={jour} />
-                  <span aria-hidden="true">{JOURS[i].initiale}</span>
-                  <span className="lecteur-ecran">
-                    {JOURS[i].nom} : {jour.titre}, {ETATS[jour.statut]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="trio">
-              <Chiffre taille="s" valeur={nombre(totaux.distanceM / 1000, 1)} unite="km" etiquette="Distance" />
-              <Chiffre taille="s" valeur={nombre(totaux.deniveleM)} unite="m" etiquette="D+" />
-              <Chiffre taille="s" valeur={ecart(charge)} unite="%" etiquette="Charge" />
-            </div>
-            <p>{commenter(semaine)}</p>
-          </div>
-        </section>
+        {seances ? (
+          <CarteBilan seances={seances} aujourdhui={aujourdhui} />
+        ) : (
+          <p className="note large">La base de données ne répond pas. Réessaie dans un instant.</p>
+        )}
 
         <Ressenti />
         <CarteObjectif aujourdhui={aujourdhui} />
@@ -70,31 +45,58 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
             Planifier la semaine prochaine
           </Link>
         </div>
+        <div className="rangee large">
+          <Link href="/seances" className="lien">Toutes mes séances</Link>
+          <Link href="/reglages" className="lien">Réglages</Link>
+        </div>
       </div>
     </>
   );
 }
 
-function Rond({ jour }: { jour: JourDeSemaine }) {
-  if (jour.statut === "faite") {
-    return (
-      <span aria-hidden="true" className={`rond rond--grand fond-${TONS_SPORT[jour.sport]}`}>
-        <IconeCoche />
-      </span>
-    );
-  }
+function CarteBilan({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: string }) {
+  const lundi = lundiDe(aujourdhui);
+  const jours = joursFaits(seances, lundi);
+  const { nombre, dureeS } = totaux(jours);
+  const avant = totaux(joursFaits(seances, ajouterJours(lundi, -7)));
   return (
-    <span aria-hidden="true" className="rond rond--grand rond--vide">
-      {jour.statut === "sautee" ? <IconeCroix /> : null}
-    </span>
+    <section className="carte carte--pleine large">
+      <div className="bandeau fond-bleu">
+        <h2>Bilan de la semaine</h2>
+        <span>{nombre > 1 ? `${nombre} séances` : `${nombre} séance`}</span>
+      </div>
+      <div className="carte-corps">
+        <ul className="semaine-ronds">
+          {jours.map((jour, i) => (
+            <li key={jour.date}>
+              <Rond jour={jour} />
+              <span aria-hidden="true">{JOURS[i].initiale}</span>
+              <span className="lecteur-ecran">
+                {JOURS[i].nom} :{" "}
+                {jour.seances.map((s) => NOMS_SPORT[s.sport]).join(", ") || "pas de séance"}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <TotauxSemaine jours={jours} />
+        <p>
+          {avant.nombre > 0
+            ? `La semaine d’avant, au complet : ${heuresMinutes(avant.dureeS)} en ${avant.nombre} séance${avant.nombre > 1 ? "s" : ""}.`
+            : dureeS > 0
+              ? "Rien d’enregistré la semaine d’avant."
+              : "Pas encore de séance cette semaine."}
+        </p>
+      </div>
+    </section>
   );
 }
 
-function commenter(semaine: JourDeSemaine[]): string {
-  const sautees = semaine
-    .map((jour, i) => ({ jour, nom: JOURS[i].nom }))
-    .filter(({ jour }) => jour.statut === "sautee");
-  if (sautees.length === 0) return "Rien de sauté jusqu’ici. Continue comme ça.";
-  const liste = sautees.map(({ jour, nom }) => `${jour.titre} (${nom})`).join(", ");
-  return `Sauté cette semaine : ${liste}. Le reste est fait ou à venir.`;
+function Rond({ jour }: { jour: JourFait }) {
+  return jour.sport ? (
+    <span aria-hidden="true" className={`rond rond--grand fond-${TONS_SPORT[jour.sport]}`}>
+      <IconeCoche />
+    </span>
+  ) : (
+    <span aria-hidden="true" className="rond rond--grand rond--vide" />
+  );
 }
