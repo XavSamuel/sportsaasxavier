@@ -61,6 +61,10 @@ async function Forme() {
 
       <CarteRecuperation mesure={derniere(sante.recuperation)} aujourdhui={aujourdhui} />
 
+      {/* Avant les mesures de nuit, qui manquent si la montre n'est pas portée. */}
+      <CarteVolume seances={seances} aujourdhui={aujourdhui} />
+      <CarteSports seances={seances} aujourdhui={aujourdhui} />
+
       <div className="duo">
         <CarteMesure nom="VFC" unite="ms" serie={sante.vfcMs} aujourdhui={aujourdhui} />
         <CarteMesure nom="FC repos" unite="bpm" serie={sante.fcRepos} aujourdhui={aujourdhui} />
@@ -68,8 +72,6 @@ async function Forme() {
 
       <CarteSommeil serie={sante.sommeilMin} aujourdhui={aujourdhui} />
 
-      <CarteVolume seances={seances} aujourdhui={aujourdhui} />
-      <CarteSports seances={seances} aujourdhui={aujourdhui} />
       <CartePoids pesees={pesees} />
     </div>
   );
@@ -114,6 +116,10 @@ function CarteRecuperation({ mesure, aujourdhui }: { mesure?: Mesure; aujourdhui
   );
 }
 
+/** En dessous, le graphique de la semaine serait presque vide. */
+const MIN_NUITS = 3;
+const CONSEIL_NUIT = "Dors avec ta montre quelques nuits pour voir ta tendance ici.";
+
 function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: string }) {
   const nuit = derniere(serie);
   const jours = Array.from({ length: 7 }, (_, i) => {
@@ -124,6 +130,7 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
       jour: JOURS[rangDuJour(date)],
     };
   });
+  const nuits = jours.filter((j) => j.minutes !== null).length;
   const max = Math.max(...jours.map((j) => j.minutes ?? 0));
   return (
     <section className="carte">
@@ -141,22 +148,26 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
             {heuresLongues(nuit.valeur)}
             <small> {nuit.date === aujourdhui ? "cette nuit" : `le ${dateCourte(nuit.date)}`}</small>
           </span>
-          <Colonnes
-            description={`Sommeil des 7 dernières nuits. ${jours
-              .map((j) => `${j.jour.nom} : ${j.minutes === null ? "pas de mesure" : heuresLongues(j.minutes)}`)
-              .join(" ; ")}`}
-            colonnes={jours.map((j) => ({
-              cle: j.date,
-              etiquette: j.jour.initiale,
-              hauteur: j.minutes === null ? 0 : proportion(j.minutes, max),
-              ton: j.date === nuit.date ? "valeur" : "repere",
-              fantome: j.minutes === null,
-              active: j.date === aujourdhui,
-            }))}
-          />
+          {nuits < MIN_NUITS ? (
+            <p className="discret">{CONSEIL_NUIT}</p>
+          ) : (
+            <Colonnes
+              description={`Sommeil des 7 dernières nuits. ${jours
+                .map((j) => `${j.jour.nom} : ${j.minutes === null ? "pas de mesure" : heuresLongues(j.minutes)}`)
+                .join(" ; ")}`}
+              colonnes={jours.map((j) => ({
+                cle: j.date,
+                etiquette: j.jour.initiale,
+                hauteur: j.minutes === null ? 0 : proportion(j.minutes, max),
+                ton: j.date === nuit.date ? "valeur" : "repere",
+                fantome: j.minutes === null,
+                active: j.date === aujourdhui,
+              }))}
+            />
+          )}
         </>
       ) : (
-        <p>Pas encore de mesure.</p>
+        <p>Pas de nuit mesurée depuis 28 jours. {CONSEIL_NUIT}</p>
       )}
     </section>
   );
