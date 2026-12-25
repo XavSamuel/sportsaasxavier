@@ -8,7 +8,6 @@ import { lireSeances } from "@/domaines/entrainements/seances";
 import { joursFaits, totaux, type JourFait } from "@/domaines/entrainements/semaine";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
-import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "../plan/carte-objectif";
 import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
@@ -68,8 +67,7 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
 function CarteBilan({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: string }) {
   const lundi = lundiDe(aujourdhui);
   const jours = joursFaits(seances, lundi);
-  const { nombre, dureeS } = totaux(jours);
-  const avant = totaux(joursFaits(seances, ajouterJours(lundi, -7)));
+  const { nombre } = totaux(jours);
   return (
     <section className="carte carte--pleine large">
       <div className="bandeau fond-bleu">
@@ -89,14 +87,7 @@ function CarteBilan({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: st
             </li>
           ))}
         </ul>
-        <TotauxSemaine jours={jours} />
-        <p>
-          {avant.nombre > 0
-            ? `La semaine d’avant, au complet : ${heuresMinutes(avant.dureeS)} en ${avant.nombre} séance${avant.nombre > 1 ? "s" : ""}.`
-            : dureeS > 0
-              ? "Rien d’enregistré la semaine d’avant."
-              : "Pas encore de séance cette semaine."}
-        </p>
+        <TotauxSemaine jours={jours} avant={joursFaits(seances, ajouterJours(lundi, -7))} />
       </div>
     </section>
   );

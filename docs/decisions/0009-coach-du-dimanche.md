@@ -5,14 +5,15 @@
 
 ## Contexte
 
-Le bilan montrait des totaux, sans dire quoi en faire. Il faut deux ou trois
-constats utiles, chacun menant à une action dans le calendrier. Pas d’IA pour
+Le bilan montrait des totaux, sans dire quoi en faire. Il faut des
+constats utiles, qui mènent à une action dans le calendrier. Xavier veut un bilan
+en chiffres, pas en texte. Pas d’IA pour
 l’instant.
 
 ## Décision
 
-Quatre règles, dans `src/domaines/conseils/`. Au plus trois constats, les
-alertes d’abord. Une règle se tait quand les données ne suffisent pas.
+Quatre règles, dans `src/domaines/conseils/`. Un constat au plus par sujet,
+les alertes d’abord. Une règle se tait quand les données ne suffisent pas.
 
 | Sujet | Règle | Données minimales |
 | --- | --- | --- |
@@ -23,8 +24,8 @@ alertes d’abord. Une règle se tait quand les données ne suffisent pas.
 
 - Le seuil de 10 % vient d’une étude sur 5 200 coureurs
   (https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110) : c’est le saut d’une
-  seule sortie qui va avec les blessures, pas la hausse de la semaine. Le constat
-  « Grosse semaine » ne parle donc pas de blessure.
+  seule sortie qui va avec les blessures, pas la hausse de la semaine. Les
+  deux constats sont donc distincts.
 - Le repère de 80 % facile vient de la littérature sur l’endurance
   (https://pmc.ncbi.nlm.nih.gov/articles/PMC4621419/). Les autres seuils sont des
   choix prudents, à ajuster à l’usage.
@@ -33,6 +34,8 @@ alertes d’abord. Une règle se tait quand les données ne suffisent pas.
 - Le temps par fréquence cardiaque va dans `fichiers_fit.donnees` (`tempsFc`).
   Les fichiers déjà importés sont relus depuis le stockage à la fin des synchros,
   sans rien redemander à COROS.
+- Un constat = un grand chiffre, son écart et des barres comparées. Une étiquette
+  courte, pas de phrase. Un bouton seulement quand il y a quelque chose à changer.
 - Une action ouvre le formulaire du calendrier déjà rempli : rien n’est ajouté
   sans validation.
 

@@ -2,6 +2,7 @@ import type { Seance, TempsFc } from "@/domaines/entrainements/seance";
 import type { CodeSport } from "@/domaines/entrainements/sports";
 import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { ajouterJours } from "@/lib/dates";
+import { ecart } from "@/lib/formats";
 
 /** Tout ce que les règles regardent, déjà lu dans la base. */
 export type Contexte = {
@@ -31,12 +32,31 @@ export type Constat = {
   ton: "attention" | "bravo" | "repere";
   /** Le plus grand passe en premier. */
   poids: number;
-  titre: string;
-  texte: string;
-  /** Les chiffres derrière le constat. */
-  preuve: string;
-  geste: Geste;
+  /** Ce que mesure le grand chiffre, en quelques mots. */
+  etiquette: string;
+  valeur: string;
+  unite?: string;
+  /** Écart avec d'habitude, ou repère à viser : « +40 % ». */
+  ecart?: string;
+  /** Les chiffres comparés, tracés l'un sous l'autre. */
+  barres: Barre[];
+  /** Rien à proposer : pas de bouton. */
+  geste: Geste | null;
 };
+
+/** `part` : longueur de la barre, de 0 à 100. */
+export type Barre = { nom: string; valeur: string; part: number };
+
+/** Barres à la même échelle, la plus grande au bout. */
+export function comparer(barres: { nom: string; valeur: string; mesure: number }[]): Barre[] {
+  const max = Math.max(...barres.map((b) => b.mesure));
+  return barres.map(({ nom, valeur, mesure }) => ({
+    nom, valeur, part: max > 0 ? Math.round((mesure / max) * 100) : 0,
+  }));
+}
+
+/** Écart relatif signé : 0,4 → « +40 % ». */
+export const ecartPourcent = (rapport: number) => `${ecart(Math.round(rapport * 100))}\u00a0%`;
 
 /** Séances des `jours` jours qui finissent à `fin`, compris. */
 export const fenetre = (seances: Seance[], fin: string, jours: number) => {
@@ -62,8 +82,6 @@ export function sportDeCourse({ seances, aujourdhui }: Contexte): CodeSport {
   const trails = recentes.filter((s) => s.sport === "trail").length;
   return trails * 2 >= recentes.length ? "trail" : "course";
 }
-
-export const VOIR_SEMAINE: Lien = { nom: "Planifier la semaine prochaine", href: "/plan?semaine=prochaine" };
 
 export const sortieFacile = (sport: CodeSport, plafondFc?: number): Geste => ({
   ajouter: {

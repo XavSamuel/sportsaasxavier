@@ -1,13 +1,14 @@
 import type { TempsFc } from "@/domaines/entrainements/seance";
-import { heuresLongues, nombre } from "@/lib/formats";
 import {
-  cotes, enCourant, fenetre, mediane, somme, sortieFacile, sportDeCourse, VOIR_SEMAINE,
+  cotes, enCourant, fenetre, mediane, somme, sortieFacile, sportDeCourse,
   type Constat, type Contexte,
 } from "./constat";
 
 /** Basse intensité sous 80 % de la FC max, haute à partir de 88 %. */
 const BASSE = 0.8;
 const HAUTE = 0.88;
+/** Part facile visée en endurance, en %. */
+const CIBLE = 80;
 
 const entrees = (temps: TempsFc) =>
   Object.entries(temps).map(([fc, secondes]) => ({ fc: Number(fc), secondes }));
@@ -61,41 +62,30 @@ export function intensite(ctx: Contexte, fatigue: boolean): Constat | null {
     (somme(temps.flat().filter((e) => garder(e.fc)).map((e) => e.secondes)) / total) * 100;
   const facile = part((fc) => fc < plafond);
   const dure = part((fc) => fc >= max * HAUTE);
-  const preuve =
-    `${nombre(facile)} % facile, ${100 - Math.round(facile) - Math.round(dure)} % moyen, ${nombre(dure)} % dur, ` +
-    `sur ${heuresLongues(total / 60)} de course en 4 semaines. Calculé avec la FC max vue par ta montre : ${max} bpm.`;
+  const [f, d] = [Math.round(facile), Math.round(dure)];
+  const base = {
+    sujet: "intensite" as const,
+    etiquette: "Course facile, 4 semaines",
+    valeur: String(f),
+    unite: "%",
+    ecart: `Cible ${CIBLE}\u00a0%`,
+    barres: [
+      { nom: `Facile, sous ${plafond} bpm`, valeur: `${f} %`, part: f },
+      { nom: "Moyen", valeur: `${100 - f - d} %`, part: 100 - f - d },
+      { nom: `Dur, dès ${Math.ceil(max * HAUTE)} bpm (max ${max})`, valeur: `${d} %`, part: d },
+    ],
+  };
 
   if (facile < 70) {
     return {
-      sujet: "intensite",
+      ...base,
       ton: "attention",
       poids: 75,
-      titre: "Tes sorties faciles ne le sont pas assez",
-      texte:
-        `Tu cours ${nombre(facile)} % du temps à basse intensité, sous ${plafond} bpm. ` +
-        "Le repère en endurance est d’environ 80 %. Ralentir les jours faciles te laisse des jambes pour les jours durs.",
-      preuve,
-      geste: fatigue ? VOIR_SEMAINE : sortieFacile(sportDeCourse(ctx), plafond),
+      geste: fatigue ? null : sortieFacile(sportDeCourse(ctx), plafond),
     };
   }
   if (facile >= 95 && dure < 1 && total >= 4 * 3600 && !fatigue) {
-    return {
-      sujet: "intensite",
-      ton: "repere",
-      poids: 35,
-      titre: "Presque tout est facile",
-      texte: "Ta base est solide. Une seule séance plus vive par semaine peut t’aider à progresser.",
-      preuve,
-      geste: cotes(sportDeCourse(ctx)),
-    };
+    return { ...base, ton: "repere", poids: 35, geste: cotes(sportDeCourse(ctx)) };
   }
-  return {
-    sujet: "intensite",
-    ton: "bravo",
-    poids: 18,
-    titre: "Tes sorties faciles sont bien faciles",
-    texte: `Tu passes ${nombre(facile)} % de ton temps de course à basse intensité. Continue comme ça.`,
-    preuve,
-    geste: VOIR_SEMAINE,
-  };
+  return { ...base, ton: "bravo", poids: 18, geste: null };
 }

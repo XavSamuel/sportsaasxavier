@@ -43,19 +43,22 @@ describe("coach : prudence", () => {
     expect(conseils([])).toEqual([]);
     expect(conseils([faite(0), faite(3)])).toEqual([]);
   });
-  it("donne au plus trois conseils, tous avec une action", () => {
+  it("donne un seul constat par sujet, toujours avec des chiffres", () => {
     const liste = conseils([...regulier(), faite(2, { sport: "muscu" })]);
-    expect(liste.length).toBeLessThanOrEqual(3);
-    for (const c of liste) expect(c.action.href).toMatch(/^\/(plan|seances)/);
+    expect(new Set(liste.map((c) => c.sujet)).size).toBe(liste.length);
+    for (const c of liste) {
+      expect(c.valeur).toMatch(/\d/);
+      expect(c.barres.every((b) => b.part >= 0 && b.part <= 100)).toBe(true);
+    }
   });
 });
 
 describe("coach : charge", () => {
   it("signale une sortie bien plus longue que d'habitude", () => {
     const c = sur(conseils([...regulier(), faite(1, { distanceM: 16_000 })]), "charge");
-    expect(c).toMatchObject({ ton: "attention", titre: "Un gros saut en distance" });
-    expect(c?.texte).toContain("samedi est 60 % plus longue");
-    expect(c?.action.nom).toBe("Prévoir mardi : sortie facile");
+    expect(c).toMatchObject({ ton: "attention", etiquette: "Plus longue sortie", valeur: "16", ecart: "+60\u00a0%" });
+    expect(c?.barres.map((b) => b.valeur)).toEqual(["16 km", "10 km"]);
+    expect(c?.action?.nom).toBe("+ Sortie facile mardi");
   });
   it("accepte une hausse de 10 %", () => {
     expect(sur(conseils(regulier((j) => (j === 1 ? { distanceM: 11_000 } : {}))), "charge")?.ton).toBe("repere");
@@ -64,12 +67,12 @@ describe("coach : charge", () => {
     const seances = regulier((j) => ({ deniveleM: j < 7 ? 600 : 200 }));
     const p = prevue(6);
     const c = sur(conseils(seances, { prevues: [p] }), "charge");
-    expect(c?.texte).toContain("Ton dénivelé a monté de 200 %");
-    expect(c?.action).toEqual({ nom: "Alléger ma séance de samedi", href: `/plan/seance/${p.id}` });
+    expect(c).toMatchObject({ etiquette: "Dénivelé en 7 jours", ecart: "+200\u00a0%" });
+    expect(c?.action).toEqual({ nom: "Alléger samedi", href: `/plan/seance/${p.id}` });
   });
   it("ne parle pas de semaine légère si une séance reste à faire aujourd'hui", () => {
     const seances = regulier((j) => (j < 7 ? { dureeS: 1200, distanceM: 3000 } : {}));
-    expect(sur(conseils(seances), "charge")?.titre).toBe("Semaine légère");
+    expect(sur(conseils(seances), "charge")).toMatchObject({ ecart: "−67\u00a0%", action: { nom: "+ Sortie facile mardi" } });
     expect(sur(conseils(seances, { prevues: [prevue(0)] }), "charge")).toBeUndefined();
   });
 });
@@ -80,9 +83,9 @@ describe("coach : intensité", () => {
   });
   it("signale des sorties faciles trop rapides, avec un plafond", () => {
     const c = sur(conseils(regulier(), { fc: melange(50) }), "intensite");
-    expect(c).toMatchObject({ ton: "attention", titre: "Tes sorties faciles ne le sont pas assez" });
-    expect(c?.texte).toContain("sous 152 bpm");
-    expect(new URLSearchParams(c?.action.href.split("?")[1]).get("details")).toContain("152 bpm");
+    expect(c).toMatchObject({ ton: "attention", valeur: "50", ecart: "Cible 80\u00a0%" });
+    expect(c?.barres[0].nom).toContain("sous 152 bpm");
+    expect(new URLSearchParams(c?.action?.href.split("?")[1]).get("details")).toContain("152 bpm");
   });
   it("félicite quand c'est bien dosé", () => {
     expect(sur(conseils(regulier(), { fc: melange(80) }), "intensite")?.ton).toBe("bravo");
@@ -97,23 +100,23 @@ describe("coach : progression", () => {
   const plusVite = (j: number) => (j < 28 ? { dureeS: 3300 } : {});
   it("voit une meilleure allure à cœur égal", () => {
     const c = sur(conseils(regulier(plusVite)), "progression");
-    expect(c).toMatchObject({ ton: "bravo", titre: "Tu progresses" });
-    expect(c?.preuve).toContain("5:30\u00a0/km");
-    expect(c?.preuve).toContain("6:00\u00a0/km");
+    expect(c).toMatchObject({ ton: "bravo", valeur: "5:30", ecart: "+9\u00a0% vitesse" });
+    expect(c?.barres.map((b) => b.valeur)).toEqual(["5:30 /km", "6:00 /km"]);
   });
   it("ne prend pas un cœur plus haut pour un progrès", () => {
     const c = sur(conseils(regulier((j) => (j < 28 ? { dureeS: 3400, fcMoyenne: 158 } : {}))), "progression");
-    expect(c?.titre).toBe("Ta forme est stable");
+    expect(c?.ton).toBe("repere");
   });
   it("compte les montées, et refuse des parcours trop différents", () => {
     const monte = (deniveleM: number) =>
       sur(conseils(regulier((j) => (j < 28 ? { deniveleM, dureeS: 3600 + deniveleM * 3.6 } : {}))), "progression");
-    expect(monte(100)?.titre).toBe("Ta forme est stable");
+    expect(monte(100)).toMatchObject({ ton: "repere", ecart: "0\u00a0% vitesse" });
     expect(monte(400)).toBeUndefined();
   });
   it("ne propose pas de côtes après un excès", () => {
     const c = sur(conseils([...regulier(plusVite), faite(1, { distanceM: 16_000, dureeS: 5280 })]), "progression");
-    expect(c?.action.href).toBe("/seances");
+    expect(c?.ton).toBe("bravo");
+    expect(c?.action).toBeNull();
   });
 });
 
@@ -122,22 +125,21 @@ describe("coach : équilibre", () => {
     const prevues = [-3, -10, -17].map((j) => prevue(j, { sport: "muscu" }));
     const faites = [prevue(-1), prevue(-4)];
     const c = sur(conseils(regulier(), { prevues: [...prevues, ...faites] }), "equilibre");
-    expect(c?.titre).toBe("Muscu : ce que tu sautes le plus");
-    expect(c?.preuve).toContain("3 séances sautées sur 3");
-    expect(c?.action.href).toContain("sport=muscu");
+    expect(c).toMatchObject({ etiquette: "Muscu, 4 semaines", valeur: "0/3" });
+    expect(c?.action?.href).toContain("sport=muscu");
   });
   it("repère un sport habituel absent, et renvoie à la séance déjà prévue", () => {
     const seances = [...regulier(), ...[9, 16, 23].map((j) => faite(j, { sport: "muscu", distanceM: 0 }))];
     expect(sur(conseils(seances), "equilibre")).toMatchObject({
-      titre: "Pas de muscu depuis 7 jours", preuve: "Tu en as fait 3 des 4 semaines d’avant.",
+      etiquette: "Muscu, 7 jours", valeur: "0", barres: [{ valeur: "3/4", part: 75 }],
     });
     const p = prevue(3, { sport: "muscu" });
-    expect(sur(conseils(seances, { prevues: [p] }), "equilibre")?.action.href).toBe(`/plan/seance/${p.id}`);
+    expect(sur(conseils(seances, { prevues: [p] }), "equilibre")?.action?.href).toBe(`/plan/seance/${p.id}`);
   });
   it("ne propose jamais deux séances le même jour", () => {
     const seances = [...regulier((j) => (j < 7 ? { dureeS: 1200, distanceM: 3000 } : {})),
       ...[9, 16, 23].map((j) => faite(j, { sport: "muscu", distanceM: 0 }))];
-    const jours = conseils(seances).flatMap((c) => new URLSearchParams(c.action.href.split("?")[1]).get("date") ?? []);
+    const jours = conseils(seances).flatMap((c) => new URLSearchParams(c.action?.href.split("?")[1]).get("date") ?? []);
     expect(jours.length).toBeGreaterThan(1);
     expect(new Set(jours).size).toBe(jours.length);
   });

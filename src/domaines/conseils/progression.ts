@@ -1,16 +1,14 @@
 import type { Seance } from "@/domaines/entrainements/seance";
 import { NOMS_SPORT, type CodeSport } from "@/domaines/entrainements/sports";
 import { ajouterJours } from "@/lib/dates";
-import { minutesSecondes, nombre } from "@/lib/formats";
+import { minutesSecondes } from "@/lib/formats";
 import {
-  cotes, fenetre, mediane, sortieFacile, type Constat, type Contexte, type Geste,
+  comparer, cotes, ecartPourcent, fenetre, mediane, sortieFacile, type Constat, type Contexte,
 } from "./constat";
 
 /** En dessous, l'écart peut venir du terrain, de la météo ou du capteur. */
 const ECART_MIN = 0.04;
 const ECART_FC = 8;
-
-const VOIR_SEANCES: Geste = { nom: "Voir mes séances", href: "/seances" };
 
 /** 100 m de montée coûtent à peu près autant que 1 km de plat. */
 const vitesse = (s: Seance) => (s.distanceM + s.deniveleM * 10) / s.dureeS;
@@ -34,13 +32,13 @@ export function progression(ctx: Contexte, sansDurete: boolean): Constat | null 
     })
     .sort((a, b) => b.recentes.length - a.recentes.length);
   for (const { sport, recentes, anciennes } of parSport) {
-    const constat = comparer(sport, recentes, anciennes, sansDurete);
+    const constat = juger(sport, recentes, anciennes, sansDurete);
     if (constat) return constat;
   }
   return null;
 }
 
-function comparer(
+function juger(
   sport: CodeSport,
   toutesRecentes: Seance[],
   toutesAnciennes: Seance[],
@@ -63,41 +61,20 @@ function comparer(
   const memeSens = vitesses.filter((v) => (ecart > 0 ? v > avant : v < avant)).length;
   const net = Math.abs(ecart) >= ECART_MIN && memeSens >= recentes.length * (2 / 3);
 
-  const allure = (v: number) => `${minutesSecondes(1000 / v)}\u00a0/km`;
+  const allure = (v: number) => minutesSecondes(1000 / v);
   const base = {
     sujet: "progression" as const,
-    preuve:
-      `${NOMS_SPORT[sport]} à ${fc} bpm, montées converties en plat : ${allure(ici)} ces 4 dernières semaines ` +
-      `(${recentes.length} sorties), contre ${allure(avant)} les 8 semaines d’avant (${anciennes.length} sorties).`,
+    etiquette: `${NOMS_SPORT[sport]} à ${fc} bpm, montées comprises`,
+    valeur: allure(ici),
+    unite: "/km",
+    ecart: `${ecartPourcent(ecart)} vitesse`,
+    barres: comparer([
+      { nom: "4 semaines", valeur: `${allure(ici)} /km`, mesure: ici },
+      { nom: "8 semaines avant", valeur: `${allure(avant)} /km`, mesure: avant },
+    ]),
   };
-  if (net && ecart > 0) {
-    return {
-      ...base,
-      ton: "bravo",
-      poids: 60,
-      titre: "Tu progresses",
-      texte: `Pour le même effort du cœur, tu vas ${nombre(ecart * 100)} % plus vite qu’avant. Ta forme monte.`,
-      geste: sansDurete ? VOIR_SEANCES : cotes(sport),
-    };
-  }
-  if (net) {
-    return {
-      ...base,
-      ton: "repere",
-      poids: 60,
-      titre: "Ton cœur travaille plus qu’avant",
-      texte:
-        `Pour le même effort du cœur, tu vas ${nombre(-ecart * 100)} % moins vite. ` +
-        "La neige, un terrain technique ou la fatigue peuvent l’expliquer. Si tu te sens fatigué, garde du facile.",
-      geste: sansDurete ? VOIR_SEANCES : sortieFacile(sport),
-    };
-  }
-  return {
-    ...base,
-    ton: "repere",
-    poids: 20,
-    titre: "Ta forme est stable",
-    texte: "Pour le même effort du cœur, tu vas à peu près à la même vitesse qu’avant.",
-    geste: VOIR_SEANCES,
-  };
+  if (!net) return { ...base, ton: "repere", poids: 20, geste: null };
+  return ecart > 0
+    ? { ...base, ton: "bravo", poids: 60, geste: sansDurete ? null : cotes(sport) }
+    : { ...base, ton: "repere", poids: 60, geste: sansDurete ? null : sortieFacile(sport) };
 }

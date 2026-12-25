@@ -2,14 +2,12 @@ import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { lienNouvelle } from "@/domaines/plans/prevue";
 import { JOURS, rangDuJour } from "@/lib/dates";
 import { charge } from "./charge";
-import { VOIR_SEMAINE, type Constat, type Contexte, type Geste, type Lien } from "./constat";
+import { type Constat, type Contexte, type Geste, type Lien } from "./constat";
 import { equilibre } from "./equilibre";
 import { intensite } from "./intensite";
 import { progression } from "./progression";
 
-const MAX_CONSEILS = 3;
-
-export type Conseil = Omit<Constat, "geste" | "poids"> & { action: Lien };
+export type Conseil = Omit<Constat, "geste" | "poids"> & { action: Lien | null };
 
 /** Les constats de la semaine, du plus important au moins important. */
 export function conseiller(ctx: Contexte): Conseil[] {
@@ -24,23 +22,22 @@ export function conseiller(ctx: Contexte): Conseil[] {
     equilibre(ctx, fatigue),
   ]
     .filter((c) => c !== null)
-    .sort((a, b) => b.poids - a.poids)
-    .slice(0, MAX_CONSEILS);
+    .sort((a, b) => b.poids - a.poids);
 
   const pris = new Set<string>();
-  return retenus.map(({ sujet, ton, titre, texte, preuve, geste }) => ({
-    sujet, ton, titre, texte, preuve, action: versAction(geste, ctx, pris),
+  return retenus.map(({ sujet, ton, etiquette, valeur, unite, ecart, barres, geste }) => ({
+    sujet, ton, etiquette, valeur, unite, ecart, barres, action: versAction(geste, ctx, pris),
   }));
 }
 
-function versAction(geste: Geste, ctx: Contexte, pris: Set<string>): Lien {
-  if (!("ajouter" in geste)) return geste;
+function versAction(geste: Geste | null, ctx: Contexte, pris: Set<string>): Lien | null {
+  if (!geste || !("ajouter" in geste)) return geste;
   const date = jourLibre(ctx.jours, ctx.aujourdhui, pris);
-  if (!date) return VOIR_SEMAINE;
+  if (!date) return null;
   pris.add(date);
   const { minutes, ...seance } = geste.ajouter;
   return {
-    nom: `Prévoir ${JOURS[rangDuJour(date)].nom} : ${seance.titre.toLowerCase()}`,
+    nom: `+ ${seance.titre} ${JOURS[rangDuJour(date)].nom}`,
     href: lienNouvelle({ ...seance, date, minutes }),
   };
 }

@@ -6,13 +6,22 @@ import { JOURS } from "@/lib/dates";
 import { heuresMinutes, nombre } from "@/lib/formats";
 import { proportion } from "@/lib/geometrie";
 
-export function TotauxSemaine({ jours }: { jours: JourFait[] }) {
+/** `avant` : la semaine d'avant, écrite sous chaque chiffre. */
+export function TotauxSemaine({ jours, avant }: { jours: JourFait[]; avant?: JourFait[] }) {
   const { distanceM, dureeS, deniveleM } = totaux(jours);
+  const a = avant && totaux(avant);
   return (
     <div className="trio">
       <Chiffre taille="s" valeur={nombre(distanceM / 1000, 1)} unite="km" etiquette="Distance" />
       <Chiffre taille="s" valeur={heuresMinutes(dureeS)} etiquette="Temps" />
       <Chiffre taille="s" valeur={nombre(deniveleM)} unite="m" etiquette="D+" />
+      {a ? (
+        <>
+          <span className="discret">Avant : {nombre(a.distanceM / 1000, 1)} km</span>
+          <span className="discret">Avant : {heuresMinutes(a.dureeS)}</span>
+          <span className="discret">Avant : {nombre(a.deniveleM)} m</span>
+        </>
+      ) : null}
     </div>
   );
 }

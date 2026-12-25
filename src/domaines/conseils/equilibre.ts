@@ -1,14 +1,15 @@
 import { NOMS_SPORT, type CodeSport } from "@/domaines/entrainements/sports";
 import { JOURS, ajouterJours, rangDuJour } from "@/lib/dates";
-import { aPied, fenetre, VOIR_SEMAINE, type Constat, type Contexte, type Geste } from "./constat";
+import { heuresMinutes } from "@/lib/formats";
+import { aPied, comparer, fenetre, somme, type Constat, type Contexte, type Geste } from "./constat";
 
 /** Trail, course et randonnée comptent comme un seul sport : à pied. */
 const FAMILLES: readonly CodeSport[] = ["trail", "muscu", "natation", "velo"];
 const famille = (sport: CodeSport): CodeSport => (aPied({ sport }) ? "trail" : sport);
 const NOMS: Partial<Record<CodeSport, string>> = {
-  trail: "course à pied", muscu: "muscu", natation: "natation", velo: "vélo",
+  trail: "À pied",
 };
-const nomFamille = (sport: CodeSport) => NOMS[famille(sport)] ?? NOMS_SPORT[sport].toLowerCase();
+const nomFamille = (sport: CodeSport) => NOMS[famille(sport)] ?? NOMS_SPORT[sport];
 
 const versionCourte = (sport: CodeSport): Geste => ({
   ajouter: {
@@ -34,7 +35,7 @@ const dejaPrevue = ({ jours, aujourdhui }: Contexte, sport: CodeSport) =>
 function geste(ctx: Contexte, sport: CodeSport): Geste {
   const prevue = dejaPrevue(ctx, sport);
   return prevue
-    ? { nom: `Voir ma séance de ${JOURS[rangDuJour(prevue.date)].nom}`, href: `/plan/seance/${prevue.id}` }
+    ? { nom: `Voir ${JOURS[rangDuJour(prevue.date)].nom}`, href: `/plan/seance/${prevue.id}` }
     : versionCourte(sport);
 }
 
@@ -61,9 +62,13 @@ function sautees(ctx: Contexte): Constat | null {
     sujet: "equilibre",
     ton: "attention",
     poids: 80,
-    titre: `${NOMS_SPORT[pire.sport]} : ce que tu sautes le plus`,
-    texte: "Si le jour ou la durée ne marche pas, change-les. Une version courte, un autre jour, a plus de chances de se faire.",
-    preuve: `${pire.manquees} séances sautées sur ${pire.prevues} prévues en 4 semaines.`,
+    etiquette: `${NOMS_SPORT[pire.sport]}, 4 semaines`,
+    valeur: `${pire.prevues - pire.manquees}/${pire.prevues}`,
+    unite: "faites",
+    barres: comparer([
+      { nom: "Prévues", valeur: String(pire.prevues), mesure: pire.prevues },
+      { nom: "Faites", valeur: String(pire.prevues - pire.manquees), mesure: pire.prevues - pire.manquees },
+    ]),
     geste: geste(ctx, pire.sport),
   };
 }
@@ -91,9 +96,12 @@ function absent(ctx: Contexte): Constat | null {
     sujet: "equilibre",
     ton: "repere",
     poids: 50,
-    titre: `Pas de ${nomFamille(oublie.sport)} depuis 7 jours`,
-    texte: "C’est pourtant dans tes habitudes. Une séance courte suffit pour garder le fil.",
-    preuve: `Tu en as fait ${oublie.semaines === 4 ? "chacune des 4 semaines" : "3 des 4 semaines"} d’avant.`,
+    etiquette: `${nomFamille(oublie.sport)}, 7 jours`,
+    valeur: "0",
+    unite: "séance",
+    barres: [
+      { nom: "Semaines avec, sur 4 avant", valeur: `${oublie.semaines}/4`, part: oublie.semaines * 25 },
+    ],
     geste: geste(ctx, oublie.sport),
   };
 }
@@ -106,9 +114,16 @@ function varie(ctx: Contexte): Constat | null {
     sujet: "equilibre",
     ton: "bravo",
     poids: 10,
-    titre: "Une semaine équilibrée",
-    texte: "Tu as varié les efforts, et c’est bon pour durer.",
-    preuve: `Ces 7 derniers jours : ${familles.map(nomFamille).join(", ")}.`,
-    geste: VOIR_SEMAINE,
+    etiquette: "Sports en 7 jours",
+    valeur: String(familles.length),
+    barres: comparer(
+      familles
+        .map((f) => {
+          const dureeS = somme(semaine.filter((s) => famille(s.sport) === f).map((s) => s.dureeS));
+          return { nom: nomFamille(f), valeur: heuresMinutes(dureeS), mesure: dureeS };
+        })
+        .sort((a, b) => b.mesure - a.mesure),
+    ),
+    geste: null,
   };
 }
