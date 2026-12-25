@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Attente, Chiffre, Entete, Jauge } from "@/composants/base";
+import { Attente, Chiffre, Entete } from "@/composants/base";
 import { ProfilDenivele } from "@/composants/graphiques";
 import { Chrono, Espadrille, Haltere } from "@/composants/objets";
-import { lireSeance, type Seance, type Tour } from "@/domaines/entrainements/exemples";
+import type { Seance, Tour } from "@/domaines/entrainements/seance";
+import { lireSeance } from "@/domaines/entrainements/seances";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { ajouterJours, dateCourte } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 
 export const metadata: Metadata = { title: "Séance" };
 
-const TONS_ZONE = ["creme", "moutarde", "orange", "rouge", "bleu"] as const;
+const SOURCES = {
+  coros: "COROS PACE 4",
+  manuel: "Saisie à la main",
+  import_fit: "Fichier FIT",
+} as const;
 
 export default function PageSeance({ params }: PageProps<"/seances/[id]">) {
   return (
     <Suspense
       fallback={
         <>
-          <Entete titre="Séance" objet={<Espadrille />} />
+          <Entete titre="Séance" objet={<Espadrille />} exemple={false} />
           <Attente />
         </>
       }
@@ -31,15 +36,14 @@ export default function PageSeance({ params }: PageProps<"/seances/[id]">) {
 async function Detail({ params }: { params: PageProps<"/seances/[id]">["params"] }) {
   const { id } = await params;
   const aujourdhui = await lireAujourdhui();
-  const seance = await lireSeance(id, aujourdhui);
+  const seance = await lireSeance(id);
   if (!seance) notFound();
 
   const quand = seance.date === ajouterJours(aujourdhui, -1) ? "Hier" : dateCourte(seance.date);
-  const source = seance.source === "coros" ? "COROS PACE 4" : "Saisie à la main";
 
   return (
     <>
-      <Entete surtitre={`${quand} · ${source}`} titre={seance.titre} objet={objetDe(seance)} />
+      <Entete surtitre={`${quand} · ${SOURCES[seance.source]}`} titre={seance.titre} objet={objetDe(seance)} exemple={false} />
       <div className="ecran-corps">
         <section className="carte" aria-label="Résumé">
           <div className="trio">
@@ -52,7 +56,6 @@ async function Detail({ params }: { params: PageProps<"/seances/[id]">["params"]
             <ProfilDenivele altitudes={seance.profil} distanceM={seance.distanceM} />
           </section>
         ) : null}
-        {seance.zonesS.length > 0 ? <Zones zonesS={seance.zonesS} /> : null}
         {seance.tours.length > 0 ? <Tours tours={seance.tours} sport={seance.sport} /> : null}
       </div>
     </>
@@ -80,26 +83,7 @@ function Resume({ seance }: { seance: Seance }) {
       {seance.distanceM > 0 ? (
         <Chiffre valeur={m.allure} etiquette={`Allure ${m.uniteAllure}`} />
       ) : null}
-      <Chiffre valeur={nombre(seance.charge)} etiquette="Charge" />
     </>
-  );
-}
-
-function Zones({ zonesS }: { zonesS: number[] }) {
-  const max = Math.max(...zonesS);
-  return (
-    <section className="carte">
-      <h2 className="titre-section">Zones cardio</h2>
-      <ul className="pile">
-        {zonesS.map((secondes, i) => (
-          <li key={i} className="zone">
-            <strong>Z{i + 1}</strong>
-            <Jauge part={(secondes / max) * 90} ton={TONS_ZONE[i]} />
-            <span>{heuresMinutes(secondes)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -130,7 +114,7 @@ function Tours({ tours, sport }: { tours: Tour[]; sport: Seance["sport"] }) {
                 <td>
                   {m.allure} {m.uniteAllure}
                 </td>
-                <td>{t.fc}</td>
+                <td>{t.fc ?? "–"}</td>
               </tr>
             );
           })}

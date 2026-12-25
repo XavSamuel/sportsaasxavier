@@ -21,7 +21,7 @@ et dans ton fichier `.env.local` (ignoré par Git).
      affichage) → `SUPABASE_SECRET_KEY`. Ne la partage jamais.
 
 > L’offre gratuite met en pause un projet resté inactif environ une semaine.
-> La synchro COROS horaire (étape suivante) le gardera actif. En cas de
+> La synchro COROS quotidienne le garde actif. En cas de
 > pause, un clic sur **Restore** dans Supabase le relance.
 
 ## 2. Choisir le code d’accès et le secret de session
@@ -31,6 +31,9 @@ et dans ton fichier `.env.local` (ignoré par Git).
 - `SESSION_SECRET` : une longue chaîne aléatoire qui signe tes sessions. Pour
   en générer une, dans le Terminal du Mac : `openssl rand -hex 32`.
 
+- `CRON_SECRET` : une autre chaîne aléatoire (même commande), qui protège la
+  synchro COROS quotidienne.
+
 ## 3. Déployer sur Vercel
 
 1. Va sur [vercel.com](https://vercel.com) et crée un compte **Hobby** avec
@@ -38,8 +41,8 @@ et dans ton fichier `.env.local` (ignoré par Git).
 2. **Add New > Project**, importe le dépôt `sportsaasxavier`. Vercel détecte
    Next.js tout seul.
 3. Avant de cliquer **Deploy**, ouvre **Environment Variables** et ajoute les
-   quatre variables : `APP_ACCESS_CODE`, `SESSION_SECRET`, `SUPABASE_URL`,
-   `SUPABASE_SECRET_KEY`.
+   cinq variables : `APP_ACCESS_CODE`, `SESSION_SECRET`, `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY`, `CRON_SECRET`.
 4. **Deploy**. Vercel te donne une adresse du genre
    `https://sportsaasxavier.vercel.app`.
 5. Vérifie : ouvre l’adresse, entre ton code, puis ouvre
@@ -59,3 +62,19 @@ PR reçoit sa propre adresse d’aperçu (protégée par le même code).
 
 Fais l’étape 4 aussi sur ton ordinateur (Touch ID sur Mac) si tu veux.
 Le code reste toujours utilisable en secours.
+
+## 5. Connecter la montre COROS
+
+1. **Sur un ordinateur** (sur l’iPhone, l’app installée peut perdre le fil en
+   passant par la page de COROS), ouvre l’app, puis **Réglages**.
+2. Touche **Connecter ma COROS**, entre ton compte COROS sur la page de COROS et
+   accepte. Tu reviens dans les réglages et la première synchro démarre.
+3. Les séances des 90 derniers jours arrivent par paquets de 15. Touche
+   **Synchroniser maintenant** pour avoir la suite tout de suite.
+
+Ensuite, la synchro se fait à l’ouverture de l’app (une fois par heure au plus)
+et chaque nuit. La connexion vaut aussi pour l’iPhone.
+
+> L’app était déjà en ligne ? Passe d’abord la nouvelle migration
+> `20261225000000_connexion_coros.sql` dans le SQL Editor (étape 1.3) et ajoute
+> `CRON_SECRET` dans Vercel.

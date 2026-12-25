@@ -1,0 +1,64 @@
+import "server-only";
+import { dateDuJour } from "@/lib/dates";
+import { supabaseServeur } from "@/lib/supabase/serveur";
+import type { DetailsSeance, Seance } from "./seance";
+import { NOMS_SPORT, type CodeSport } from "./sports";
+
+const MAX_LISTE = 200;
+const COLONNES =
+  "id, debut, titre, source, duree_s, distance_m, denivele_positif_m, fc_moyenne, sports!inner(code)";
+
+type Ligne = {
+  id: number;
+  debut: string;
+  titre: string | null;
+  source: Seance["source"];
+  duree_s: number | null;
+  distance_m: number | null;
+  denivele_positif_m: number | null;
+  fc_moyenne: number | null;
+  sports: { code: CodeSport };
+  fichiers_fit?: { donnees: Partial<DetailsSeance> | null } | null;
+};
+
+function versSeance(ligne: Ligne): Seance {
+  const sport = ligne.sports.code;
+  const details = ligne.fichiers_fit?.donnees;
+  return {
+    id: String(ligne.id),
+    date: dateDuJour(new Date(ligne.debut)),
+    sport,
+    titre: ligne.titre ?? NOMS_SPORT[sport],
+    source: ligne.source,
+    dureeS: ligne.duree_s ?? 0,
+    distanceM: ligne.distance_m ?? 0,
+    deniveleM: ligne.denivele_positif_m ?? 0,
+    fcMoyenne: ligne.fc_moyenne,
+    profil: details?.profil ?? [],
+    tours: details?.tours ?? [],
+  };
+}
+
+/** Séances faites, de la plus récente à la plus ancienne. */
+export async function lireSeances(): Promise<Seance[]> {
+  const { data, error } = await supabaseServeur()
+    .from("seances")
+    .select(COLONNES)
+    .order("debut", { ascending: false })
+    .limit(MAX_LISTE)
+    .overrideTypes<Ligne[], { merge: false }>();
+  if (error) throw new Error(`Lecture des séances : ${error.message}`);
+  return data.map(versSeance);
+}
+
+export async function lireSeance(id: string): Promise<Seance | null> {
+  if (!/^\d{1,15}$/.test(id)) return null;
+  const { data, error } = await supabaseServeur()
+    .from("seances")
+    .select(`${COLONNES}, fichiers_fit(donnees)`)
+    .eq("id", id)
+    .maybeSingle()
+    .overrideTypes<Ligne, { merge: false }>();
+  if (error) throw new Error(`Lecture de la séance : ${error.message}`);
+  return data ? versSeance(data) : null;
+}

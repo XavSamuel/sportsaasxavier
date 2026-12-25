@@ -4,7 +4,8 @@ import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 /**
  * Protège toute l'app : sans session valide, on redirige vers /connexion.
  * Restent publics : la page de connexion et ce qu'il faut pour installer
- * l'app sur l'iPhone (manifeste, icônes).
+ * l'app sur l'iPhone (manifeste, icônes). La route de synchro COROS est aussi
+ * hors du proxy, pour la tâche planifiée : elle vérifie elle-même l'accès.
  */
 export async function proxy(request: NextRequest) {
   if (await sessionValide(request.cookies.get(NOM_COOKIE_SESSION)?.value)) {
@@ -25,6 +26,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!connexion|_next/static|_next/image|manifest.webmanifest|favicon.ico|icons/|apple-icon.png|robots.txt).*)",
+    "/((?!connexion|api/coros/synchro$|_next/static|_next/image|manifest.webmanifest|favicon.ico|icons/|apple-icon.png|robots.txt).*)",
   ],
 };
