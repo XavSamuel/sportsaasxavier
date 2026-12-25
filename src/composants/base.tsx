@@ -127,7 +127,7 @@ export function Etapes({ etape, total = 3 }: { etape: number; total?: number }) 
   return (
     <div className="etapes" role="img" aria-label={`Étape ${etape} sur ${total}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={i < etape ? "fond-orange" : undefined} />
+        <span key={i} className={i < etape ? "fond-accent" : undefined} />
       ))}
       <span className="etiquette etapes-texte">
         {etape}/{total}

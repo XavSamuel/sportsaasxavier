@@ -82,7 +82,7 @@ function Resume({ seance }: { seance: Seance }) {
       ) : null}
       {seance.fcMoyenne ? <Chiffre valeur={seance.fcMoyenne} etiquette="FC moy." /> : null}
       {seance.distanceM > 0 ? (
-        <Chiffre valeur={m.allure} etiquette={`Allure ${m.uniteAllure}`} />
+        <Chiffre valeur={m.allure} unite={m.uniteAllure} etiquette="Allure" />
       ) : null}
     </>
   );

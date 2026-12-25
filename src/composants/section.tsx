@@ -9,7 +9,7 @@ export type NomSection = "seances" | "plan" | "nutrition" | "sante";
 /** Même couleur que l'en-tête, pour le haut de l'écran sur iPhone. */
 export const COULEURS_SECTION: Record<NomSection, string> = {
   seances: "#E8642C",
-  plan: "#1B2A4A",
+  plan: "#182643",
   nutrition: "#F2B33D",
   sante: "#2C6FB7",
 };

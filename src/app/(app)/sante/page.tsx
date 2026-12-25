@@ -80,7 +80,7 @@ function CartePoids({ pesees }: { pesees: Mesure[] }) {
   const poids = (kg: number) => `${nombre(kg, 1)} kg`;
   return (
     <section className="carte">
-      <h2 className="etiquette">Poids</h2>
+      <h2 className="titre-section">Poids</h2>
       {pesee ? (
         <span className="chiffre">
           {nombre(pesee.valeur, 1)}
@@ -128,7 +128,7 @@ function CarteSommeil({ serie, aujourdhui }: { serie: Mesure[]; aujourdhui: stri
   return (
     <section className="carte">
       <div className="rangee">
-        <h2 className="etiquette">Sommeil</h2>
+        <h2 className="titre-section">Sommeil</h2>
         {serie.length > 1 ? (
           <span className="discret">
             moy. {heuresLongues(moyenne(serie))} sur {serie.length} nuits
@@ -177,7 +177,7 @@ function CarteMesure({
   const variation = ecartHabitude(serie);
   return (
     <section className="carte">
-      <h2 className="etiquette">{nom}</h2>
+      <h2 className="titre-section">{nom}</h2>
       {mesure ? (
         <>
           <span className="chiffre">

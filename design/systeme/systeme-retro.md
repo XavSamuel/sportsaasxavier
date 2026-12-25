@@ -7,7 +7,7 @@ Référence visuelle : https://claude.ai/artifact/BoatzXLU1SHLM3Baz5R9Lj (pages 
 | --- | --- | --- |
 | Fond de page | Crème | #F4EAD5 |
 | Fond des cartes | Papier | #FBF4E4 |
-| Texte, contours, barre d'onglets | Marine | #1B2A4A |
+| Texte, contours, barre d'onglets | Marine | #182643 |
 | Texte secondaire | Gris chaud | #5A5446 |
 | Accent 1, trail | Orange | #E8642C |
 | Accent 2, natation | Moutarde | #F2B33D |
@@ -55,8 +55,10 @@ On doit savoir où on est sans lire le titre. Chaque section a sa couleur, son m
 ## Formes
 - Carte : fond papier, contour marine 2,5 px, coins 18 px, ombre décalée pleine 4 px 4 px marine (orange pour l'élément mis en avant).
 - Bouton principal : fond marine, texte crème en majuscules, ombre décalée orange 3 px.
-- Bouton secondaire : fond moutarde, texte marine.
-- Sélection (segments, puces) : moutarde ; choix fort : orange.
+- Bouton secondaire : fond `--second` (moutarde, ou la teinte claire de la section), texte marine.
+- Bouton discret : fond papier, pour annuler, débrancher, se déconnecter.
+- Sélection (segments, puces, choix) : `--second`. Étapes, curseur et jour choisi : `--accent`.
+- Titre de carte : `titre-section` pour des chiffres, Shrikhand pour un nom ou un message. `etiquette` seulement sous un chiffre ou au-dessus d'un champ.
 - Bandeau de carte : fond plein, couleur de l'écran ou du sport, avec texte en étiquette.
 - Séparateurs internes : pointillés marine 2 px.
 - Barres et jauges : contour marine, remplissage couleur ; rayures diagonales orange et moutarde pour la progression vers l'objectif, à la couleur du sport pour le dénivelé.

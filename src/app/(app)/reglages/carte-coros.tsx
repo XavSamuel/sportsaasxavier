@@ -73,7 +73,7 @@ function Connectee({ etat }: { etat: EtatConnexion }) {
           <button type="submit" className="bouton bouton--second">Reconnecter</button>
         </form>
         <form action={debrancherCoros}>
-          <button type="submit" className="bouton bouton--second">Débrancher</button>
+          <button type="submit" className="bouton bouton--second bouton--discret">Débrancher</button>
         </form>
       </div>
     </>
