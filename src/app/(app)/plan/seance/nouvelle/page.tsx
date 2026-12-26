@@ -6,7 +6,10 @@ import { lireProposition, versSaisie, type SaisiePrevue } from "@/domaines/plans
 import { lirePrevue } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { dateValide } from "@/lib/dates";
+import { INTERVALLES_DEPART } from "@/domaines/entrainements/intervalles";
+import { avecProgramme } from "../depart";
 import { FormulaireSeance } from "../formulaire";
+import { historiqueOuRien } from "../historique";
 
 export const metadata: Metadata = { title: "Nouvelle séance" };
 
@@ -25,19 +28,28 @@ export default function PageNouvelleSeance({ searchParams }: { searchParams: Par
 
 async function Contenu({ searchParams }: { searchParams: Parametres }) {
   const parametres = await searchParams;
-  const { date: demandee, copie } = parametres;
+  const { date: demandee, copie, genre } = parametres;
   const aujourdhui = await lireAujourdhui();
   const date = typeof demandee === "string" && dateValide(demandee) ? demandee : aujourdhui;
-  const modele = typeof copie === "string" ? await lirePrevue(copie) : null;
+  const [modele, historique] = await Promise.all([
+    typeof copie === "string" ? lirePrevue(copie) : null,
+    historiqueOuRien(),
+  ]);
   const proposition = modele ? null : lireProposition(parametres, date);
   const depart: SaisiePrevue = modele
-    ? { ...versSaisie(modele), date }
-    : proposition ?? { sport: "trail", titre: "", date, heures: "", minutes: "", distance: "", denivele: "", details: "" };
+    ? { ...versSaisie(avecProgramme(modele, historique)), date }
+    : proposition ?? {
+        sport: genre === "muscu" ? "muscu" : genre === "intervalles" ? "course" : "trail",
+        titre: "", date, heures: "", minutes: "", distance: "", denivele: "", details: "",
+        ...(genre === "intervalles"
+          ? { programme: { genre: "intervalles" as const, reglages: INTERVALLES_DEPART } }
+          : {}),
+      };
   return (
     <div className="ecran-corps ecran-corps--etroit">
       {modele ? <p className="note">Copie de « {modele.titre} ». Choisis le jour.</p> : null}
       {proposition ? <p className="note">Proposé par ton coach. Change ce que tu veux avant d’ajouter.</p> : null}
-      <FormulaireSeance key={`${copie}-${JSON.stringify(depart)}`} depart={depart} retour={`/plan?semaine=${date}`} />
+      <FormulaireSeance key={`${copie}-${JSON.stringify(depart)}`} depart={depart} historique={historique} retour={`/plan?semaine=${date}`} />
     </div>
   );
 }

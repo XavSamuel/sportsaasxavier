@@ -1,124 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Attente } from "@/composants/base";
-import { Segments } from "@/composants/controles";
-import { IconeCoche, IconeMoins, IconePlus } from "@/composants/icones";
-import { PleinEcran, type Moment } from "@/composants/plein-ecran";
+import { IconeCoche } from "@/composants/icones";
+import { MOMENTS } from "@/composants/moments";
+import { PleinEcran } from "@/composants/plein-ecran";
 import {
   avancer, basculerPause, etapes, passer, resumerIntervalles, secondesAffichees,
-  type Etape, type ReglagesIntervalles, type SportIntervalles,
+  type Etape,
 } from "@/domaines/entrainements/intervalles";
 import { heuresMinutes, minutesSecondes } from "@/lib/formats";
 import { bipChange, bipCompte, preparerSon } from "@/lib/sons";
 import { enregistrerIntervalles } from "../actions";
 import { intervallesEnCours, type IntervallesEnCours } from "../en-cours";
 
-export type Depart = {
-  /** Vient du calendrier d'aujourd'hui. */
-  prevu: boolean;
-  sport: SportIntervalles;
-  titre: string;
-  details: string;
-  reglages: ReglagesIntervalles;
-};
-
-/** Une couleur par sorte d'étape : elle change donc à chaque passage. */
-const MOMENTS: Record<Etape["genre"], Moment> = {
-  echauffement: "echauffement", effort: "effort", recup: "recup", retour: "fin",
-};
-
-export function Intervalles({ depart }: { depart: Depart }) {
+export function Intervalles() {
   const enCours = intervallesEnCours.useValeur();
   if (enCours === undefined) return <Attente />;
-  if (enCours === null) return <Reglages depart={depart} />;
-  return <EnCours seance={enCours} />;
-}
-
-function Reglages({ depart }: { depart: Depart }) {
-  const [sport, setSport] = useState(depart.sport);
-  const [r, setR] = useState(depart.reglages);
-  const liste = etapes(r);
-  const total = liste.reduce((t, e) => t + (e.dureeS ?? 0), 0);
-
-  function commencer(pleinEcran: boolean) {
-    preparerSon();
-    const debut = Date.now();
-    intervallesEnCours.ecrire({
-      cle: crypto.randomUUID(),
-      sport,
-      titre: depart.titre,
-      debut,
-      reglages: r,
-      avancement: { etape: 0, depuis: debut, pauseA: null, ecouleMs: 0 },
-      pleinEcran,
-    });
-  }
-
-  const reglage = (cle: "echauffementS" | "effortS" | "recupS" | "retourS", nom: string, moment: Moment, min: number, max: number) => (
-    <Pas
-      nom={nom}
-      moment={moment}
-      valeur={r[cle] > 0 ? minutesSecondes(r[cle]) : "Aucun"}
-      onChange={(sens) => {
-        // Pas de 15 s pour les courtes durées, d'une minute pour les longues.
-        const pas = r[cle] + Math.min(0, sens) < 180 ? 15 : 60;
-        setR({ ...r, [cle]: Math.min(max, Math.max(min, r[cle] + sens * pas)) });
-      }}
-    />
-  );
-
+  if (enCours !== null) return <EnCours seance={enCours} />;
   return (
     <div className="ecran-corps ecran-corps--etroit">
-      {depart.prevu ? (
-        <section className="carte">
-          <p className="etiquette">Prévue aujourd’hui</p>
-          <h2>{depart.titre}</h2>
-          <p>{depart.details}</p>
-        </section>
-      ) : (
-        <Segments
-          legende="Sport"
-          options={[{ valeur: "course", nom: "Course" }, { valeur: "trail", nom: "Trail" }, { valeur: "velo", nom: "Vélo" }]}
-          valeur={sport}
-          onChange={setSport}
-        />
-      )}
-      <section className="carte carte--pleine">
-        {reglage("echauffementS", "Échauffement", "echauffement", 0, 3600)}
-        <Pas nom="Répétitions" valeur={`${r.fois} ×`} onChange={(sens) => setR({ ...r, fois: Math.min(40, Math.max(1, r.fois + sens)) })} />
-        {r.effortDistance ? (
-          <div className="ligne">
-            <span className="question ligne-textes">Effort</span>
-            <span className="chiffre chiffre--s">{r.effortDistance}</span>
-          </div>
-        ) : (
-          reglage("effortS", "Effort", "effort", 15, 3600)
-        )}
-        {reglage("recupS", "Récup", "recup", 0, 1800)}
-        {reglage("retourS", "Retour au calme", "fin", 0, 3600)}
-        <div className="ligne">
-          <span className="question ligne-textes">{r.effortDistance ? "Total sans les efforts" : "Total"}</span>
-          <span className="chiffre chiffre--s">{heuresMinutes(total)}</span>
-        </div>
+      <section className="carte">
+        <h2>Rien en cours</h2>
+        <p>Bâtis tes intervalles, puis pars au moment voulu.</p>
+        <Link href="/plan/seance/nouvelle?genre=intervalles" className="bouton">Bâtir des intervalles</Link>
       </section>
-      <div className="actions">
-        <button type="button" className="bouton" onClick={() => commencer(true)}>Plein écran</button>
-        <button type="button" className="bouton bouton--second" onClick={() => commencer(false)}>En liste</button>
-      </div>
-    </div>
-  );
-}
-
-function Pas({ nom, moment, valeur, onChange }: { nom: string; moment?: Moment; valeur: string; onChange: (sens: 1 | -1) => void }) {
-  return (
-    <div className="ligne">
-      {moment ? <span aria-hidden="true" className={`puce moment--${moment}`} /> : null}
-      <span className="question ligne-textes">{nom}</span>
-      <button type="button" className="bouton-carre" aria-label={`${nom} : moins`} onClick={() => onChange(-1)}><IconeMoins /></button>
-      <output className="chiffre chiffre--s pas-valeur" aria-label={nom}>{valeur}</output>
-      <button type="button" className="bouton-carre" aria-label={`${nom} : plus`} onClick={() => onChange(1)}><IconePlus /></button>
+      <Link href="/seances" className="lien">Voir mes séances prêtes</Link>
     </div>
   );
 }
@@ -183,6 +92,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
       try {
         const resultat = await enregistrerIntervalles({
           cle: seance.cle,
+          prevue: seance.prevue,
           sport: seance.sport,
           titre: seance.titre,
           debut: new Date(seance.debut).toISOString(),

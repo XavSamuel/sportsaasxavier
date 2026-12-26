@@ -37,6 +37,15 @@ describe("calendrier", () => {
     expect(statuts(jours)).toEqual([[["a", undefined, "prevue"], ["b", "x", "faite"]]]);
   });
 
+  it("donne la vraie séance à celle d'où Xavier est parti", () => {
+    const jours = calendrier(
+      [prevue("a", "2026-12-21", "muscu"), prevue("b", "2026-12-21", "muscu", true)],
+      [faite("x", "2026-12-21", "muscu")],
+      "2026-12-21", 1, "2026-12-21",
+    );
+    expect(statuts(jours)).toEqual([[["a", undefined, "prevue"], ["b", "x", "faite"]]]);
+  });
+
   it("compte une séance cochée à la main pour sa durée prévue", () => {
     const jours = calendrier([prevue("a", "2026-12-21", "muscu", true)], [], "2026-12-21", 1, "2026-12-24");
     expect(jours[0].entrees[0].statut).toBe("faite");

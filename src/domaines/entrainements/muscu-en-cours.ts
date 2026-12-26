@@ -4,6 +4,8 @@ import { dureeSeance } from "./muscu";
 /** Séance de muscu commencée, gardée sur l'appareil. Les heures sont en millisecondes. */
 export type MuscuEnCours = {
   cle: string;
+  /** Séance du calendrier ; absente pour une séance libre. */
+  prevue?: string;
   titre: string;
   debut: number;
   derniereSerie: number;
@@ -120,6 +122,7 @@ export const seriesFaites = (exercices: Exercice[]): SaisieMuscu["exercices"] =>
 
 export const versEnvoi = (s: MuscuEnCours, maintenant: number): SaisieMuscu => ({
   cle: s.cle,
+  prevue: s.prevue,
   titre: s.titre,
   debut: new Date(s.debut).toISOString(),
   dureeS: dureeSeance(s.debut, s.derniereSerie, maintenant),

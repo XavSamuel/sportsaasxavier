@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { Segments } from "@/composants/controles";
 import { IconeCoche } from "@/composants/icones";
 import {
@@ -196,7 +196,7 @@ function SerieActive({
   );
 }
 
-function AjoutExercice({
+export function AjoutExercice({
   historique,
   dejaLa,
   depart,
@@ -224,14 +224,14 @@ function AjoutExercice({
     setNom("");
     setOuvert(false);
   }
+  function auClavier(e: KeyboardEvent) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (nom.trim()) ajouter(nom.trim(), mesure);
+  }
   return (
-    <form
-      className="carte"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (nom.trim()) ajouter(nom.trim(), mesure);
-      }}
-    >
+    // Pas un <form> : ce bloc sert aussi dans le formulaire du calendrier.
+    <div className="carte">
       <div className="puces">
         {suggestions(historique, dejaLa).map((s) => (
           <button key={s.nom} type="button" className="puce-choix" onClick={() => ajouter(s.nom, s.mesure)}>
@@ -241,7 +241,7 @@ function AjoutExercice({
       </div>
       <label className="champ">
         <span className="question">Un autre exercice</span>
-        <input className="saisie" value={nom} maxLength={80} autoComplete="off" onChange={(e) => setNom(e.target.value)} placeholder="Ex. : mollets debout" />
+        <input className="saisie" value={nom} maxLength={80} autoComplete="off" onChange={(e) => setNom(e.target.value)} onKeyDown={auClavier} placeholder="Ex. : mollets debout" />
       </label>
       <Segments
         legende="Je compte"
@@ -250,12 +250,12 @@ function AjoutExercice({
         onChange={setMesure}
       />
       <div className="actions">
-        <button type="submit" className="bouton" disabled={!nom.trim()}>Ajouter</button>
+        <button type="button" className="bouton bouton--second" disabled={!nom.trim()} onClick={() => ajouter(nom.trim(), mesure)}>Ajouter</button>
         {depart ? null : (
           <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setOuvert(false)}>Annuler</button>
         )}
       </div>
-    </form>
+    </div>
   );
 }
 

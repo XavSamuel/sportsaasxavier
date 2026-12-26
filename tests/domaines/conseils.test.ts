@@ -68,7 +68,7 @@ describe("coach : charge", () => {
     const p = prevue(6);
     const c = sur(conseils(seances, { prevues: [p] }), "charge");
     expect(c).toMatchObject({ etiquette: "Dénivelé en 7 jours", ecart: "+200\u00a0%" });
-    expect(c?.action).toEqual({ nom: "Alléger samedi", href: `/plan/seance/${p.id}` });
+    expect(c?.action).toEqual({ nom: "Alléger samedi", href: `/plan/seance/${p.id}/modifier` });
   });
   it("ne parle pas de semaine légère si une séance reste à faire aujourd'hui", () => {
     const seances = regulier((j) => (j < 7 ? { dureeS: 1200, distanceM: 3000 } : {}));

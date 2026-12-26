@@ -25,9 +25,11 @@ function entreesDuJour(
 ): Entree[] {
   const paires = new Map<SeancePrevue, SeanceFaite>();
   const libres = [...faites];
+  // Deux séances du même sport ce jour-là : celle notée faite prend la vraie séance.
+  const ordre = [...prevues].sort((a, b) => Number(b.faite) - Number(a.faite));
   // Le sport exact d'abord, pour ne pas donner un trail à une course prévue.
   for (const convient of [(a: CodeSport, b: CodeSport) => a === b, memeFamille]) {
-    for (const prevue of prevues) {
+    for (const prevue of ordre) {
       if (paires.has(prevue)) continue;
       const i = libres.findIndex((f) => convient(prevue.sport, f.sport));
       if (i >= 0) paires.set(prevue, libres.splice(i, 1)[0]);
