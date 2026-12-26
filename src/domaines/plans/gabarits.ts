@@ -39,9 +39,9 @@ export function decrireSeance(s: {
 type Bloc = { titre: string; effort: string; minutes: number; pause: number; nomPause: string };
 
 const COTES: Record<Phase, Bloc> = {
-  base: { titre: "Côtes courtes", effort: "1 min en côte", minutes: 1, pause: 2, nomPause: "descente facile" },
-  developpement: { titre: "Côtes longues", effort: "3 min en côte", minutes: 3, pause: 3, nomPause: "descente facile" },
-  affutage: { titre: "Rappel en côte", effort: "1 min en côte", minutes: 1, pause: 2, nomPause: "descente facile" },
+  base: { titre: "Côtes courtes", effort: "1 min en côte", minutes: 1, pause: 2, nomPause: "2 min de descente facile" },
+  developpement: { titre: "Côtes longues", effort: "3 min en côte", minutes: 3, pause: 3, nomPause: "3 min de descente facile" },
+  affutage: { titre: "Rappel en côte", effort: "1 min en côte", minutes: 1, pause: 2, nomPause: "2 min de descente facile" },
 };
 const PLAT: Record<Phase, Bloc> = {
   base: { titre: "Fractionné court", effort: "1 min rapide", minutes: 1, pause: 1, nomPause: "1 min facile" },

@@ -4,11 +4,15 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Attente, Entete } from "@/composants/base";
 import { Espadrille } from "@/composants/objets";
+import { progressions, type Progression } from "@/domaines/entrainements/muscu";
 import type { Seance } from "@/domaines/entrainements/seance";
 import { lireSeances } from "@/domaines/entrainements/seances";
+import { lireHistorique } from "@/domaines/entrainements/series";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { JOURS, dateCourte, lundiDe, rangDuJour } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
+import { Commencer } from "./commencer";
+import { LigneProgression } from "./progression";
 
 export const metadata: Metadata = { title: "Séances" };
 
@@ -26,8 +30,11 @@ export default function PageSeances() {
 async function Journal() {
   await connection();
   let seances: Seance[];
+  let force: Progression[];
   try {
-    seances = await lireSeances();
+    const [liste, historique] = await Promise.all([lireSeances(), lireHistorique()]);
+    seances = liste;
+    force = progressions(historique);
   } catch (e) {
     console.error("Journal :", e);
     return (
@@ -39,11 +46,18 @@ async function Journal() {
   const lundis = [...new Set(seances.map((s) => lundiDe(s.date)))];
   return (
     <div className="ecran-corps">
-      <div className="actions large">
-        <Link href="/seances/muscu" className="bouton">
-          Commencer une séance de muscu
-        </Link>
-      </div>
+      <Commencer />
+      {force.length > 0 ? (
+        <section className="carte carte--pleine large">
+          <div className="bandeau fond-orange">
+            <h2>Ta force</h2>
+            <span>Meilleure série</span>
+          </div>
+          {force.slice(0, 5).map((p) => (
+            <LigneProgression key={p.nom} progression={p} />
+          ))}
+        </section>
+      ) : null}
       {seances.length === 0 ? (
         <section className="carte large">
           <h2 className="titre-section">Aucune séance pour l’instant</h2>

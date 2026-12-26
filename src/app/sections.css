@@ -11,6 +11,10 @@
   --rayure-1: #f2925f;
   --rayure-2: #f8bd97;
   --rayure-3: #fbdcc6;
+  --valeur: var(--orange);
+  --sur-valeur: var(--marine);
+  --milieu: #f09a70;
+  --repere: #f8cdb3;
   /* Couloirs de piste. */
   --motif: repeating-radial-gradient(circle at 100% 130%, #d4541f 0 3px, transparent 3px 20px);
 }

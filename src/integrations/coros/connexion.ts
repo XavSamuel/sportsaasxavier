@@ -1,4 +1,5 @@
 import "server-only";
+import { reunirDoublons } from "@/domaines/entrainements/manuelles";
 import {
   depotRelecture,
   depotSante,
@@ -51,6 +52,8 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
     ]);
     if (sante.status === "rejected") console.error("Synchro santé COROS :", sante.reason);
     if (seances.status === "rejected") throw seances.reason;
+    // Une séance notée dans l'app et enregistrée par la montre n'en fait qu'une.
+    await reunirDoublons().catch((e) => console.error("Doublons :", e));
     // Un calcul en retard ne doit pas faire passer la synchro pour ratée.
     await relireFichiers(depotRelecture(), debut + BUDGET_MS).catch((e) =>
       console.error("Relecture des fichiers :", e),

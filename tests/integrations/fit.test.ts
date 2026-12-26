@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compterTempsFc, lireFit, tracerProfil } from "@/integrations/fit/lire";
+import { compterTempsFc, lireFit, tracerFc, tracerProfil } from "@/integrations/fit/lire";
 import { DEBUT, fitDeTrail } from "./_fit";
 
 describe("lecture d'un fichier FIT", () => {
@@ -16,8 +16,8 @@ describe("lecture d'un fichier FIT", () => {
       caloriesKcal: 700,
     });
     expect(fit.details.tours).toEqual([
-      { distanceM: 5000, dureeS: 1800, fc: 135 },
-      { distanceM: 5000, dureeS: 1800, fc: 150 },
+      { distanceM: 5000, dureeS: 1800, fc: 135, deniveleM: 0 },
+      { distanceM: 5000, dureeS: 1800, fc: 150, deniveleM: 0 },
     ]);
     expect(fit.details.profil).toHaveLength(60);
     expect(fit.details.profil[0]).toBe(0);
@@ -47,5 +47,18 @@ describe("lecture d'un fichier FIT", () => {
     expect(
       compterTempsFc([point(0, 140), point(1, 140), point(3, 150), point(300, 120), point(301), point(302, 130)]),
     ).toEqual({ "140": 3, "120": 1 });
+  });
+
+  it("trace la fréquence cardiaque par tranche de temps", () => {
+    const points = Array.from({ length: 601 }, (_, s) => ({ timestamp: new Date(s * 1000), heartRate: s < 300 ? 120 : 160 }));
+    const courbe = tracerFc(points);
+    expect(courbe).toHaveLength(60);
+    expect([courbe[0], courbe[29], courbe[30], courbe[59]]).toEqual([120, 120, 160, 160]);
+    expect(tracerFc([])).toEqual([]);
+  });
+
+  it("compte les pas à pied seulement", () => {
+    expect(lireFit(fitDeTrail({ avgCadence: 82 })).details.cadence).toBe(164);
+    expect(lireFit(fitDeTrail({ sport: "cycling", subSport: "road", avgCadence: 82 })).details.cadence).toBeNull();
   });
 });

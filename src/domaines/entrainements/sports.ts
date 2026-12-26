@@ -35,3 +35,10 @@ export const TONS_SPORT: Record<TypeJour, Ton> = {
   autre: "creme",
   repos: "creme",
 };
+
+/** La montre peut noter une sortie en trail comme course ou randonnée. */
+const A_PIED: readonly CodeSport[] = ["trail", "course", "randonnee"];
+
+/** Vrai si deux séances peuvent être la même, malgré un nom de sport différent. */
+export const memeFamille = (a: CodeSport, b: CodeSport) =>
+  a === b || (A_PIED.includes(a) && A_PIED.includes(b));

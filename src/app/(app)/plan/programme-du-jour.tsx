@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { lienDepart } from "@/domaines/entrainements/intervalles";
 import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { lireCalendrier } from "@/domaines/plans/prevues";
 import { CarteEntree, cleEntree } from "./entree";
@@ -16,9 +18,15 @@ export async function ProgrammeDuJour({ aujourdhui }: { aujourdhui: string }) {
   return (
     <section className="carte large">
       <h2 className="titre-section">Au programme aujourd’hui</h2>
-      {prevues.map((e) => (
-        <CarteEntree key={cleEntree(e)} entree={e} />
-      ))}
+      {prevues.map((e) => {
+        const depart = e.statut === "faite" ? null : lienDepart(e.prevue!.sport, e.prevue!.details);
+        return (
+          <div key={cleEntree(e)} className="pile">
+            <CarteEntree entree={e} />
+            {depart ? <Link href={depart} className="bouton">Commencer</Link> : null}
+          </div>
+        );
+      })}
     </section>
   );
 }

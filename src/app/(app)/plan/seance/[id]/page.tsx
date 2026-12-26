@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Attente, Entete } from "@/composants/base";
 import { Kettlebell } from "@/composants/objets";
+import { lienDepart } from "@/domaines/entrainements/intervalles";
 import { versSaisie } from "@/domaines/plans/prevue";
 import { lireCalendrier, lirePrevue } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
@@ -37,6 +38,8 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["par
   const faite = jour.entrees.find((e) => e.prevue?.id === id)?.faite;
 
   const depart = versSaisie(prevue);
+  const commencer =
+    prevue.date === aujourdhui && !prevue.faite ? lienDepart(prevue.sport, prevue.details) : null;
 
   return (
     <>
@@ -48,7 +51,10 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["par
             <Link href={`/seances/${faite.id}`} className="lien">Voir la séance</Link>
           </p>
         ) : prevue.date <= aujourdhui ? (
-          <Cocher id={id} date={prevue.date} faite={prevue.faite} />
+          <>
+            {commencer ? <Link href={commencer} className="bouton">Commencer</Link> : null}
+            <Cocher id={id} date={prevue.date} faite={prevue.faite} />
+          </>
         ) : null}
         {/* La clé recharge les champs quand la séance a changé dans la base. */}
         <FormulaireSeance

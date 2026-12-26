@@ -1,5 +1,5 @@
 import type { Seance } from "@/domaines/entrainements/seance";
-import type { CodeSport } from "@/domaines/entrainements/sports";
+import { memeFamille, type CodeSport } from "@/domaines/entrainements/sports";
 import { ajouterJours } from "@/lib/dates";
 import type { SeancePrevue } from "./prevue";
 
@@ -17,12 +17,6 @@ export type Entree = {
 };
 
 export type JourCalendrier = { date: string; entrees: Entree[] };
-
-/** La montre peut noter une sortie en trail comme course ou randonnée. */
-const A_PIED: readonly CodeSport[] = ["trail", "course", "randonnee"];
-
-const memeFamille = (a: CodeSport, b: CodeSport) =>
-  a === b || (A_PIED.includes(a) && A_PIED.includes(b));
 
 function entreesDuJour(
   prevues: SeancePrevue[],

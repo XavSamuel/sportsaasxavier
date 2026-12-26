@@ -1422,21 +1422,279 @@ a.segment[aria-current="page"] span {
   width: 58px;
 }
 .repos .etiquette {
-  color: var(--moutarde);
+  color: inherit;
 }
 .repos .bouton-repos {
   min-height: 44px;
   margin-left: auto;
   padding: 0 14px;
-  border: 2.5px solid var(--creme);
+  border: 2.5px solid currentColor;
   border-radius: 12px;
   background: transparent;
-  color: var(--creme);
+  color: inherit;
   font-weight: 800;
   font-size: 13px;
 }
 .repos .bouton-repos:focus-visible {
-  outline-color: var(--moutarde);
+  outline-color: currentColor;
+}
+
+.serie-gestes {
+  display: flex;
+  border-top: var(--pointille);
+}
+.serie-gestes button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13px;
+}
+.serie-gestes button + button {
+  border-left: var(--pointille);
+}
+.serie-gestes button:disabled {
+  opacity: 0.4;
+}
+.serie-gestes button:focus-visible {
+  outline-offset: -4px;
+}
+
+.mini-colonnes {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 36px;
+}
+.mini-colonnes span {
+  width: 9px;
+  border: 1.5px solid var(--marine);
+  border-radius: 2px;
+}
+.progression-chiffre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 74px;
+}
+.chiffre.pas-valeur {
+  min-width: 60px;
+  font-size: 18px;
+  text-align: center;
+}
+.deroule {
+  margin: 0;
+  list-style: none;
+}
+.deroule--actif {
+  background: var(--second);
+}
+
+/* Entraînement en plein écran --------------------------------------------- */
+
+.direct {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 24px);
+  border: 0;
+  background: var(--fond);
+  color: var(--encre);
+  text-align: center;
+  overflow: hidden auto;
+  transition: background 0.35s ease-out;
+}
+.direct[open] {
+  display: flex;
+  flex-direction: column;
+}
+/* Une couleur par moment. Le bleu ne sert qu'à la récup. */
+.moment--echauffement {
+  --fond: var(--moutarde);
+  --encre: var(--marine);
+}
+.moment--effort {
+  --fond: var(--orange);
+  --encre: var(--marine);
+}
+.moment--effort-2 {
+  --fond: #b93d18;
+  --encre: var(--papier);
+}
+.moment--recup {
+  --fond: var(--bleu);
+  --encre: var(--papier);
+}
+.moment--fin {
+  --fond: var(--marine);
+  --encre: var(--creme);
+}
+.puce[class*="moment--"],
+.repos[class*="moment--"] {
+  background: var(--fond);
+  color: var(--encre);
+}
+.direct :focus-visible {
+  outline-color: var(--encre);
+}
+.direct-quitter {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-left: -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.direct-centre {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.direct-etiquette {
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.direct-nom {
+  font-size: min(12vw, 10vh, 84px, (100vw - 48px) / (var(--lettres) * 0.68));
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.direct-temps {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: min(27vw, 26vh, 240px, (100vw - 48px) / (var(--lettres) * 0.74));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.direct-temps small {
+  margin-left: 0.25em;
+  font-size: 0.28em;
+  letter-spacing: 0;
+}
+.direct-detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-weight: 700;
+}
+.direct-lien {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+.direct-reglages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.direct-reglage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.direct-reglage output {
+  min-width: 108px;
+}
+.direct-rond {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+.direct-prochain {
+  min-height: 24px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.direct-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.direct-bouton {
+  flex: 1;
+  min-height: 72px;
+  border: 2.5px solid var(--encre);
+  border-radius: 18px;
+  background: var(--encre);
+  color: var(--fond);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 20px;
+}
+.direct-bouton--discret {
+  min-height: 60px;
+  background: transparent;
+  color: var(--encre);
+  font-size: 16px;
+}
+.direct-bouton:disabled {
+  opacity: 0.6;
+}
+
+/* iPhone couché : tout doit tenir sans défiler. */
+@media (max-height: 480px) {
+  .direct {
+    padding-top: 4px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 10px);
+  }
+  .direct-quitter {
+    margin-bottom: -48px;
+  }
+  .direct-centre {
+    gap: 4px;
+  }
+  .direct-detail:empty {
+    display: none;
+  }
+  .direct-reglages {
+    flex-direction: row;
+  }
+  .direct-prochain {
+    margin-bottom: 8px;
+  }
+  .direct-bouton {
+    min-height: 52px;
+  }
 }
 
 .recherche {
