@@ -90,7 +90,7 @@ function Depart({ programmes, panne }: { programmes: Programme[]; panne: boolean
         ))}
       </fieldset>
       <Segments
-        legende="Repos entre les séries"
+        legende="Récup entre les séries"
         options={REPOS.map((s) => ({ valeur: String(s), nom: minutesSecondes(s) }))}
         valeur={repos}
         onChange={setRepos}
@@ -163,10 +163,10 @@ function EnCours({ seance, historique }: { seance: MuscuEnCours; historique: Sea
 
   return (
     <div className="ecran-corps ecran-corps--etroit">
-      <section className="carte carte--marine carte--ligne repos" aria-label="Repos">
+      <section className={`carte carte--ligne repos ${restantS > 0 ? "moment--recup" : "carte--marine"}`} aria-label="Récup">
         <Chrono />
         <div className="chiffre-bloc">
-          <span className="etiquette">Repos</span>
+          <span className="etiquette">Récup</span>
           <span className="chiffre chiffre--l" role="timer">
             {restantS > 0 ? minutesSecondes(restantS) : faites.length > 0 ? "Go !" : "Prêt"}
           </span>

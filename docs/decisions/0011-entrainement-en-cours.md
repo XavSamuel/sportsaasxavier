@@ -17,9 +17,10 @@ et un fond qui change avec l’exercice. La saisie muscu n’enregistrait rien.
 - **Tout part de l’heure**, jamais d’un compteur : après un écran verrouillé, les
   intervalles retombent sur la bonne étape. L’écran reste allumé en plein écran
   quand l’iPhone le permet.
-- **Muscu** : « Suivant » note la série et lance le repos. Le fond change avec
-  l’exercice. Un exercice au temps enchaîne tout seul.
-- **Intervalles** : une couleur par sorte d’étape. Le plan garde ses séances en
+- **Muscu** : « Suivant » note la série et lance la récup. Le fond change avec
+  l’exercice, entre deux tons chauds. Un exercice au temps enchaîne tout seul.
+- **Intervalles** : une couleur par sorte d’étape. Le bleu veut toujours dire récup,
+  en muscu aussi. Le plan garde ses séances en
   texte libre ; `lireIntervalles` les traduit et l’écran montre le résultat,
   modifiable, avant de partir. Un effort en distance attend « Suivant ».
 - **Doublons** : une séance notée dans l’app et enregistrée par la montre, même

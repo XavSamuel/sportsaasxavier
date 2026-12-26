@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Attente } from "@/composants/base";
 import { Segments } from "@/composants/controles";
-import { IconeMoins, IconePlus } from "@/composants/icones";
-import { PleinEcran, type Fond } from "@/composants/plein-ecran";
+import { IconeCoche, IconeMoins, IconePlus } from "@/composants/icones";
+import { PleinEcran, type Moment } from "@/composants/plein-ecran";
 import {
   avancer, basculerPause, etapes, passer, resumerIntervalles, secondesAffichees,
   type Etape, type ReglagesIntervalles, type SportIntervalles,
@@ -25,8 +25,8 @@ export type Depart = {
 };
 
 /** Une couleur par sorte d'étape : elle change donc à chaque passage. */
-const FONDS: Record<Etape["genre"], Fond> = {
-  echauffement: "moutarde", effort: "orange", recup: "bleu", retour: "marine",
+const MOMENTS: Record<Etape["genre"], Moment> = {
+  echauffement: "echauffement", effort: "effort", recup: "recup", retour: "fin",
 };
 
 export function Intervalles({ depart }: { depart: Depart }) {
@@ -56,9 +56,10 @@ function Reglages({ depart }: { depart: Depart }) {
     });
   }
 
-  const reglage = (cle: "echauffementS" | "effortS" | "recupS" | "retourS", nom: string, min: number, max: number) => (
+  const reglage = (cle: "echauffementS" | "effortS" | "recupS" | "retourS", nom: string, moment: Moment, min: number, max: number) => (
     <Pas
       nom={nom}
+      moment={moment}
       valeur={r[cle] > 0 ? minutesSecondes(r[cle]) : "Aucun"}
       onChange={(sens) => {
         // Pas de 15 s pour les courtes durées, d'une minute pour les longues.
@@ -85,7 +86,7 @@ function Reglages({ depart }: { depart: Depart }) {
         />
       )}
       <section className="carte carte--pleine">
-        {reglage("echauffementS", "Échauffement", 0, 3600)}
+        {reglage("echauffementS", "Échauffement", "echauffement", 0, 3600)}
         <Pas nom="Répétitions" valeur={`${r.fois} ×`} onChange={(sens) => setR({ ...r, fois: Math.min(40, Math.max(1, r.fois + sens)) })} />
         {r.effortDistance ? (
           <div className="ligne">
@@ -93,10 +94,10 @@ function Reglages({ depart }: { depart: Depart }) {
             <span className="chiffre chiffre--s">{r.effortDistance}</span>
           </div>
         ) : (
-          reglage("effortS", "Effort", 15, 3600)
+          reglage("effortS", "Effort", "effort", 15, 3600)
         )}
-        {reglage("recupS", "Récup", 0, 1800)}
-        {reglage("retourS", "Retour au calme", 0, 3600)}
+        {reglage("recupS", "Récup", "recup", 0, 1800)}
+        {reglage("retourS", "Retour au calme", "fin", 0, 3600)}
         <div className="ligne">
           <span className="question ligne-textes">{r.effortDistance ? "Total sans les efforts" : "Total"}</span>
           <span className="chiffre chiffre--s">{heuresMinutes(total)}</span>
@@ -110,9 +111,10 @@ function Reglages({ depart }: { depart: Depart }) {
   );
 }
 
-function Pas({ nom, valeur, onChange }: { nom: string; valeur: string; onChange: (sens: 1 | -1) => void }) {
+function Pas({ nom, moment, valeur, onChange }: { nom: string; moment?: Moment; valeur: string; onChange: (sens: 1 | -1) => void }) {
   return (
     <div className="ligne">
+      {moment ? <span aria-hidden="true" className={`puce moment--${moment}`} /> : null}
       <span className="question ligne-textes">{nom}</span>
       <button type="button" className="bouton-carre" aria-label={`${nom} : moins`} onClick={() => onChange(-1)}><IconeMoins /></button>
       <output className="chiffre chiffre--s pas-valeur" aria-label={nom}>{valeur}</output>
@@ -200,7 +202,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
     if (!etape) {
       return (
         <PleinEcran
-          fond="moutarde"
+          moment="fin"
           etiquette=""
           nom="Bravo !"
           temps={temps}
@@ -216,7 +218,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
     }
     return (
       <PleinEcran
-        fond={FONDS[etape.genre]}
+        moment={MOMENTS[etape.genre]}
         etiquette={enPause ? "En pause" : etape.rang}
         nom={etape.nom}
         temps={temps}
@@ -235,7 +237,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
 
   return (
     <div className="ecran-corps ecran-corps--etroit">
-      <section className="carte carte--marine repos" aria-label="Étape en cours">
+      <section className={`carte repos moment--${etape ? MOMENTS[etape.genre] : "fin"}`} aria-label="Étape en cours">
         <div className="rangee">
           <div className="chiffre-bloc">
             <span className="etiquette">{etape ? [etape.nom, etape.rang].filter(Boolean).join(" · ") : "Terminé"}</span>
@@ -264,8 +266,9 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
       <ol className="carte carte--pleine deroule">
         {liste.map((e, i) => (
           <li key={i} className={i === a.etape ? "ligne deroule--actif" : "ligne"} aria-current={i === a.etape ? "step" : undefined}>
-            <span aria-hidden="true" className={`puce fond-${i < a.etape ? "marine" : FONDS[e.genre]}`} />
+            <span aria-hidden="true" className={`puce moment--${MOMENTS[e.genre]}`} />
             <span className="ligne-textes">{e.nom}</span>
+            {i < a.etape ? <span role="img" aria-label="Fait"><IconeCoche /></span> : null}
             <span className="discret">{e.rang}</span>
             <strong>{e.dureeS ? minutesSecondes(e.dureeS) : "Libre"}</strong>
           </li>

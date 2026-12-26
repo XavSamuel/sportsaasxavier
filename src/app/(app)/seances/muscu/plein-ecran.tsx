@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { IconeMoins, IconePlus } from "@/composants/icones";
-import { PleinEcran, fondNumero } from "@/composants/plein-ecran";
+import { PleinEcran, momentExercice } from "@/composants/plein-ecran";
 import { MAX_QUANTITE, type Exercice, type Serie } from "@/domaines/entrainements/muscu";
 import { changerSerie, position, suivant, type MuscuEnCours } from "@/domaines/entrainements/muscu-en-cours";
 import { minutesSecondes, nombre } from "@/lib/formats";
@@ -35,7 +35,7 @@ export function MuscuPleinEcran({
   if (!ou) {
     return (
       <PleinEcran
-        fond={fondNumero(seance.exercices.length)}
+        moment="fin"
         etiquette=""
         nom="Bravo !"
         temps={minutesSecondes((seance.derniereSerie - seance.debut) / 1000)}
@@ -71,9 +71,9 @@ export function MuscuPleinEcran({
 
   return (
     <PleinEcran
-      fond={fondNumero(ou.exercice)}
-      etiquette={`${enRepos ? "Repos · " : ""}Série ${ou.serie + 1} / ${exercice.series.length}`}
-      nom={exercice.nom}
+      moment={enRepos ? "recup" : momentExercice(ou.exercice)}
+      etiquette={enRepos ? "" : `Série ${ou.serie + 1} / ${exercice.series.length}`}
+      nom={enRepos ? "Récup" : exercice.nom}
       temps={fin ? minutesSecondes(Math.ceil((fin - heure) / 1000)) : auTemps ? minutesSecondes(serie.quantite) : String(serie.quantite)}
       unite={fin || auTemps ? undefined : "reps"}
       detail={
@@ -94,7 +94,11 @@ export function MuscuPleinEcran({
           </button>
         )
       }
-      prochain={suite ? `Prochain : ${suite.nom}` : "Dernier exercice"}
+      prochain={
+        enRepos
+          ? `Prochain : ${exercice.nom}, série ${ou.serie + 1} / ${exercice.series.length}`
+          : suite ? `Prochain exercice : ${suite.nom}` : "Dernier exercice"
+      }
       onQuitter={ouvrirListe}
     >
       <button

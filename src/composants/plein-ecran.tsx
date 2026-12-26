@@ -3,10 +3,14 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { IconeCroix } from "./icones";
 
-/** Fonds lisibles : chacun a sa couleur de texte (voir globals.css, .direct--*). */
-export type Fond = "orange" | "bleu" | "moutarde" | "marine";
-const FONDS: Fond[] = ["orange", "bleu", "moutarde", "marine"];
-export const fondNumero = (i: number): Fond => FONDS[i % FONDS.length];
+/**
+ * La couleur dit dans quel moment on est (voir systeme-retro.md). Le bleu est
+ * réservé à la récup. Les classes sont dans globals.css.
+ */
+export type Moment = "echauffement" | "effort" | "effort-2" | "recup" | "fin";
+
+/** Deux tons chauds en alternance : le fond change quand l'exercice change. */
+export const momentExercice = (i: number): Moment => (i % 2 === 0 ? "effort" : "effort-2");
 
 /** Garde l'écran allumé tant que la vue est ouverte, si l'appareil le permet. */
 function useEcranAllume() {
@@ -36,7 +40,7 @@ function useEcranAllume() {
 
 /** Entraînement en plein écran : un nom, un temps, ce qui vient. Rien d'autre. */
 export function PleinEcran({
-  fond,
+  moment,
   nom,
   etiquette,
   temps,
@@ -46,7 +50,7 @@ export function PleinEcran({
   children,
   onQuitter,
 }: {
-  fond: Fond;
+  moment: Moment;
   nom: string;
   etiquette: string;
   temps: string;
@@ -72,7 +76,7 @@ export function PleinEcran({
   return (
     <dialog
       ref={dialogue}
-      className={`direct direct--${fond}`}
+      className={`direct moment--${moment}`}
       aria-label="Entraînement en cours"
       onCancel={(e) => {
         e.preventDefault();

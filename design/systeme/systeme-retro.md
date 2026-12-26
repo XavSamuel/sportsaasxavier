@@ -44,6 +44,20 @@ On doit savoir où on est sans lire le titre. Chaque section a sa couleur, son m
 - Tendances, textes et chiffres : marine. Pas de gris ni de beige pour les données.
 - Dans le code : `fond-valeur`, `fond-milieu`, `fond-repere`, réglés par section (`theme-orange` pour le bilan).
 
+### Couleurs de l'entraînement en cours
+
+La couleur du fond dit dans quel moment on est, en muscu comme en intervalles.
+
+| Moment | Fond | Texte |
+| --- | --- | --- |
+| Récup, et rien d'autre | Bleu | Papier |
+| Effort | Orange | Marine |
+| Effort, un exercice sur deux en muscu | Brique `#B93D18` | Papier |
+| Échauffement | Moutarde | Marine |
+| Retour au calme, fin | Marine | Crème |
+
+- Dans le code : classes `moment--*`.
+
 - Rayures : 3 bandes horizontales orange, moutarde, bleu (7 px sous l'en-tête, 4 px au-dessus de la barre d'onglets).
 - Texte sur orange ou moutarde : marine. Texte sur bleu ou marine : crème. Pas de texte blanc ni crème sur orange (contraste insuffisant).
 

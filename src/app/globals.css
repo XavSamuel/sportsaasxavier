@@ -1422,21 +1422,21 @@ a.segment[aria-current="page"] span {
   width: 58px;
 }
 .repos .etiquette {
-  color: var(--moutarde);
+  color: inherit;
 }
 .repos .bouton-repos {
   min-height: 44px;
   margin-left: auto;
   padding: 0 14px;
-  border: 2.5px solid var(--creme);
+  border: 2.5px solid currentColor;
   border-radius: 12px;
   background: transparent;
-  color: var(--creme);
+  color: inherit;
   font-weight: 800;
   font-size: 13px;
 }
 .repos .bouton-repos:focus-visible {
-  outline-color: var(--moutarde);
+  outline-color: currentColor;
 }
 
 .serie-gestes {
@@ -1481,8 +1481,9 @@ a.segment[aria-current="page"] span {
   gap: 2px;
   min-width: 74px;
 }
-.pas-valeur {
-  min-width: 74px;
+.chiffre.pas-valeur {
+  min-width: 60px;
+  font-size: 18px;
   text-align: center;
 }
 .deroule {
@@ -1515,21 +1516,31 @@ a.segment[aria-current="page"] span {
   display: flex;
   flex-direction: column;
 }
-.direct--orange {
-  --fond: var(--orange);
-  --encre: var(--marine);
-}
-.direct--moutarde {
+/* Une couleur par moment. Le bleu ne sert qu'à la récup. */
+.moment--echauffement {
   --fond: var(--moutarde);
   --encre: var(--marine);
 }
-.direct--bleu {
+.moment--effort {
+  --fond: var(--orange);
+  --encre: var(--marine);
+}
+.moment--effort-2 {
+  --fond: #b93d18;
+  --encre: var(--papier);
+}
+.moment--recup {
   --fond: var(--bleu);
   --encre: var(--papier);
 }
-.direct--marine {
+.moment--fin {
   --fond: var(--marine);
   --encre: var(--creme);
+}
+.puce[class*="moment--"],
+.repos[class*="moment--"] {
+  background: var(--fond);
+  color: var(--encre);
 }
 .direct :focus-visible {
   outline-color: var(--encre);
