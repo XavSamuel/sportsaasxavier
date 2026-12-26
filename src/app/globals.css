@@ -1486,6 +1486,29 @@ a.segment[aria-current="page"] span {
   font-size: 18px;
   text-align: center;
 }
+.batir-exercice {
+  min-width: 0;
+}
+.batir-exercice .rangee {
+  align-items: center;
+  font-size: 16px;
+}
+.batir-chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.batir-chiffres .saisie {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 20px;
+}
+.batir-distance {
+  width: 130px;
+}
+.batir-notes {
+  white-space: pre-line;
+}
 .deroule {
   margin: 0;
   list-style: none;

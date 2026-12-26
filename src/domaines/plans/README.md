@@ -4,6 +4,7 @@ Calendrier d’entraînement, prévu contre réalisé, et plans vers un objectif
 Tables : `seances_prevues`, `plans`.
 
 - `prevue.ts` : une séance prévue, lecture et contrôle du formulaire.
+- `programme.ts` : les exercices ou intervalles bâtis d’avance, prêts à partir.
 - `prevues.ts` : lecture et écriture dans la base (serveur seulement).
 - `calendrier.ts` : associe chaque jour les séances prévues et faites.
 - `objectif.ts` : une course, ou garder la forme.
@@ -15,4 +16,4 @@ Tables : `seances_prevues`, `plans`.
 - `verifier.ts` : relit le plan terminé avant de l’enregistrer.
 - `plans.ts` : plan en cours, dans la base (serveur seulement).
 
-Voir `docs/decisions/0010-plans-generes.md`.
+Voir `docs/decisions/0010-plans-generes.md` et `0012-batir-puis-partir.md`.

@@ -2,6 +2,7 @@ import { NOMS_SPORT, type CodeSport } from "@/domaines/entrainements/sports";
 import { dateValide } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { lireNombre } from "./objectif";
+import { convient, dureeProgramme, type Programme } from "./programme";
 
 /** Séance planifiée, à la main ou par un plan. 0 = non précisé. */
 export type SeancePrevue = {
@@ -13,6 +14,8 @@ export type SeancePrevue = {
   distanceM: number;
   deniveleM: number;
   details: string;
+  /** Exercices ou intervalles bâtis d'avance. */
+  programme?: Programme | null;
   /** Cochée à la main (la montre, elle, est lue dans les séances faites). */
   faite: boolean;
   /** Vient d'un plan et n'a pas été modifiée à la main. */
@@ -31,10 +34,11 @@ export type SaisiePrevue = {
   distance: string;
   denivele: string;
   details: string;
+  programme?: Programme | null;
 };
 
 export type ErreursPrevue = Partial<
-  Record<"sport" | "date" | "duree" | "distance" | "denivele", string>
+  Record<"sport" | "date" | "duree" | "distance" | "denivele" | "programme", string>
 >;
 
 const estSport = (code: string): code is CodeSport =>
@@ -84,15 +88,20 @@ export function validerPrevue(
   ) {
     return { erreurs };
   }
+  const programme = saisie.programme && convient(saisie.programme, sport) ? saisie.programme : null;
+  const estimee = programme ? dureeProgramme(programme) : 0;
+  const ecrite = Math.round((heures * 60 + minutes) * 60);
   return {
     contenu: {
       date: saisie.date,
       sport,
       titre: saisie.titre.trim().slice(0, 120) || NOMS_SPORT[sport],
-      dureeS: Math.round((heures * 60 + minutes) * 60),
+      // Les intervalles donnent leur durée exacte ; la muscu, une estimation si rien n'est écrit.
+      dureeS: programme?.genre === "intervalles" ? estimee || ecrite : ecrite || estimee,
       distanceM: Math.round(enMetres ? distance : distance * 1000),
       deniveleM: Math.round(denivele),
       details: saisie.details.trim().slice(0, 2000),
+      ...(programme ? { programme } : {}),
     },
   };
 }
@@ -111,6 +120,7 @@ export function versSaisie(p: ContenuPrevue): SaisiePrevue {
     distance: texte(p.sport === "natation" ? p.distanceM : p.distanceM / 1000),
     denivele: texte(p.deniveleM),
     details: p.details,
+    ...(p.programme ? { programme: p.programme } : {}),
   };
 }
 

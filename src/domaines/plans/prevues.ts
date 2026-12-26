@@ -5,6 +5,7 @@ import { ajouterJours } from "@/lib/dates";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { calendrier, type JourCalendrier } from "./calendrier";
 import type { ContenuPrevue, SeancePrevue } from "./prevue";
+import { validerProgramme } from "./programme";
 
 const COLONNES =
   "id, plan_id, date, titre, structure, duree_prevue_s, distance_prevue_m, statut, notes, sports!inner(code)";
@@ -15,7 +16,7 @@ type Ligne = {
   date: string;
   titre: string;
   /** Objet JSON ; un tableau vide (valeur par défaut de la base) = rien. */
-  structure: { denivele_m?: number } | unknown[] | null;
+  structure: { denivele_m?: number; programme?: unknown } | unknown[] | null;
   duree_prevue_s: number | null;
   distance_prevue_m: number | null;
   statut: "prevue" | "faite" | "sautee" | "deplacee";
@@ -24,7 +25,7 @@ type Ligne = {
 };
 
 function versPrevue(l: Ligne): SeancePrevue {
-  const denivele = l.structure && !Array.isArray(l.structure) ? l.structure.denivele_m : 0;
+  const structure = l.structure && !Array.isArray(l.structure) ? l.structure : {};
   return {
     id: String(l.id),
     date: l.date,
@@ -32,8 +33,9 @@ function versPrevue(l: Ligne): SeancePrevue {
     titre: l.titre,
     dureeS: l.duree_prevue_s ?? 0,
     distanceM: Number(l.distance_prevue_m ?? 0),
-    deniveleM: Number(denivele ?? 0),
+    deniveleM: Number(structure.denivele_m ?? 0),
     details: l.notes ?? "",
+    programme: validerProgramme(structure.programme),
     faite: l.statut === "faite",
     duPlan: l.plan_id !== null,
   };
@@ -85,16 +87,19 @@ export const versLigne = (c: ContenuPrevue) => ({
   titre: c.titre,
   duree_prevue_s: c.dureeS || null,
   distance_prevue_m: c.distanceM || null,
-  structure: c.deniveleM ? { denivele_m: c.deniveleM } : [],
+  structure:
+    c.deniveleM || c.programme
+      ? { ...(c.deniveleM ? { denivele_m: c.deniveleM } : {}), ...(c.programme ? { programme: c.programme } : {}) }
+      : [],
   notes: c.details || null,
 });
 
-/** Ajoute une séance, ou remplace le contenu de la séance `id`. */
+/** Ajoute une séance, ou remplace le contenu de la séance `id`. Renvoie son id. */
 export async function enregistrerPrevue(
   contenu: ContenuPrevue,
   id: string | null,
   aujourdhui: string,
-): Promise<void> {
+): Promise<string> {
   const base = supabaseServeur();
   const sport = await base.from("sports").select("id").eq("code", contenu.sport).single();
   if (sport.error) throw new Error(`Lecture du sport : ${sport.error.message}`);
@@ -105,9 +110,9 @@ export async function enregistrerPrevue(
     ...(contenu.date > aujourdhui ? { statut: "prevue" } : {}),
   };
   if (id === null) {
-    const { error } = await base.from("seances_prevues").insert(ligne);
+    const { data, error } = await base.from("seances_prevues").insert(ligne).select("id").single();
     if (error) throw new Error(`Ajout de la séance : ${error.message}`);
-    return;
+    return String(data.id);
   }
   if (!idValide(id)) throw new Error("Identifiant de séance invalide.");
   const { data, error } = await base
@@ -118,6 +123,18 @@ export async function enregistrerPrevue(
     .select("id");
   if (error) throw new Error(`Modification de la séance : ${error.message}`);
   if (data.length === 0) throw new Error("Cette séance n'existe plus.");
+  return id;
+}
+
+/** Note faite la séance d'où l'on est parti, au jour où elle a eu lieu : le calendrier les relie. */
+export async function rapprocherPrevue(id: string, date: string): Promise<void> {
+  if (!idValide(id)) return;
+  const { error } = await supabaseServeur()
+    .from("seances_prevues")
+    .update({ date, statut: "faite" })
+    .eq("id", id)
+    .eq("statut", "prevue");
+  if (error) throw new Error(`Séance prévue faite : ${error.message}`);
 }
 
 export async function enleverPrevue(id: string): Promise<void> {
