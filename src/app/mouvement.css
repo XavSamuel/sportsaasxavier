@@ -114,6 +114,24 @@
     animation: glisse 260ms var(--glisse) backwards;
   }
 
+  /* Séance soulevée : elle grossit et penche ; lâchée, elle se remet droite. La
+     course jusqu'à sa place est dans plan/glisser.ts, car elle dépend du doigt. */
+  .cal-fantome .cal-seance {
+    transform: scale(1.03) rotate(-1.5deg);
+    animation: souleve 160ms var(--entre);
+    transition: transform 220ms var(--glisse), box-shadow 220ms var(--glisse);
+  }
+  .cal-fantome--pose .cal-seance {
+    box-shadow: none;
+    transform: none;
+  }
+  @keyframes souleve {
+    from { box-shadow: none; transform: none; }
+  }
+  .cal-jour {
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+
   /* Graphiques : ils se remplissent dans leur cadre, sans se déformer ------- */
 
   @keyframes remplit-haut {
