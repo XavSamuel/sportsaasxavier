@@ -6,6 +6,8 @@ import { creerMemoire } from "@/lib/memoire-locale";
 
 export type IntervallesEnCours = {
   cle: string;
+  /** Séance du calendrier d'où l'on est parti. */
+  prevue?: string;
   sport: SportIntervalles;
   titre: string;
   debut: number;

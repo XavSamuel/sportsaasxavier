@@ -1,8 +1,9 @@
-import Link from "next/link";
-import { lienDepart } from "@/domaines/entrainements/intervalles";
 import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { lireCalendrier } from "@/domaines/plans/prevues";
+import { preparerDepart } from "@/domaines/plans/programme";
+import { Partir } from "../seances/partir";
 import { CarteEntree, cleEntree } from "./entree";
+import { historiqueOuRien } from "./seance/historique";
 
 /** Séances prévues aujourd'hui, pour l'accueil. Rien si la journée est libre. */
 export async function ProgrammeDuJour({ aujourdhui }: { aujourdhui: string }) {
@@ -15,15 +16,16 @@ export async function ProgrammeDuJour({ aujourdhui }: { aujourdhui: string }) {
   }
   const prevues = jour.entrees.filter((e) => e.prevue);
   if (prevues.length === 0) return null;
+  const historique = await historiqueOuRien();
   return (
     <section className="carte large">
       <h2 className="titre-section">Au programme aujourd’hui</h2>
       {prevues.map((e) => {
-        const depart = e.statut === "faite" ? null : lienDepart(e.prevue!.sport, e.prevue!.details);
+        const depart = e.statut === "faite" ? null : preparerDepart(e.prevue!, historique);
         return (
           <div key={cleEntree(e)} className="pile">
             <CarteEntree entree={e} />
-            {depart ? <Link href={depart} className="bouton">Commencer</Link> : null}
+            {depart ? <Partir seance={depart} /> : null}
           </div>
         );
       })}

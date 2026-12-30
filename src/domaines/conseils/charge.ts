@@ -22,7 +22,7 @@ function alleger(ctx: Contexte): Geste {
     .sort((a, b) => b.dureeS - a.dureeS || b.distanceM - a.distanceM);
   if (prevues.length === 0) return sortieFacile(sportDeCourse(ctx));
   const { id, date } = prevues[0];
-  return { nom: `Alléger ${JOURS[rangDuJour(date)].nom}`, href: `/plan/seance/${id}` };
+  return { nom: `Alléger ${JOURS[rangDuJour(date)].nom}`, href: `/plan/seance/${id}/modifier` };
 }
 
 /**

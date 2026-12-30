@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Attente, Entete } from "@/composants/base";
 import { Espadrille } from "@/composants/objets";
-import { progressions, type Progression } from "@/domaines/entrainements/muscu";
+import { progressions, type Progression, type SeanceMuscu } from "@/domaines/entrainements/muscu";
 import type { Seance } from "@/domaines/entrainements/seance";
 import { lireSeances } from "@/domaines/entrainements/seances";
 import { lireHistorique } from "@/domaines/entrainements/series";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
+import type { JourCalendrier } from "@/domaines/plans/calendrier";
+import { lireCalendrier } from "@/domaines/plans/prevues";
+import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, dateCourte, lundiDe, rangDuJour } from "@/lib/dates";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
-import { Commencer } from "./commencer";
+import { SeancesPretes } from "./pretes";
 import { LigneProgression } from "./progression";
 
 export const metadata: Metadata = { title: "Séances" };
@@ -28,12 +30,15 @@ export default function PageSeances() {
 }
 
 async function Journal() {
-  await connection();
+  const aujourdhui = await lireAujourdhui();
   let seances: Seance[];
   let force: Progression[];
+  let historique: SeanceMuscu[];
+  let jours: JourCalendrier[];
   try {
-    const [liste, historique] = await Promise.all([lireSeances(), lireHistorique()]);
-    seances = liste;
+    [seances, historique, jours] = await Promise.all([
+      lireSeances(), lireHistorique(), lireCalendrier(aujourdhui, 7, aujourdhui),
+    ]);
     force = progressions(historique);
   } catch (e) {
     console.error("Journal :", e);
@@ -46,7 +51,7 @@ async function Journal() {
   const lundis = [...new Set(seances.map((s) => lundiDe(s.date)))];
   return (
     <div className="ecran-corps">
-      <Commencer />
+      <SeancesPretes jours={jours} historique={historique} aujourdhui={aujourdhui} />
       {force.length > 0 ? (
         <section className="carte carte--pleine large">
           <div className="bandeau fond-orange">

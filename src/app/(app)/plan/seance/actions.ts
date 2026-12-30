@@ -7,6 +7,7 @@ import {
   type ErreursPrevue,
   type SaisiePrevue,
 } from "@/domaines/plans/prevue";
+import { programmeDe, validerProgramme } from "@/domaines/plans/programme";
 import { cocherPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, dateValide, lundiDe } from "@/lib/dates";
@@ -24,6 +25,14 @@ const lire = (champs: FormData, nom: string) => {
   return typeof valeur === "string" ? valeur : "";
 };
 
+function enObjet(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 const versSemaine = (date: string) =>
   redirect(dateValide(date) ? `/plan?semaine=${lundiDe(date)}` : "/plan");
 
@@ -40,14 +49,23 @@ export async function enregistrerSeance(_: EtatPrevue, champs: FormData): Promis
     denivele: lire(champs, "denivele"),
     details: lire(champs, "details"),
   };
+  const brut = lire(champs, "programme");
+  if (brut) {
+    saisie.programme = validerProgramme(enObjet(brut));
+    if (!saisie.programme) return { erreurs: { programme: "Vérifie les chiffres de ta séance." } };
+  }
   const resultat = validerPrevue(saisie);
   if ("erreurs" in resultat) return { erreurs: resultat.erreurs };
+  const aujourdhui = dateDuJour(new Date());
+  let id: string;
   try {
-    await enregistrerPrevue(resultat.contenu, lire(champs, "seance") || null, dateDuJour(new Date()));
+    id = await enregistrerPrevue(resultat.contenu, lire(champs, "seance") || null, aujourdhui);
   } catch (e) {
     console.error("Séance prévue :", e);
     return { erreur: "La séance n’a pas pu être enregistrée. Réessaie." };
   }
+  // Bâtie pour aujourd'hui : elle s'ouvre, prête à partir. Sinon, on continue sa semaine.
+  if (resultat.contenu.date === aujourdhui && programmeDe(resultat.contenu)) redirect(`/plan/seance/${id}`);
   return versSemaine(resultat.contenu.date);
 }
 
