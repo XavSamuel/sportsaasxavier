@@ -1,9 +1,12 @@
 import "server-only";
 import { chiffrer, dechiffrer } from "@/lib/acces/coffre";
 import { VERSION_DETAILS } from "@/domaines/entrainements/seance";
+import { lireLignesPrevues } from "@/domaines/plans/prevues";
 import { supabaseServeur } from "@/lib/supabase/serveur";
+import type { DepotEnvoi } from "./envoi";
 import type { Jetons } from "./oauth";
 import type { DepotSante } from "./sante";
+import { ecrireEnvoi, lireEnvoi } from "./seance-coros";
 import type { DepotRelecture, DepotSeances } from "./synchro";
 
 /** Le coach regarde environ 90 jours : inutile de relire plus loin. */
@@ -85,14 +88,25 @@ export async function supprimerConnexion(): Promise<void> {
  */
 export async function prendreVerrou(): Promise<Jetons | null> {
   const maintenant = Date.now();
-  const { data, error } = await supabaseServeur()
-    .from("connexion_coros")
-    .update({ synchro_debut: new Date(maintenant).toISOString() })
-    .eq("id", 1)
-    .or(`synchro_debut.is.null,synchro_debut.lt.${new Date(maintenant - VERROU_MS).toISOString()}`)
-    .select("emetteur, client_id, jeton_acces, jeton_renouvellement, expire_le")
-    .maybeSingle();
-  verifier(error, "Verrou de la synchro COROS");
+  const reserver = () =>
+    supabaseServeur()
+      .from("connexion_coros")
+      .update({ synchro_debut: new Date(maintenant).toISOString() })
+      .eq("id", 1);
+  const colonnes = "emetteur, client_id, jeton_acces, jeton_renouvellement, expire_le";
+  // Libre, sinon abandonné depuis longtemps. Deux essais plutôt qu'un filtre `or` : avec
+  // une mise à jour, il échoue sur certaines versions de PostgREST.
+  const libre = await reserver().is("synchro_debut", null).select(colonnes).maybeSingle();
+  verifier(libre.error, "Verrou de la synchro COROS");
+  let data = libre.data;
+  if (!data) {
+    const abandonne = await reserver()
+      .lt("synchro_debut", new Date(maintenant - VERROU_MS).toISOString())
+      .select(colonnes)
+      .maybeSingle();
+    verifier(abandonne.error, "Verrou de la synchro COROS");
+    data = abandonne.data;
+  }
   if (!data) return null;
   try {
     return {
@@ -119,6 +133,31 @@ export async function rendreVerrou(erreur: string | null): Promise<void> {
     })
     .eq("id", 1);
   verifier(error, "Fin de la synchro COROS");
+}
+
+/** Libère la connexion après un envoi : ce n'était pas une synchro, sa date ne change pas. */
+export async function libererVerrou(): Promise<void> {
+  const { error } = await supabaseServeur()
+    .from("connexion_coros")
+    .update({ synchro_debut: null })
+    .eq("id", 1);
+  verifier(error, "Fin de l'envoi à COROS");
+}
+
+export function depotEnvoi(): DepotEnvoi {
+  return {
+    async lire(ids) {
+      const lignes = await lireLignesPrevues(ids);
+      return lignes.map(({ prevue, corosId }) => ({ prevue, envoi: lireEnvoi(corosId) }));
+    },
+    async noter(id, envoi) {
+      const { error } = await supabaseServeur()
+        .from("seances_prevues")
+        .update({ coros_id: envoi && ecrireEnvoi(envoi), envoyee_coros: envoi?.confirme ?? false })
+        .eq("id", id);
+      verifier(error, "Suivi de l'envoi à COROS");
+    },
+  };
 }
 
 export function depotSante(): DepotSante {

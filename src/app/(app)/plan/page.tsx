@@ -20,6 +20,7 @@ import { noterPanne } from "@/lib/donnees";
 import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "./carte-objectif";
 import { Mois } from "./mois";
+import { CarteMontre } from "./montre/carte-montre";
 import { Periode } from "./periode";
 import { Semaine } from "./semaine";
 
@@ -139,6 +140,7 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
             )}
           </Periode>
         </section>
+        {jours && !enMois ? <CarteMontre jours={jours} aujourdhui={aujourdhui} /> : null}
         <CarteObjectif aujourdhui={aujourdhui} />
       </div>
     </>

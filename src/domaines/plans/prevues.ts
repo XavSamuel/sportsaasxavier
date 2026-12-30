@@ -166,3 +166,19 @@ export async function cocherPrevue(id: string, faite: boolean): Promise<void> {
     .eq("id", id);
   if (error) throw new Error(`Statut de la séance : ${error.message}`);
 }
+
+/** Séances pas encore faites, avec la trace de leur envoi à COROS. Jamais gardées en mémoire. */
+export async function lireLignesPrevues(
+  ids: string[],
+): Promise<{ prevue: SeancePrevue; corosId: string | null }[]> {
+  const { data, error } = await supabaseServeur()
+    .from("seances_prevues")
+    .select(`${COLONNES}, coros_id`)
+    .in("id", ids.filter(idValide))
+    .eq("statut", "prevue")
+    .order("date")
+    .order("id")
+    .overrideTypes<(Ligne & { coros_id: string | null })[], { merge: false }>();
+  if (error) throw new Error(`Lecture des séances prévues : ${error.message}`);
+  return data.map((l) => ({ prevue: versPrevue(l), corosId: l.coros_id }));
+}
