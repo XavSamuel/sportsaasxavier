@@ -16,7 +16,7 @@ export function Garder({ id }: { id: string }) {
     <form action={envoyer} className="pile">
       <input type="hidden" name="seance" value={id} />
       <div className="actions">
-        <button type="submit" className="bouton bouton--second bouton--discret" disabled={enCours}>
+        <button type="submit" className="bouton bouton--second bouton--discret" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Un instant…" : "Garder dans ma bibliothèque"}
         </button>
       </div>
@@ -41,6 +41,7 @@ export function Planifier({ id, jours }: { id: string; jours: string[] }) {
             value={date}
             className="puce-choix puce-jour"
             disabled={enCours}
+            aria-busy={enCours}
             aria-label={`${i === 0 ? "Aujourd’hui, " : ""}${dateLongue(date)}`}
           >
             <span>{JOURS[rangDuJour(date)].court}</span>
@@ -76,7 +77,7 @@ export function EnleverModele({ id }: { id: string }) {
         <strong>Enlever cette séance de ta bibliothèque ?</strong> Celles déjà au calendrier restent.
       </p>
       <div className="actions">
-        <button type="submit" className="bouton" disabled={enCours}>
+        <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Un instant…" : "Oui, enlever"}
         </button>
         <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setDemande(false)}>
