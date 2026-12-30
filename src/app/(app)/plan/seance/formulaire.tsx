@@ -5,31 +5,43 @@ import { useActionState, useId, useState } from "react";
 import { NOMS_SPORT, type CodeSport } from "@/domaines/entrainements/sports";
 import { INTERVALLES_DEPART } from "@/domaines/entrainements/intervalles";
 import type { SeanceMuscu } from "@/domaines/entrainements/muscu";
-import { Segments } from "@/composants/controles";
+import { Interrupteur, Segments } from "@/composants/controles";
 import { avecDenivele, avecDistance, type SaisiePrevue } from "@/domaines/plans/prevue";
 import { REPOS_DEPART, sportIntervalles, type Programme } from "@/domaines/plans/programme";
 import { protegerEnvoi } from "@/lib/reseau";
+import { enregistrerDansBibliotheque } from "../../seances/bibliotheque/actions";
 import { enregistrerSeance } from "./actions";
 import { BatirIntervalles } from "./batir-intervalles";
 import { BatirMuscu, saisieExercices, versProgramme } from "./batir-muscu";
 
 const SPORTS = (Object.keys(NOMS_SPORT) as (CodeSport | "repos")[]).filter((s) => s !== "repos");
 
-const envoi = protegerEnvoi(enregistrerSeance);
+const ENVOIS = {
+  calendrier: protegerEnvoi(enregistrerSeance),
+  bibliotheque: protegerEnvoi(enregistrerDansBibliotheque),
+};
 
-/** Ajout (sans `id`) ou modification d'une séance prévue. */
+/**
+ * Ajout (sans `id`) ou modification d'une séance : du calendrier, ou de la
+ * bibliothèque (sans jour). `garder` propose de la mettre aussi dans la bibliothèque.
+ */
 export function FormulaireSeance({
   id,
   depart,
   historique,
   retour,
+  pour = "calendrier",
+  garder = false,
 }: {
   id?: string;
   depart: SaisiePrevue;
   historique: SeanceMuscu[];
   retour: string;
+  pour?: keyof typeof ENVOIS;
+  garder?: boolean;
 }) {
-  const [etat, envoyer, enCours] = useActionState(envoi, {});
+  const [etat, envoyer, enCours] = useActionState(ENVOIS[pour], {});
+  const [gardee, setGardee] = useState(false);
   const [saisie, setSaisie] = useState(depart);
   const muscuDepart = () =>
     depart.programme?.genre === "muscu"
@@ -77,7 +89,7 @@ export function FormulaireSeance({
         {erreurs.sport ? <p role="alert" className="erreur">{erreurs.sport}</p> : null}
       </fieldset>
 
-      <Champ nom="Jour" type="date" erreur={erreurs.date} {...champ("date")} />
+      {pour === "calendrier" ? <Champ nom="Jour" type="date" erreur={erreurs.date} {...champ("date")} /> : null}
       <Champ nom="Nom (facultatif)" placeholder="Ex. : Sortie longue" maxLength={120} {...champ("titre")} />
 
       {saisie.sport === "muscu" ? (
@@ -139,16 +151,28 @@ export function FormulaireSeance({
         />
       </div>
 
+      {garder ? (
+        <>
+          <input type="hidden" name="garder" value={gardee ? "oui" : ""} />
+          <Interrupteur
+            nom="Garder dans ma bibliothèque"
+            detail="Pour la reprendre un autre jour"
+            actif={gardee}
+            onChange={setGardee}
+          />
+        </>
+      ) : null}
       {etat.erreur ? <p role="alert" className="erreur">{etat.erreur}</p> : null}
       <div className="actions">
         <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
-          {enCours ? "Enregistrement…" : id ? "Enregistrer" : "Ajouter au calendrier"}
+          {enCours ? "Enregistrement…" : id || pour === "bibliotheque" ? "Enregistrer" : "Ajouter au calendrier"}
         </button>
         {/* Next garde l'écran en mémoire : sans remise à zéro, il rouvrirait avec le brouillon. */}
         <Link href={retour} className="bouton bouton--second bouton--discret" onClick={() => {
             setSaisie(depart);
             setMuscu(muscuDepart());
             setIntervalles(reglagesDepart);
+            setGardee(false);
           }}>
           Annuler
         </Link>

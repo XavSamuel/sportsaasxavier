@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { modelesOuRien } from "@/app/(app)/seances/bibliotheque/lecture";
 import { Attente, Entete } from "@/composants/base";
 import { Kettlebell } from "@/composants/objets";
 import { versSaisie } from "@/domaines/plans/prevue";
@@ -32,7 +33,7 @@ export default function PageModifier({ params }: PageProps<"/plan/seance/[id]/mo
 async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]/modifier">["params"] }) {
   const { id } = await params;
   await connection();
-  const [prevue, historique] = await Promise.all([lirePrevue(id), historiqueOuRien()]);
+  const [prevue, historique, modeles] = await Promise.all([lirePrevue(id), historiqueOuRien(), modelesOuRien()]);
   if (!prevue) notFound();
   const depart = versSaisie(avecProgramme(prevue, historique));
   return (
@@ -46,6 +47,7 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]/modifi
           depart={depart}
           historique={historique}
           retour={`/plan/seance/${id}`}
+          garder={modeles !== null}
         />
         <Enlever id={id} date={prevue.date} />
       </div>

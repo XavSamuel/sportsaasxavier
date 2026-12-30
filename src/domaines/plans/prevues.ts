@@ -6,31 +6,35 @@ import { ajouterJours } from "@/lib/dates";
 import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { MARGE_JOURS, calendrier, type JourCalendrier, type SeanceFaite } from "./calendrier";
+import type { ContenuModele } from "./modele";
 import type { ContenuPrevue, SeancePrevue } from "./prevue";
 import { validerProgramme } from "./programme";
 
 const COLONNES =
   "id, plan_id, date, titre, structure, duree_prevue_s, distance_prevue_m, statut, notes, sports!inner(code)";
 
-type Ligne = {
+/** Ce que partagent une séance prévue et une séance de la bibliothèque. */
+export type LigneContenu = {
   id: number;
-  plan_id: number | null;
-  date: string;
   titre: string;
   /** Objet JSON ; un tableau vide (valeur par défaut de la base) = rien. */
   structure: { denivele_m?: number; programme?: unknown } | unknown[] | null;
   duree_prevue_s: number | null;
   distance_prevue_m: number | null;
-  statut: "prevue" | "faite" | "sautee" | "deplacee";
   notes: string | null;
   sports: { code: CodeSport };
 };
 
-function versPrevue(l: Ligne): SeancePrevue {
+type Ligne = LigneContenu & {
+  plan_id: number | null;
+  date: string;
+  statut: "prevue" | "faite" | "sautee" | "deplacee";
+};
+
+export function versContenu(l: LigneContenu): ContenuModele & { id: string } {
   const structure = l.structure && !Array.isArray(l.structure) ? l.structure : {};
   return {
     id: String(l.id),
-    date: l.date,
     sport: l.sports.code,
     titre: l.titre,
     dureeS: l.duree_prevue_s ?? 0,
@@ -38,12 +42,17 @@ function versPrevue(l: Ligne): SeancePrevue {
     deniveleM: Number(structure.denivele_m ?? 0),
     details: l.notes ?? "",
     programme: validerProgramme(structure.programme),
-    faite: l.statut === "faite",
-    duPlan: l.plan_id !== null,
   };
 }
 
-const idValide = (id: string) => /^\d{1,15}$/.test(id);
+const versPrevue = (l: Ligne): SeancePrevue => ({
+  ...versContenu(l),
+  date: l.date,
+  faite: l.statut === "faite",
+  duPlan: l.plan_id !== null,
+});
+
+export const idValide = (id: string) => /^\d{1,15}$/.test(id);
 
 /** Calendrier réel, prévu et fait, de `nombre` jours à partir de `debut`. */
 export async function lireCalendrier(
@@ -96,9 +105,8 @@ export async function lireFaite(prevue: SeancePrevue, aujourdhui: string): Promi
   return jours.flatMap((j) => j.entrees).find((e) => e.prevue?.id === prevue.id)?.faite ?? null;
 }
 
-/** Colonnes d'une séance, sans son sport. */
-export const versLigne = (c: ContenuPrevue) => ({
-  date: c.date,
+/** Colonnes d'une séance, sans son sport ni son jour. */
+export const versLigneContenu = (c: ContenuModele) => ({
   titre: c.titre,
   duree_prevue_s: c.dureeS || null,
   distance_prevue_m: c.distanceM || null,
@@ -109,6 +117,15 @@ export const versLigne = (c: ContenuPrevue) => ({
   notes: c.details || null,
 });
 
+/** Colonnes d'une séance prévue, sans son sport. */
+export const versLigne = (c: ContenuPrevue) => ({ date: c.date, ...versLigneContenu(c) });
+
+export async function lireIdSport(code: CodeSport): Promise<number> {
+  const { data, error } = await supabaseServeur().from("sports").select("id").eq("code", code).single();
+  if (error) throw new Error(`Lecture du sport : ${error.message}`);
+  return data.id as number;
+}
+
 /** Ajoute une séance, ou remplace le contenu de la séance `id`. Renvoie son id. */
 export async function enregistrerPrevue(
   contenu: ContenuPrevue,
@@ -116,11 +133,9 @@ export async function enregistrerPrevue(
   aujourdhui: string,
 ): Promise<string> {
   const base = supabaseServeur();
-  const sport = await base.from("sports").select("id").eq("code", contenu.sport).single();
-  if (sport.error) throw new Error(`Lecture du sport : ${sport.error.message}`);
   const ligne = {
     ...versLigne(contenu),
-    sport_id: sport.data.id as number,
+    sport_id: await lireIdSport(contenu.sport),
     // Une séance repoussée à plus tard n'est plus faite.
     ...(contenu.date > aujourdhui ? { statut: "prevue" } : {}),
   };
