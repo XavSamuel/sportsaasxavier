@@ -20,6 +20,7 @@ import { noterPanne } from "@/lib/donnees";
 import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "./carte-objectif";
 import { Mois } from "./mois";
+import { Periode } from "./periode";
 import { Semaine } from "./semaine";
 
 export const metadata: Metadata = { title: "Plan" };
@@ -124,17 +125,19 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
               <IconeDroite />
             </Link>
           </div>
-          {jours === null ? (
-            <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>
-          ) : enMois ? (
-            // La clé remet le jour choisi à zéro quand on change de mois.
-            <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
-          ) : (
-            <>
-              <Semaine jours={jours} aujourdhui={aujourdhui} />
-              <Totaux jours={jours} />
-            </>
-          )}
+          <Periode vue={vue} debut={debut}>
+            {jours === null ? (
+              <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>
+            ) : enMois ? (
+              // La clé remet le jour choisi à zéro quand on change de mois.
+              <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
+            ) : (
+              <>
+                <Semaine jours={jours} aujourdhui={aujourdhui} />
+                <Totaux jours={jours} />
+              </>
+            )}
+          </Periode>
         </section>
         <CarteObjectif aujourdhui={aujourdhui} />
       </div>

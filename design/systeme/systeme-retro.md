@@ -84,3 +84,6 @@ Chrono, espadrille de course, haltère, kettlebell, chaussette tube à rayures, 
 
 ## Navigation
 Barre d'onglets marine en bas : Accueil, Séances, Plan, Nutrition, Santé. Onglet actif à la couleur de sa section.
+
+## Mouvement
+Court et franc, comme du matériel de gym : ça s'enfonce, ça glisse, ça tamponne. Les effets marqués sont réservés aux moments rares. Règles et durées : `docs/decisions/0013-animations.md` ; code : `src/app/mouvement.css`.

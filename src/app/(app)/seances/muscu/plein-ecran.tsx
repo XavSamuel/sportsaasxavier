@@ -39,6 +39,7 @@ export function MuscuPleinEcran({
         moment="fin"
         etiquette=""
         nom="Bravo !"
+        fete
         temps={minutesSecondes((seance.derniereSerie - seance.debut) / 1000)}
         detail={erreur ? <span role="alert">{erreur}</span> : null}
         prochain=""
