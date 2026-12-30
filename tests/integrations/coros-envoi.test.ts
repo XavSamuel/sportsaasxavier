@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SeancePrevue } from "@/domaines/plans/prevue";
 import { envoyerSeances, lireNumero, type AEnvoyer, type DepotEnvoi } from "@/integrations/coros/envoi";
-import { ErreurOutil } from "@/integrations/coros/mcp";
+import { ErreurOutil, type AppelerOutil } from "@/integrations/coros/mcp";
 import { AutorisationRefusee } from "@/integrations/coros/oauth";
 import { ecrireEnvoi, empreinte, etatEnvoi, lireEnvoi, versCoros, type Envoi } from "@/integrations/coros/seance-coros";
 
@@ -107,7 +107,7 @@ describe("envoi", () => {
       { prevue: prevue({ dureeS: 3600 }), envoi: recu(prevue()) },
       { prevue: prevue({ id: "2", date: "2027-01-07" }), envoi: recu(prevue()) },
     ]);
-    const appeler = vi.fn(async (_nom: string, _parametres: object) => "ok");
+    const appeler = vi.fn<AppelerOutil>(async () => "ok");
     const bilan = await envoyerSeances(appeler, depot, ["1", "2"], AUJOURDHUI);
     expect(appeler.mock.calls.map((c) => c[0])).toEqual(["updateScheduledWorkout", "createScheduledWorkout"]);
     expect(appeler.mock.calls[0][1]).toMatchObject({ date: "20270105", idInPlan: "7" });
