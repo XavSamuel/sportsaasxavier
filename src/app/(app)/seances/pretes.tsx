@@ -53,6 +53,7 @@ export function SeancesPretes({
         <Link href="/plan/seance/nouvelle?genre=muscu" className="bouton bouton--second">Bâtir une muscu</Link>
         <Link href="/plan/seance/nouvelle?genre=intervalles" className="bouton bouton--second">Bâtir des intervalles</Link>
       </div>
+      <Link href="/seances/bibliotheque" className="bouton bouton--second bouton--discret">Ma bibliothèque</Link>
       <Link href="/seances/muscu" className="lien">Muscu libre, sans rien bâtir</Link>
     </section>
   );

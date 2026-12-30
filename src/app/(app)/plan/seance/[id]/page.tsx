@@ -4,18 +4,19 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Partir } from "@/app/(app)/seances/partir";
 import { Attente, Entete } from "@/composants/base";
-import { MOMENTS } from "@/composants/moments";
 import { Kettlebell } from "@/composants/objets";
-import { etapes } from "@/domaines/entrainements/intervalles";
-import { resumerSeries } from "@/domaines/entrainements/muscu";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { resumer } from "@/domaines/plans/prevue";
 import { lireFaite, lirePrevue } from "@/domaines/plans/prevues";
-import { preparerDepart, type SeancePrete } from "@/domaines/plans/programme";
+import { preparerDepart } from "@/domaines/plans/programme";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, ajouterJours, dateLongue, rangDuJour } from "@/lib/dates";
-import { minutesSecondes } from "@/lib/formats";
+import { Garder } from "@/app/(app)/seances/bibliotheque/gestes";
+import { trouverPareille } from "@/domaines/plans/modele";
+import { avecProgramme } from "../depart";
+import { Deroule, estVide } from "../deroule";
 import { Cocher } from "../gestes";
+import { modelesOuRien } from "../../../seances/bibliotheque/lecture";
 import { historiqueOuRien } from "../historique";
 
 export const metadata: Metadata = { title: "Séance prévue" };
@@ -39,11 +40,12 @@ export default function PageSeancePrevue({ params }: PageProps<"/plan/seance/[id
 async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["params"] }) {
   const { id } = await params;
   const aujourdhui = await lireAujourdhui();
-  const [prevue, historique] = await Promise.all([lirePrevue(id), historiqueOuRien()]);
+  const [prevue, historique, modeles] = await Promise.all([lirePrevue(id), historiqueOuRien(), modelesOuRien()]);
   if (!prevue) notFound();
   const faite = await lireFaite(prevue, aujourdhui);
   const depart = preparerDepart(prevue, historique);
   const resume = resumer(prevue);
+  const gardee = modeles && trouverPareille(modeles, avecProgramme(prevue, historique));
 
   return (
     <>
@@ -77,35 +79,13 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["par
           </Link>
         </div>
         {!faite && prevue.date <= aujourdhui ? <Cocher id={id} date={prevue.date} faite={prevue.faite} /> : null}
+        {gardee ? (
+          <Link href={`/seances/bibliotheque/${gardee.id}`} className="lien">Dans ta bibliothèque</Link>
+        ) : modeles ? (
+          <Garder id={id} />
+        ) : null}
         <Link href={`/plan?semaine=${prevue.date}`} className="lien">Voir la semaine</Link>
       </div>
     </>
   );
-}
-
-const estVide = ({ programme }: SeancePrete) => programme.genre === "muscu" && programme.exercices.length === 0;
-
-function Deroule({ programme }: { programme: SeancePrete["programme"] }) {
-  if (programme.genre === "muscu") {
-    return programme.exercices.map((e, i) => (
-      <div key={i} className="ligne">
-        <strong className="ligne-textes">{e.nom}</strong>
-        <span>{resumerSeries(e)}</span>
-      </div>
-    ));
-  }
-  const { fois, recupS } = programme.reglages;
-  // Les répétitions tiennent en une ligne d'effort et une de récup.
-  return etapes({ ...programme.reglages, fois: Math.min(2, fois) })
-    .filter((e) => !e.rang.startsWith("2 /"))
-    .map((e, i) => (
-      <div key={i} className="ligne">
-        <span aria-hidden="true" className={`puce moment--${MOMENTS[e.genre]}`} />
-        <strong className="ligne-textes">{e.nom}</strong>
-        <span>
-          {e.genre === "effort" ? `${fois} × ` : e.genre === "recup" && recupS > 0 ? `${fois - 1} × ` : ""}
-          {e.dureeS ? minutesSecondes(e.dureeS) : "sans minuterie"}
-        </span>
-      </div>
-    ));
 }

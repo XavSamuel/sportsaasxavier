@@ -64,6 +64,7 @@ la première migration (elle doit exister en production aussi).
 | `series_muscu` | Exercice, répétitions, charge, lié à une séance |
 | `plans` | Plan en cours : objectif et réglages (JSON), dates de début et de fin |
 | `seances_prevues` | Séances d’un plan : structure, statut (prévue, faite, sautée, déplacée), envoyée à COROS ou non |
+| `seances_modeles` | Bibliothèque : séances gardées pour être reprises, sans date |
 | `aliments` | Valeurs pour 100 g (kcal, protéines, glucides, lipides…), code-barres, source |
 | `recettes`, `recette_ingredients` | Recettes et leurs ingrédients en grammes |
 | `repas`, `repas_elements` | Repas du jour (déjeuner, dîner, souper, collation, pendant l’effort) et ce qu’on y a mangé |

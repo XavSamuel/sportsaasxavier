@@ -2,16 +2,15 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  validerPrevue,
-  type ErreursPrevue,
-  type SaisiePrevue,
-} from "@/domaines/plans/prevue";
-import { programmeDe, validerProgramme } from "@/domaines/plans/programme";
+import { versModele } from "@/domaines/plans/modele";
+import { enregistrerModele } from "@/domaines/plans/modeles";
+import type { ErreursPrevue } from "@/domaines/plans/prevue";
+import { programmeDe } from "@/domaines/plans/programme";
 import { cocherPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, dateValide, lundiDe } from "@/lib/dates";
 import { donneesChangees } from "@/lib/donnees";
+import { lire, lireSeance } from "./saisie";
 
 export type EtatPrevue = { erreurs?: ErreursPrevue; erreur?: string };
 
@@ -21,43 +20,24 @@ async function connecte() {
   return sessionValide((await cookies()).get(NOM_COOKIE_SESSION)?.value);
 }
 
-const lire = (champs: FormData, nom: string) => {
-  const valeur = champs.get(nom);
-  return typeof valeur === "string" ? valeur : "";
-};
-
-function enObjet(json: string): unknown {
-  try {
-    return JSON.parse(json);
-  } catch {
-    return null;
-  }
-}
-
 const versSemaine = (date: string) =>
   redirect(dateValide(date) ? `/plan?semaine=${lundiDe(date)}` : "/plan");
 
 /** Ajoute la séance, ou modifie celle dont le champ `seance` est rempli. */
 export async function enregistrerSeance(_: EtatPrevue, champs: FormData): Promise<EtatPrevue> {
   if (!(await connecte())) return { erreur: SESSION_FINIE };
-  const saisie: SaisiePrevue = {
-    sport: lire(champs, "sport"),
-    titre: lire(champs, "titre"),
-    date: lire(champs, "date"),
-    heures: lire(champs, "heures"),
-    minutes: lire(champs, "minutes"),
-    distance: lire(champs, "distance"),
-    denivele: lire(champs, "denivele"),
-    details: lire(champs, "details"),
-  };
-  const brut = lire(champs, "programme");
-  if (brut) {
-    saisie.programme = validerProgramme(enObjet(brut));
-    if (!saisie.programme) return { erreurs: { programme: "Vérifie les chiffres de ta séance." } };
-  }
-  const resultat = validerPrevue(saisie);
+  const resultat = lireSeance(champs);
   if ("erreurs" in resultat) return { erreurs: resultat.erreurs };
   const aujourdhui = dateDuJour(new Date());
+  if (lire(champs, "garder") === "oui") {
+    // D'abord la bibliothèque : elle refuse les doubles, donc réessayer est sans risque.
+    try {
+      await enregistrerModele(versModele(resultat.contenu), null);
+    } catch (e) {
+      console.error("Bibliothèque :", e);
+      return { erreur: "La séance n’a pas pu être gardée dans ta bibliothèque. Réessaie." };
+    }
+  }
   let id: string;
   try {
     id = await enregistrerPrevue(resultat.contenu, lire(champs, "seance") || null, aujourdhui);
