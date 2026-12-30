@@ -9,6 +9,7 @@ import { NOMS_OBJECTIF } from "@/domaines/plans/objectif";
 import type { PlanActif } from "@/domaines/plans/plans";
 import { dateCourte, lundiDe, semainesEntre } from "@/lib/dates";
 import { pourcentage } from "@/lib/formats";
+import { SANS_RESEAU, siPanne } from "@/lib/reseau";
 import { retirerPlan } from "./objectif/actions";
 import { modifierParcours } from "./parcours";
 
@@ -59,7 +60,7 @@ export function CartePlan({ aujourdhui, plan }: { aujourdhui: string; plan: Plan
   }
   function retirer() {
     lancer(async () => {
-      const r = await retirerPlan();
+      const r = await siPanne(retirerPlan(), { erreur: SANS_RESEAU });
       setErreur(r.erreur ?? null);
       if (!r.erreur) setDemande(false);
     });

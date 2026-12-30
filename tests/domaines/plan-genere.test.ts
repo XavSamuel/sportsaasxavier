@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { genererPlan, resumerPlan, type Demande, type Occupe } from "@/domaines/plans/generer";
+import { genererPlan, monteeVisee, resumerPlan, type Demande, type Occupe } from "@/domaines/plans/generer";
 import { mesurerNiveau } from "@/domaines/plans/niveau";
+import { programmeDe } from "@/domaines/plans/programme";
 import type { Objectif } from "@/domaines/plans/objectif";
 import { REGLAGES_DEPART, normaliser, type Reglages } from "@/domaines/plans/reglages";
 import { verifierPlan } from "@/domaines/plans/verifier";
@@ -90,6 +91,38 @@ describe("plan généré", () => {
     expect(pendant.every((s) => s.sport !== "trail")).toBe(true);
     const sans = resumerPlan(genererPlan(demande(course())));
     expect(resumerPlan(plan).minutes[2]).toBeLessThan(sans.minutes[2]);
+  });
+
+  it("ne fait pas travailler les jambes pendant une blessure", () => {
+    const fin = ajouterJours(LUNDI, 13);
+    const pause = { debut: LUNDI, fin, type: "sans_course" as const, motif: "Genou" };
+    const muscu = toutes(demande(course(), { muscu: 2, pauses: [pause] })).filter((s) => s.sport === "muscu");
+    const pendant = muscu.filter((s) => s.date <= fin);
+    expect(pendant.length).toBeGreaterThanOrEqual(2);
+    for (const s of pendant) {
+      expect(s.titre).toBe("Haut du corps");
+      expect(s.dureeS).toBeLessThanOrEqual(1800);
+      expect(s.details).not.toMatch(/squat|fente|terre|banc|mollet/i);
+      // L'app doit pouvoir guider cette séance comme les autres.
+      const programme = programmeDe(s);
+      expect(programme?.genre === "muscu" && programme.exercices.length).toBe(4);
+    }
+    expect(muscu.find((s) => s.date > fin)?.details).toMatch(/squat|terre/i);
+  });
+
+  it("sait quand la montée du plan est loin de celle de la course", () => {
+    expect(monteeVisee(course())).toBe(1260);
+    expect(monteeVisee(course({ deniveleM: null }))).toBeNull();
+    expect(monteeVisee(course({ deniveleM: 150 }))).toBeNull();
+    expect(monteeVisee(course({ type: "route" }))).toBeNull();
+    expect(monteeVisee(FORME)).toBeNull();
+    const pic = (m: number, date: string) => {
+      const historique = HISTORIQUE.map((s) => ({ ...s, deniveleM: m }));
+      return resumerPlan(genererPlan(demande(course({ date }), {}, { niveau: mesurerNiveau(historique, AUJOURDHUI) }))).denivelePic;
+    };
+    // Un hiver plat, puis des sorties déjà en montagne.
+    expect(pic(5, "2027-04-24")).toBeLessThan(1260 * 0.6);
+    expect(pic(350, "2027-04-24")).toBeGreaterThan(1260 * 0.6);
   });
 
   it("garde du dénivelé même sans séance rapide", () => {

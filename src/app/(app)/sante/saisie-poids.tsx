@@ -1,16 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
-import { enregistrerPoids } from "./actions";
+import { useActionState, useState } from "react";
+import { protegerEnvoi } from "@/lib/reseau";
+import { enregistrerPoids, type EtatPoids } from "./actions";
+
+const envoi = protegerEnvoi(enregistrerPoids);
 
 export function SaisiePoids() {
-  const [etat, envoyer, enCours] = useActionState(enregistrerPoids, {});
+  const [poids, setPoids] = useState("");
+  const [etat, envoyer, enCours] = useActionState(async (avant: EtatPoids, champs: FormData) => {
+    const resultat = await envoi(avant, champs);
+    // Vidé seulement une fois enregistré : en cas d'erreur, le poids reste là.
+    if (!resultat.erreur) setPoids("");
+    return resultat;
+  }, {});
   return (
     <form action={envoyer} className="pile">
       <label className="champ">
         <span>Mon poids aujourd’hui (kg)</span>
         <input
           name="poids"
+          value={poids}
+          onChange={(e) => setPoids(e.target.value)}
           className="saisie"
           inputMode="decimal"
           autoComplete="off"

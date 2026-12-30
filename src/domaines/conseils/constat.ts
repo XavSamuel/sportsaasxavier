@@ -1,8 +1,10 @@
 import type { Seance, TempsFc } from "@/domaines/entrainements/seance";
 import type { CodeSport } from "@/domaines/entrainements/sports";
 import type { JourCalendrier } from "@/domaines/plans/calendrier";
+import type { Mesure } from "@/domaines/sante/serie";
 import { ajouterJours } from "@/lib/dates";
 import { ecart } from "@/lib/formats";
+import type { Periode } from "./pause";
 
 /** Tout ce que les règles regardent, déjà lu dans la base. */
 export type Contexte = {
@@ -13,6 +15,10 @@ export type Contexte = {
   tempsFc: Map<string, TempsFc>;
   /** Calendrier : les 4 dernières semaines et les 7 jours qui viennent. */
   jours: JourCalendrier[];
+  /** Pauses du plan et arrêts déclarés. */
+  pauses: Periode[];
+  /** « Comment tu te sens ? », de 1 à 4, du plus ancien au plus récent. */
+  ressentis: Mesure[];
 };
 
 export type SeanceProposee = {
@@ -27,7 +33,7 @@ export type Geste = { ajouter: SeanceProposee } | Lien;
 export type Lien = { nom: string; href: string };
 
 export type Constat = {
-  sujet: "charge" | "intensite" | "progression" | "equilibre";
+  sujet: "ressenti" | "charge" | "intensite" | "progression" | "equilibre";
   /** À corriger, bonne nouvelle, ou simple repère. */
   ton: "attention" | "bravo" | "repere";
   /** Le plus grand passe en premier. */

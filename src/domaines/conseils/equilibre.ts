@@ -2,6 +2,7 @@ import { NOMS_SPORT, type CodeSport } from "@/domaines/entrainements/sports";
 import { JOURS, ajouterJours, rangDuJour } from "@/lib/dates";
 import { heuresMinutes } from "@/lib/formats";
 import { aPied, comparer, fenetre, somme, type Constat, type Contexte, type Geste } from "./constat";
+import { pauseLe, semaineCoupee } from "./pause";
 
 /** Trail, course et randonnée comptent comme un seul sport : à pied. */
 const FAMILLES: readonly CodeSport[] = ["trail", "muscu", "natation", "velo"];
@@ -44,7 +45,9 @@ function sautees(ctx: Contexte): Constat | null {
   const passees = ctx.jours
     .filter((j) => j.date >= debut && j.date < ctx.aujourdhui)
     .flatMap((j) => j.entrees)
-    .filter((e) => e.prevue);
+    .filter((e) => e.prevue)
+    // Une séance manquée pendant une pause n'est pas une séance sautée.
+    .filter((e) => e.statut !== "manquee" || !pauseLe(ctx.pauses, e.prevue!.date, e.prevue!.sport));
   if (passees.length < 4) return null;
   const pire = [...new Set(passees.map((e) => e.prevue!.sport))]
     .map((sport) => {
@@ -76,6 +79,7 @@ function sautees(ctx: Contexte): Constat | null {
 function absent(ctx: Contexte): Constat | null {
   const { seances, aujourdhui } = ctx;
   const semaine = fenetre(seances, aujourdhui, 7);
+  if (semaineCoupee(ctx.pauses, aujourdhui)) return null;
   if (semaine.length === 0) return null; // une semaine de repos n'est pas un déséquilibre
   const semainesAvec = (sport: CodeSport) =>
     [1, 2, 3, 4].filter((n) =>

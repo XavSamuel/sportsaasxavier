@@ -68,7 +68,7 @@ la première migration (elle doit exister en production aussi).
 | `recettes`, `recette_ingredients` | Recettes et leurs ingrédients en grammes |
 | `repas`, `repas_elements` | Repas du jour (déjeuner, dîner, souper, collation, pendant l’effort) et ce qu’on y a mangé |
 | `objectifs_nutrition` | Cibles de calories et macros par type de journée |
-| `mesures_sante` | Poids, VFC, FC repos, sommeil, récupération |
+| `mesures_sante` | Poids, VFC, FC repos, sommeil, récupération, ressenti du jour, pauses déclarées |
 | `connexion_coros`, `echecs_coros` | Jetons et état de la synchro COROS (une ligne), activités impossibles à importer |
 | `cles_acces` | Clés Face ID / Touch ID enregistrées (une par appareil) |
 

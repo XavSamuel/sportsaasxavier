@@ -6,7 +6,8 @@ Tables : `seances_prevues`, `plans`.
 - `prevue.ts` : une séance prévue, lecture et contrôle du formulaire.
 - `programme.ts` : les exercices ou intervalles bâtis d’avance, prêts à partir.
 - `prevues.ts` : lecture et écriture dans la base (serveur seulement).
-- `calendrier.ts` : associe chaque jour les séances prévues et faites.
+- `calendrier.ts` : associe les séances prévues et faites, le même jour ou à
+  deux jours près.
 - `objectif.ts` : une course, ou garder la forme.
 - `reglages.ts` : ce que Xavier choisit pour son plan, et leurs bornes.
 - `niveau.ts` : point de départ, mesuré sur les vraies séances.

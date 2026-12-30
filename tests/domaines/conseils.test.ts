@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { conseiller } from "@/domaines/conseils/conseils";
+import { coacher, conseiller } from "@/domaines/conseils/conseils";
+import { joursActifs, periodesDePause } from "@/domaines/conseils/pause";
 import type { Contexte } from "@/domaines/conseils/constat";
 import type { Seance, TempsFc } from "@/domaines/entrainements/seance";
 import { calendrier } from "@/domaines/plans/calendrier";
+import type { Pause } from "@/domaines/plans/reglages";
 import { lireProposition, type SeancePrevue } from "@/domaines/plans/prevue";
 import { ajouterJours } from "@/lib/dates";
 
@@ -20,18 +22,29 @@ const prevue = (jours: number, plus: Partial<SeancePrevue> = {}): SeancePrevue =
   dureeS: 3600, distanceM: 0, deniveleM: 0, details: "", faite: false, ...plus,
 });
 
-function conseils(
+type Options = {
+  prevues?: SeancePrevue[];
+  fc?: (s: Seance) => TempsFc;
+  arrets?: number[];
+  duPlan?: Pause[];
+  /** [jours, réponse de 1 à 4] */
+  ressentis?: [number, number][];
+};
+function contexte(
   seances: Seance[],
-  { prevues = [], fc }: { prevues?: SeancePrevue[]; fc?: (s: Seance) => TempsFc } = {},
-) {
-  const ctx: Contexte = {
+  { prevues = [], fc, arrets = [], duPlan = [], ressentis = [] }: Options = {},
+): Contexte {
+  const jours = calendrier(prevues, seances, ajouterJours(DIMANCHE, -28), 36, DIMANCHE);
+  return {
     aujourdhui: DIMANCHE,
     seances,
     tempsFc: new Map(fc ? seances.map((s) => [s.id, fc(s)]) : []),
-    jours: calendrier(prevues, seances, ajouterJours(DIMANCHE, -28), 36, DIMANCHE),
+    jours,
+    pauses: periodesDePause(arrets.map((j) => ajouterJours(DIMANCHE, -j)), duPlan, joursActifs(seances, jours)),
+    ressentis: ressentis.map(([j, valeur]) => ({ date: ajouterJours(DIMANCHE, -j), valeur })),
   };
-  return conseiller(ctx);
 }
+const conseils = (seances: Seance[], options?: Options) => conseiller(contexte(seances, options));
 const sur = (liste: ReturnType<typeof conseils>, sujet: string) => liste.find((c) => c.sujet === sujet);
 
 /** Deux sorties par semaine sur 12 semaines. */
@@ -142,6 +155,65 @@ describe("coach : équilibre", () => {
     const jours = conseils(seances).flatMap((c) => new URLSearchParams(c.action?.href.split("?")[1]).get("date") ?? []);
     expect(jours.length).toBeGreaterThan(1);
     expect(new Set(jours).size).toBe(jours.length);
+  });
+});
+
+describe("coach : pauses", () => {
+  const arretes = (depuis: number) => regulier().filter((s) => s.date <= ajouterJours(DIMANCHE, -depuis));
+  const pause = (debut: number, fin: number, type: Pause["type"]): Pause => ({
+    debut: ajouterJours(DIMANCHE, debut), fin: ajouterJours(DIMANCHE, fin), type, motif: "",
+  });
+  const avis = (s: Seance[], o?: Options) => coacher(contexte(s, o));
+
+  it("demande si c'était voulu après 7 jours sans rien", () => {
+    expect(avis(arretes(7))).toMatchObject({ etat: "question", action: { nom: "+ Sortie facile mardi" } });
+    const p = prevue(3);
+    expect(avis(arretes(7), { prevues: [p] })).toMatchObject({ action: { href: `/plan/seance/${p.id}` } });
+    // Une séance aujourd'hui, ou une muscu cochée sans montre : pas de question.
+    expect(avis(arretes(7), { prevues: [prevue(0)] }).etat).toBe("conseils");
+    expect(avis(arretes(7), { prevues: [prevue(-2, { sport: "muscu", faite: true })] }).etat).toBe("conseils");
+    expect(avis([]).etat).toBe("conseils");
+  });
+  it("se tait après un oui, jusqu'à la prochaine séance", () => {
+    expect(avis(arretes(20), { arrets: [10] })).toEqual({
+      etat: "pause", fin: null, declaree: ajouterJours(DIMANCHE, -10),
+    });
+    expect(avis([...arretes(20), faite(0)], { arrets: [10] }).etat).toBe("conseils");
+    expect(avis([...arretes(20), faite(0)], { arrets: [0] }).etat).toBe("conseils");
+  });
+  it("se tait pendant une pause du plan, puis ne demande rien au retour", () => {
+    expect(avis(regulier(), { duPlan: [pause(-3, 4, "arret")] })).toMatchObject({
+      etat: "pause", fin: ajouterJours(DIMANCHE, 4), declaree: null,
+    });
+    expect(avis(arretes(9), { duPlan: [pause(-8, -1, "arret")] }).etat).toBe("conseils");
+  });
+  it("ne reproche pas les séances manquées pendant la pause", () => {
+    const prevues = [-17, -15, -13, -11].map((j) => prevue(j, { sport: "muscu" }));
+    const seances = [...arretes(20), faite(8), faite(4), faite(1)];
+    expect(sur(conseils(seances, { prevues }), "equilibre")).toMatchObject({ valeur: "0/4" });
+    expect(sur(conseils(seances, { prevues, arrets: [12] }), "equilibre")?.valeur).not.toBe("0/4");
+  });
+  it("ne propose aucune course pendant une pause sans course", () => {
+    const seances = regulier((j) => (j < 7 ? { dureeS: 1200, distanceM: 3000 } : {}));
+    expect(conseils(seances).some((c) => c.action?.href.includes("sport=trail"))).toBe(true);
+    const liste = conseils(seances, { duPlan: [pause(-2, 12, "sans_course")] });
+    expect(liste.some((c) => c.action?.href.includes("sport=trail"))).toBe(false);
+  });
+});
+
+describe("coach : ressenti", () => {
+  it("signale « crevé », allège ce qui est prévu et n'ajoute rien", () => {
+    const p = prevue(3);
+    const ressentis: Options["ressentis"] = [[20, 3], [12, 4], [6, 3], [0, 1]];
+    const c = conseils(regulier(), { prevues: [p], ressentis });
+    expect(c[0]).toMatchObject({ sujet: "ressenti", valeur: "1", action: { nom: "Alléger mercredi" } });
+    expect(c[0].barres.map((b) => b.valeur)).toEqual(["1 / 4", "3,3 / 4"]);
+    const seul = conseils(regulier((j) => (j < 28 ? { dureeS: 3300 } : {})), { ressentis: [[0, 1]] });
+    expect(seul.every((x) => x.action === null)).toBe(true);
+  });
+  it("oublie un « crevé » vieux de deux jours, ou suivi d'un mieux", () => {
+    expect(sur(conseils(regulier(), { ressentis: [[2, 1]] }), "ressenti")).toBeUndefined();
+    expect(sur(conseils(regulier(), { ressentis: [[1, 1], [0, 3]] }), "ressenti")).toBeUndefined();
   });
 });
 

@@ -42,6 +42,9 @@ export function AjouterPause({ aujourdhui, pauses }: { aujourdhui: string; pause
         onChange={(type) => setSaisie({ ...saisie, type })}
         options={(["arret", "sans_course"] as const).map((v) => ({ valeur: v, nom: NOMS_PAUSE[v] }))}
       />
+      {saisie.type === "sans_course" ? (
+        <p className="discret">Pour un genou ou une jambe qui fait mal. La muscu passe au haut du corps.</p>
+      ) : null}
       <div className="duo" style={{ gap: 10 }}>
         <label className="champ">
           <span className="etiquette">Du</span>

@@ -1,6 +1,6 @@
 import type { Seance } from "@/domaines/entrainements/seance";
 import { memeFamille, type CodeSport } from "@/domaines/entrainements/sports";
-import { ajouterJours } from "@/lib/dates";
+import { ajouterJours, joursEntre } from "@/lib/dates";
 import type { SeancePrevue } from "./prevue";
 
 /** Ce que le calendrier affiche d'une séance faite (sans tours ni profil). */
@@ -45,10 +45,46 @@ function entreesDuJour(
   ];
 }
 
+/** Une séance faite répond à une séance prévue jusqu'à deux jours avant ou après. */
+const ECART_MAX = 2;
+/** Jours à lire de chaque côté de la période, pour que le lien ne dépende pas de la vue. */
+export const MARGE_JOURS = 7;
+
+/**
+ * Relie une séance passée et pas faite à une séance libre des jours voisins : la
+ * sortie du vendredi faite le samedi. La paire va au jour où elle a été faite.
+ * Une séance encore à venir n'est jamais touchée : elle peut toujours se faire.
+ */
+function relierJoursVoisins(jours: Map<string, Entree[]>): void {
+  const entrees = [...jours.values()].flat();
+  const manquees = entrees.filter((e) => e.statut === "manquee");
+  const libres = entrees.filter((e) => !e.prevue);
+  const pistes = manquees
+    .flatMap((manquee) => libres.map((libre) => ({ manquee, libre, p: manquee.prevue!, f: libre.faite! })))
+    .filter(({ p, f }) => memeFamille(p.sport, f.sport))
+    .map((x) => ({ ...x, autreSport: Number(x.p.sport !== x.f.sport), ecart: joursEntre(x.p.date, x.f.date) }))
+    .filter(({ ecart }) => Math.abs(ecart) <= ECART_MAX)
+    // Le sport exact d'abord, puis le jour le plus proche, puis « plus tard » avant « plus tôt ».
+    .sort(
+      (a, b) =>
+        a.autreSport - b.autreSport || Math.abs(a.ecart) - Math.abs(b.ecart) || b.ecart - a.ecart ||
+        a.p.date.localeCompare(b.p.date),
+    );
+  const pris = new Set<Entree>();
+  for (const { manquee, libre, p, f } of pistes) {
+    if (pris.has(manquee) || pris.has(libre)) continue;
+    pris.add(manquee).add(libre);
+    jours.set(p.date, jours.get(p.date)!.filter((e) => e !== manquee));
+    jours.set(f.date, jours.get(f.date)!.map((e) => (e === libre ? { prevue: p, faite: f, statut: "faite" } : e)));
+  }
+}
+
 /**
  * Les `nombre` jours à partir de `debut`. Une séance de la montre répond à une
- * séance prévue le même jour dans le même sport ; ce lien est recalculé à
- * chaque affichage, donc il suit tout seul un changement du plan.
+ * séance prévue dans le même sport, le même jour d'abord, sinon un ou deux jours
+ * plus tôt ou plus tard. Ce lien est recalculé à chaque affichage, donc il suit
+ * tout seul un changement du plan. `prevues` et `faites` débordent de la période
+ * de `MARGE_JOURS` de chaque côté.
  */
 export function calendrier(
   prevues: SeancePrevue[],
@@ -57,16 +93,21 @@ export function calendrier(
   nombre: number,
   aujourdhui: string,
 ): JourCalendrier[] {
-  return Array.from({ length: nombre }, (_, i) => {
-    const date = ajouterJours(debut, i);
-    return {
+  const dates = new Set([...prevues, ...faites].map((s) => s.date));
+  const parJour = new Map(
+    [...dates].map((date) => [
       date,
-      entrees: entreesDuJour(
+      entreesDuJour(
         prevues.filter((p) => p.date === date),
         faites.filter((f) => f.date === date),
         date < aujourdhui,
       ),
-    };
+    ]),
+  );
+  relierJoursVoisins(parJour);
+  return Array.from({ length: nombre }, (_, i) => {
+    const date = ajouterJours(debut, i);
+    return { date, entrees: parJour.get(date) ?? [] };
   });
 }
 

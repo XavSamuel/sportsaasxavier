@@ -7,13 +7,15 @@ import type { Seance } from "@/domaines/entrainements/seance";
 import { lireSeances } from "@/domaines/entrainements/seances";
 import { joursFaits, totaux, type JourFait } from "@/domaines/entrainements/semaine";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
+import { lireJournal } from "@/domaines/sante/journal";
+import { estRessenti, type Ressenti } from "@/domaines/sante/ressenti";
 import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
 import { noterPanne } from "@/lib/donnees";
 import { CarteObjectif } from "../plan/carte-objectif";
 import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
 import { Coach } from "./coach";
-import { Ressenti } from "./ressenti";
+import { CarteRessenti } from "./ressenti";
 
 /** Bilan de la semaine : c'est aussi l'accueil du dimanche. */
 export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
@@ -48,7 +50,9 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
           <p className="note large">La base de données ne répond pas. Réessaie dans un instant.</p>
         )}
 
-        <Ressenti />
+        <Suspense fallback={<div className="attente" />}>
+          <RessentiDuJour aujourdhui={aujourdhui} />
+        </Suspense>
         <CarteObjectif aujourdhui={aujourdhui} />
 
         <div className="actions large">
@@ -63,6 +67,18 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
       </div>
     </>
   );
+}
+
+async function RessentiDuJour({ aujourdhui }: { aujourdhui: string }) {
+  let depart: Ressenti | null = null;
+  try {
+    const note = String((await lireJournal(aujourdhui)).ressentis.at(-1)?.valeur);
+    if (estRessenti(note)) depart = note;
+  } catch (e) {
+    await noterPanne("Ressenti", e);
+  }
+  // La clé remet la réponse à zéro quand on change de jour.
+  return <CarteRessenti key={aujourdhui} depart={depart} />;
 }
 
 function CarteBilan({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: string }) {

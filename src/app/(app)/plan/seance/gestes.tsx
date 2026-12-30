@@ -1,11 +1,15 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { protegerEnvoi } from "@/lib/reseau";
 import { cocherSeance, enleverSeance } from "./actions";
+
+const cocher = protegerEnvoi(cocherSeance);
+const enlever = protegerEnvoi(enleverSeance);
 
 /** Coche une séance faite sans la montre (muscu, par exemple). */
 export function Cocher({ id, date, faite }: { id: string; date: string; faite: boolean }) {
-  const [etat, envoyer, enCours] = useActionState(cocherSeance, {});
+  const [etat, envoyer, enCours] = useActionState(cocher, {});
   return (
     <form action={envoyer} className="pile">
       <input type="hidden" name="seance" value={id} />
@@ -23,7 +27,7 @@ export function Cocher({ id, date, faite }: { id: string; date: string; faite: b
 
 /** Enlève la séance, après une confirmation : elle ne se récupère pas. */
 export function Enlever({ id, date }: { id: string; date: string }) {
-  const [etat, envoyer, enCours] = useActionState(enleverSeance, {});
+  const [etat, envoyer, enCours] = useActionState(enlever, {});
   const [demande, setDemande] = useState(false);
   if (!demande) {
     return (

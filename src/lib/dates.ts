@@ -50,6 +50,11 @@ export function numeroSemaine(iso: string): number {
   return Math.floor(ecart / JOUR_MS / 7) + 1;
 }
 
+/** Jours de la première date à la seconde (négatif si la seconde est avant). */
+export function joursEntre(debut: string, fin: string): number {
+  return Math.round((enUtc(fin).getTime() - enUtc(debut).getTime()) / JOUR_MS);
+}
+
 /** Semaines complètes entre deux dates (négatif si la seconde est passée). */
 export function semainesEntre(debut: string, fin: string): number {
   return Math.floor(

@@ -1,11 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { protegerEnvoi } from "@/lib/reseau";
 import { supprimerSeance } from "../actions";
+
+const supprimer = protegerEnvoi(supprimerSeance);
 
 /** Pour une séance notée dans l'app seulement, après confirmation. */
 export function Supprimer({ id }: { id: string }) {
-  const [etat, envoyer, enCours] = useActionState(supprimerSeance, {});
+  const [etat, envoyer, enCours] = useActionState(supprimer, {});
   const [demande, setDemande] = useState(false);
   if (!demande) {
     return (
