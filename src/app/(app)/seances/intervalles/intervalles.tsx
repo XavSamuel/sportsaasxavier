@@ -205,6 +205,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
           moment="fin"
           etiquette=""
           nom="Bravo !"
+          fete
           temps={temps}
           detail={erreur ? <span role="alert">{erreur}</span> : null}
           prochain=""

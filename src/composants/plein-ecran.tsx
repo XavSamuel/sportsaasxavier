@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Rayures } from "./base";
 import { IconeCroix } from "./icones";
 
 /**
@@ -47,6 +48,7 @@ export function PleinEcran({
   unite,
   detail,
   prochain,
+  fete = false,
   children,
   onQuitter,
 }: {
@@ -57,6 +59,8 @@ export function PleinEcran({
   unite?: string;
   detail?: ReactNode;
   prochain: string;
+  /** Séance finie : les rayures passent et le nom arrive comme un tampon. */
+  fete?: boolean;
   /** Boutons du bas. */
   children: ReactNode;
   onQuitter: () => void;
@@ -73,6 +77,8 @@ export function PleinEcran({
   const lettres = (texte: string) =>
     ({ "--lettres": Math.max(...texte.split(/[\s-]/).map((mot) => mot.length)) }) as CSSProperties;
 
+  const compte = /^0:0[1-3]$/.test(temps);
+
   return (
     <dialog
       ref={dialogue}
@@ -87,10 +93,14 @@ export function PleinEcran({
         <IconeCroix taille={22} />
       </button>
       <div className="direct-centre">
+        {fete ? <div className="direct-ruban"><Rayures /></div> : null}
         <p className="direct-etiquette">{etiquette || "\u00a0"}</p>
-        <h2 className="direct-nom" style={lettres(nom)} aria-live="polite">{nom}</h2>
+        <h2 className="direct-nom" style={lettres(nom)} aria-live="polite">
+          <span key={`${moment} ${nom}`}>{nom}</span>
+        </h2>
         <p className="direct-temps" style={lettres(temps)}>
-          {temps}
+          {/* Les trois dernières secondes battent avec le bip. */}
+          <span key={compte ? temps : "temps"} className={compte ? "direct-battement" : undefined}>{temps}</span>
           {unite ? <small>{unite}</small> : null}
         </p>
         <div className="direct-detail">{detail}</div>
