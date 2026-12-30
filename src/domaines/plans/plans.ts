@@ -1,8 +1,10 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { lireSeancesEntre } from "@/domaines/entrainements/seances";
 import type { CodeSport } from "@/domaines/entrainements/sports";
 import { ajouterJours, lundiDe } from "@/lib/dates";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { joursOccupes, type Contexte } from "./demande";
 import { SEMAINES_MAX, type Demande, type Plan } from "./generer";
@@ -28,6 +30,9 @@ const SchemaContenu = z.object({
 
 /** Le plan le plus récent ; null sans plan. */
 export async function lirePlanActif(): Promise<PlanActif | null> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("plans")
     .select("id, objectif, date_fin")

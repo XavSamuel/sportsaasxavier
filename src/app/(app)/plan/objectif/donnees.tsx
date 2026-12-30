@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Contexte } from "@/domaines/plans/demande";
 import { lireContexte } from "@/domaines/plans/plans";
 import { lireAujourdhui } from "@/lib/aujourdhui";
+import { noterPanne } from "@/lib/donnees";
 
 /** Lit les vraies séances et le calendrier, puis affiche l'étape du parcours. */
 export async function AvecContexte({ children }: { children: (contexte: Contexte) => ReactNode }) {
@@ -11,7 +12,7 @@ export async function AvecContexte({ children }: { children: (contexte: Contexte
   try {
     contexte = await lireContexte(aujourdhui);
   } catch (e) {
-    console.error("Objectif :", e);
+    await noterPanne("Objectif", e);
   }
   if (!contexte) {
     return (

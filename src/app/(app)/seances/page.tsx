@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { Attente, Entete } from "@/composants/base";
 import { Espadrille } from "@/composants/objets";
@@ -10,6 +9,7 @@ import { lireSeances } from "@/domaines/entrainements/seances";
 import { lireHistorique } from "@/domaines/entrainements/series";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { JOURS, dateCourte, lundiDe, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { Commencer } from "./commencer";
 import { LigneProgression } from "./progression";
@@ -28,7 +28,6 @@ export default function PageSeances() {
 }
 
 async function Journal() {
-  await connection();
   let seances: Seance[];
   let force: Progression[];
   try {
@@ -36,7 +35,7 @@ async function Journal() {
     seances = liste;
     force = progressions(historique);
   } catch (e) {
-    console.error("Journal :", e);
+    await noterPanne("Journal", e);
     return (
       <div className="ecran-corps">
         <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>

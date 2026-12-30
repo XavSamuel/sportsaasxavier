@@ -7,6 +7,7 @@ import { lireHistorique } from "@/domaines/entrainements/series";
 import { lireCalendrier } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { dateCourte } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { Muscu, type Programme } from "./muscu";
 
 export const metadata: Metadata = { title: "Muscu" };
@@ -36,7 +37,7 @@ async function Contenu() {
     );
   } catch (e) {
     // Une séance commencée sur l'appareil doit rester accessible.
-    console.error("Muscu :", e);
+    await noterPanne("Muscu", e);
     panne = true;
   }
   return <Muscu programmes={programmes} historique={historique} panne={panne} />;

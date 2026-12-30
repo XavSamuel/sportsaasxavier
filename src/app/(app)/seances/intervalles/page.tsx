@@ -6,6 +6,7 @@ import { INTERVALLES_DEPART, lireIntervalles, type SportIntervalles } from "@/do
 import type { SeancePrevue } from "@/domaines/plans/prevue";
 import { lireCalendrier } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
+import { noterPanne } from "@/lib/donnees";
 import { Intervalles, type Depart } from "./intervalles";
 
 export const metadata: Metadata = { title: "Intervalles" };
@@ -31,7 +32,7 @@ async function Contenu() {
     prevues = jour.entrees.flatMap((e) => (e.prevue && e.statut !== "faite" ? [e.prevue] : []));
   } catch (e) {
     // Une séance commencée sur l'appareil doit rester accessible.
-    console.error("Intervalles :", e);
+    await noterPanne("Intervalles", e);
   }
   const [prevu] = prevues.flatMap(({ sport, titre, details }): Depart[] => {
     const reglages = estSport(sport) ? lireIntervalles(details) : null;

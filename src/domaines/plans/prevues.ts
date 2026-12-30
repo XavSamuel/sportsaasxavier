@@ -1,7 +1,9 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { lireSeancesEntre } from "@/domaines/entrainements/seances";
 import type { CodeSport } from "@/domaines/entrainements/sports";
 import { ajouterJours } from "@/lib/dates";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { calendrier, type JourCalendrier } from "./calendrier";
 import type { ContenuPrevue, SeancePrevue } from "./prevue";
@@ -47,6 +49,9 @@ export async function lireCalendrier(
   nombre: number,
   aujourdhui: string,
 ): Promise<JourCalendrier[]> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const fin = ajouterJours(debut, nombre - 1);
   const [prevues, faites] = await Promise.all([
     supabaseServeur()
@@ -68,6 +73,9 @@ export async function lireCalendrier(
 }
 
 export async function lirePrevue(id: string): Promise<SeancePrevue | null> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   if (!idValide(id)) return null;
   const { data, error } = await supabaseServeur()
     .from("seances_prevues")

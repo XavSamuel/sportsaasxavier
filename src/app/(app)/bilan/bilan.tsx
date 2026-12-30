@@ -8,6 +8,7 @@ import { lireSeances } from "@/domaines/entrainements/seances";
 import { joursFaits, totaux, type JourFait } from "@/domaines/entrainements/semaine";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { CarteObjectif } from "../plan/carte-objectif";
 import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
@@ -21,7 +22,7 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
   try {
     seances = await lireSeances();
   } catch (e) {
-    console.error("Bilan :", e);
+    await noterPanne("Bilan", e);
   }
 
   return (
