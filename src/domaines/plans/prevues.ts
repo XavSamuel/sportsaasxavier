@@ -152,6 +152,23 @@ export async function rapprocherPrevue(id: string, date: string): Promise<void> 
   if (error) throw new Error(`Séance prévue faite : ${error.message}`);
 }
 
+/**
+ * Change le jour d'une séance pas encore faite. Comme toute modification à la main,
+ * elle quitte son plan. Renvoie la trace de son envoi à COROS.
+ */
+export async function deplacerPrevue(id: string, date: string): Promise<string | null> {
+  if (!idValide(id)) throw new Error("Identifiant de séance invalide.");
+  const { data, error } = await supabaseServeur()
+    .from("seances_prevues")
+    .update({ date, plan_id: null })
+    .eq("id", id)
+    .neq("statut", "faite")
+    .select("coros_id");
+  if (error) throw new Error(`Déplacement de la séance : ${error.message}`);
+  if (data.length === 0) throw new Error("Cette séance n'existe plus, ou elle est déjà faite.");
+  return data[0].coros_id as string | null;
+}
+
 export async function enleverPrevue(id: string): Promise<void> {
   if (!idValide(id)) throw new Error("Identifiant de séance invalide.");
   const { error } = await supabaseServeur().from("seances_prevues").delete().eq("id", id);

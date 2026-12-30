@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -8,7 +9,8 @@ import {
   type SaisiePrevue,
 } from "@/domaines/plans/prevue";
 import { programmeDe, validerProgramme } from "@/domaines/plans/programme";
-import { cocherPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
+import { cocherPrevue, deplacerPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
+import { lireEnvoi } from "@/integrations/coros/seance-coros";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, dateValide, lundiDe } from "@/lib/dates";
 import { donneesChangees } from "@/lib/donnees";
@@ -93,4 +95,25 @@ export async function cocherSeance(_: EtatPrevue, champs: FormData): Promise<Eta
   }
   donneesChangees();
   return versSemaine(lire(champs, "date"));
+}
+
+/** `surMontre` : le jour où la montre garde encore l'ancienne copie. */
+export type ResultatDeplacement = { erreur?: string; surMontre?: string };
+
+/** Séance glissée vers un autre jour, dans la vue semaine. */
+export async function deplacerSeance(id: string, date: string): Promise<ResultatDeplacement> {
+  if (!(await connecte())) return { erreur: SESSION_FINIE };
+  if (typeof id !== "string" || typeof date !== "string" || !dateValide(date)) {
+    return { erreur: "Ce jour n’est pas valide." };
+  }
+  let envoi: ReturnType<typeof lireEnvoi>;
+  try {
+    envoi = lireEnvoi(await deplacerPrevue(id, date));
+  } catch (e) {
+    console.error("Séance prévue :", e);
+    return { erreur: "La séance n’a pas pu être déplacée. Réessaie." };
+  }
+  donneesChangees();
+  refresh(); // la carte « Sur ta montre » n'est jamais gardée en mémoire
+  return envoi?.confirme && envoi.date !== date ? { surMontre: envoi.date } : {};
 }
