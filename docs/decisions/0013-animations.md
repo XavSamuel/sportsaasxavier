@@ -11,7 +11,12 @@ faire attendre.
 
 ## Décision
 
-- **CSS seulement**, dans `src/app/mouvement.css`. Aucune bibliothèque ajoutée.
+- **CSS d'abord**, dans `src/app/mouvement.css`. Aucune bibliothèque ajoutée.
+- **Un seul script**, `src/composants/reactions.tsx`, pour ce que le CSS ne sait
+  pas faire : après un geste, ce qui arrive monte, ce qui reste glisse à sa place,
+  un chiffre qui change bat. Il observe toute l’app, donc un nouvel écran est
+  animé sans rien ajouter. `data-mouvement="non"` en écarte une zone.
+- **Un envoi en cours se voit** : le bouton porte `aria-busy` et un reflet y passe.
 - **Pas de `<ViewTransition>` entre les pages** : la transition suivante attend
   la fin de la précédente, et le bouton retour n’est pas animé. En CSS, un écran
   gardé caché par Next rejoue son entrée quand on y revient.

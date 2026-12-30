@@ -141,7 +141,7 @@ export function FormulaireSeance({
 
       {etat.erreur ? <p role="alert" className="erreur">{etat.erreur}</p> : null}
       <div className="actions">
-        <button type="submit" className="bouton" disabled={enCours}>
+        <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Enregistrement…" : id ? "Enregistrer" : "Ajouter au calendrier"}
         </button>
         {/* Next garde l'écran en mémoire : sans remise à zéro, il rouvrirait avec le brouillon. */}

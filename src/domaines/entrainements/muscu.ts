@@ -21,6 +21,16 @@ export const MAX_QUANTITE = 3600;
 export const cleExercice = (nom: string) =>
   nom.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+/** Une clé par exercice qui le suit quand un autre s'en va, même si un nom revient deux fois. */
+export function clesExercices(noms: string[]): string[] {
+  const vus = new Map<string, number>();
+  return noms.map((nom) => {
+    const n = vus.get(nom) ?? 0;
+    vus.set(nom, n + 1);
+    return `${nom}-${n}`;
+  });
+}
+
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
 /** « Squat 4 × 6 », « gainage 3 x 40 s », « Squat 4 × 6 à 82,5 kg ». */

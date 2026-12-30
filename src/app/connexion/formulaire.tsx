@@ -40,7 +40,7 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
     <div className="ecran-corps ecran-corps--etroit">
       {cleDisponible ? (
         <>
-          <button type="button" className="bouton" onClick={entrerAvecCle} disabled={cleEnCours}>
+          <button type="button" className="bouton" onClick={entrerAvecCle} disabled={cleEnCours} aria-busy={cleEnCours}>
             {cleEnCours ? "Vérification…" : "Entrer avec Face ID / Touch ID"}
           </button>
           {erreurCle ? (
@@ -63,7 +63,7 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
           required
         />
         {suite ? <input type="hidden" name="suite" value={suite} /> : null}
-        <button type="submit" className="bouton" disabled={enCours}>
+        <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Vérification…" : "Entrer"}
         </button>
         {etat.erreur ? (

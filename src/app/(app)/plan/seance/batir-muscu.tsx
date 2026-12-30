@@ -4,7 +4,7 @@ import { AjoutExercice } from "@/app/(app)/seances/muscu/liste";
 import { Segments } from "@/composants/controles";
 import { IconeCroix } from "@/composants/icones";
 import {
-  MAX_EXERCICES, MAX_SERIES, lireCharge, lireQuantite, nouvelExercice, type ExerciceFait, type SeanceMuscu,
+  MAX_EXERCICES, MAX_SERIES, clesExercices, lireCharge, lireQuantite, nouvelExercice, type ExerciceFait, type SeanceMuscu,
 } from "@/domaines/entrainements/muscu";
 import type { Programme } from "@/domaines/plans/programme";
 import { minutesSecondes } from "@/lib/formats";
@@ -66,6 +66,7 @@ export function BatirMuscu({
   onReprendre: (seance: SeanceMuscu) => void;
 }) {
   const { lignes, reposS } = saisie;
+  const cles = clesExercices(lignes.map((l) => l.depart.nom));
   const vus = new Set<string>();
   const passees = historique.filter((s) => !vus.has(s.titre) && vus.add(s.titre)).slice(0, 4);
   const changer = (i: number, changement: Partial<Ligne>) =>
@@ -84,7 +85,7 @@ export function BatirMuscu({
         </div>
       ) : null}
       {lignes.map((l, i) => (
-        <fieldset key={`${i}-${l.depart.nom}`} className="carte batir-exercice">
+        <fieldset key={cles[i]} className="carte batir-exercice">
           <legend className="lecteur-ecran">{l.depart.nom}</legend>
           <div className="rangee">
             <strong>{l.depart.nom}</strong>
