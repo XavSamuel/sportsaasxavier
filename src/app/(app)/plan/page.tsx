@@ -16,10 +16,12 @@ import {
   moisLong,
   numeroSemaine,
 } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "./carte-objectif";
 import { Mois } from "./mois";
 import { CarteMontre } from "./montre/carte-montre";
+import { Periode } from "./periode";
 import { Semaine } from "./semaine";
 
 export const metadata: Metadata = { title: "Plan" };
@@ -71,7 +73,7 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
   try {
     jours = await lireCalendrier(debut, nombre, aujourdhui);
   } catch (e) {
-    console.error("Plan :", e);
+    await noterPanne("Plan", e);
   }
 
   const enMois = vue === "mois";
@@ -95,15 +97,15 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
       <div className="ecran-corps">
         <section className="pile large">
           <nav aria-label="Vue du calendrier" className="segments">
-            <Link href={enMois ? versSemaine : lienSemaine(debut)} className="segment" aria-current={enMois ? undefined : "page"}>
+            <Link prefetch href={enMois ? versSemaine : lienSemaine(debut)} className="segment" aria-current={enMois ? undefined : "page"}>
               <span>Semaine</span>
             </Link>
-            <Link href={enMois ? lienMois(premier) : versMois} className="segment" aria-current={enMois ? "page" : undefined}>
+            <Link prefetch href={enMois ? lienMois(premier) : versMois} className="segment" aria-current={enMois ? "page" : undefined}>
               <span>Mois</span>
             </Link>
           </nav>
           <div className="cal-periode">
-            <Link href={avant} className="bouton-carre" aria-label={enMois ? "Mois précédent" : "Semaine précédente"}>
+            <Link prefetch href={avant} className="bouton-carre" aria-label={enMois ? "Mois précédent" : "Semaine précédente"}>
               <IconeGauche />
             </Link>
             <div>
@@ -120,21 +122,23 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
                 </Link>
               )}
             </div>
-            <Link href={apres} className="bouton-carre" aria-label={enMois ? "Mois suivant" : "Semaine suivante"}>
+            <Link prefetch href={apres} className="bouton-carre" aria-label={enMois ? "Mois suivant" : "Semaine suivante"}>
               <IconeDroite />
             </Link>
           </div>
-          {jours === null ? (
-            <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>
-          ) : enMois ? (
-            // La clé remet le jour choisi à zéro quand on change de mois.
-            <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
-          ) : (
-            <>
-              <Semaine jours={jours} aujourdhui={aujourdhui} />
-              <Totaux jours={jours} />
-            </>
-          )}
+          <Periode vue={vue} debut={debut}>
+            {jours === null ? (
+              <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>
+            ) : enMois ? (
+              // La clé remet le jour choisi à zéro quand on change de mois.
+              <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
+            ) : (
+              <>
+                <Semaine jours={jours} aujourdhui={aujourdhui} />
+                <Totaux jours={jours} />
+              </>
+            )}
+          </Periode>
         </section>
         {jours && !enMois ? <CarteMontre jours={jours} aujourdhui={aujourdhui} /> : null}
         <CarteObjectif aujourdhui={aujourdhui} />

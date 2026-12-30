@@ -1,11 +1,12 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { depotEnvoi } from "@/integrations/coros/depot";
 import { envoyerALaMontre, type ResultatEnvoi } from "@/integrations/coros/connexion";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 /** Xavier a vu dans l'app COROS que ces séances y sont. */
 async function confirmer(ids: string[]): Promise<ResultatEnvoi> {
@@ -32,8 +33,7 @@ export async function envoyerSemaine(_: ResultatEnvoi | null, champs: FormData):
     geste === "confirmer"
       ? await confirmer(ids)
       : await envoyerALaMontre(ids, dateDuJour(new Date()), geste === "renvoyer");
-  // Étiquette des lectures gardées en mémoire (décision 0013, chargement instantané).
-  updateTag("donnees");
+  donneesChangees();
   refresh();
   return resultat;
 }

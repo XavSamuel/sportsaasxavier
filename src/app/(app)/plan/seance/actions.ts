@@ -11,6 +11,7 @@ import { programmeDe, validerProgramme } from "@/domaines/plans/programme";
 import { cocherPrevue, enleverPrevue, enregistrerPrevue } from "@/domaines/plans/prevues";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, dateValide, lundiDe } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 export type EtatPrevue = { erreurs?: ErreursPrevue; erreur?: string };
 
@@ -64,6 +65,7 @@ export async function enregistrerSeance(_: EtatPrevue, champs: FormData): Promis
     console.error("Séance prévue :", e);
     return { erreur: "La séance n’a pas pu être enregistrée. Réessaie." };
   }
+  donneesChangees();
   // Bâtie pour aujourd'hui : elle s'ouvre, prête à partir. Sinon, on continue sa semaine.
   if (resultat.contenu.date === aujourdhui && programmeDe(resultat.contenu)) redirect(`/plan/seance/${id}`);
   return versSemaine(resultat.contenu.date);
@@ -77,6 +79,7 @@ export async function enleverSeance(_: EtatPrevue, champs: FormData): Promise<Et
     console.error("Séance prévue :", e);
     return { erreur: "La séance n’a pas pu être enlevée. Réessaie." };
   }
+  donneesChangees();
   return versSemaine(lire(champs, "date"));
 }
 
@@ -88,5 +91,6 @@ export async function cocherSeance(_: EtatPrevue, champs: FormData): Promise<Eta
     console.error("Séance prévue :", e);
     return { erreur: "Le changement n’a pas été enregistré. Réessaie." };
   }
+  donneesChangees();
   return versSemaine(lire(champs, "date"));
 }

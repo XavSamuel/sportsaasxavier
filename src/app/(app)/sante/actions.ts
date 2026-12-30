@@ -1,11 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { refresh } from "next/cache";
 import { noterPoids } from "@/domaines/sante/mesures";
 import { lirePoids } from "@/domaines/sante/serie";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 export type EtatPoids = { message?: string; erreur?: string };
 
@@ -22,6 +22,6 @@ export async function enregistrerPoids(_: EtatPoids, champs: FormData): Promise<
     console.error("Poids :", e);
     return { erreur: "Le poids n’a pas pu être enregistré. Réessaie." };
   }
-  refresh();
+  donneesChangees();
   return { message: "Poids enregistré." };
 }

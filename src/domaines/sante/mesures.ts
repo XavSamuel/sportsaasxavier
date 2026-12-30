@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { ajouterJours } from "@/lib/dates";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { EtatSante, Mesure } from "./serie";
 
@@ -13,6 +15,9 @@ type Ligne = {
 
 /** Mesures COROS des derniers jours, aujourd'hui compris. */
 export async function lireSante(aujourdhui: string, jours: number): Promise<EtatSante> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("mesures_sante")
     .select("date, vfc_ms, fc_repos, sommeil_min, score_recuperation")
@@ -37,6 +42,9 @@ export async function lireSante(aujourdhui: string, jours: number): Promise<Etat
 
 /** Pesées saisies dans l'app, les 30 dernières. */
 export async function lirePesees(): Promise<Mesure[]> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("mesures_sante")
     .select("date, poids_kg")

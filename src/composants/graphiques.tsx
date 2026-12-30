@@ -107,7 +107,7 @@ export function AnneauxMacros({ mange, cible }: { mange: Macros; cible: Macros }
       {parts.map(({ cle, rayon, couleur, part }) => (
         <g key={cle} fill="none">
           <circle
-            cx="90" cy="90" r={rayon} stroke={couleur} strokeWidth="14"
+            className="anneau" cx="90" cy="90" r={rayon} stroke={couleur} strokeWidth="14"
             pathLength="100" strokeDasharray={`${part} 100`} transform="rotate(-90 90 90)"
           />
           <circle cx="90" cy="90" r={rayon + 7} stroke="var(--marine)" strokeWidth="2" />

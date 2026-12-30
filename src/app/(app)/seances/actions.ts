@@ -9,6 +9,7 @@ import { ajouterMuscu, modifierSeries } from "@/domaines/entrainements/series";
 import { rapprocherPrevue } from "@/domaines/plans/prevues";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 /** `seance` : l'adresse de la séance enregistrée. */
 export type Resultat = { seance: string } | { erreur: string };
@@ -23,7 +24,9 @@ async function connecte() {
 
 async function essayer(enregistrer: () => Promise<string>): Promise<Resultat> {
   try {
-    return { seance: await enregistrer() };
+    const seance = await enregistrer();
+    donneesChangees();
+    return { seance };
   } catch (e) {
     console.error("Séance :", e);
     return { erreur: PANNE };
@@ -71,5 +74,6 @@ export async function supprimerSeance(_: { erreur?: string }, champs: FormData):
     console.error("Séance :", e);
     return { erreur: "La séance n’a pas pu être supprimée. Réessaie." };
   }
+  donneesChangees();
   redirect("/seances");
 }

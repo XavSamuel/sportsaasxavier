@@ -33,6 +33,7 @@ export function CarteMontre({ jours, aujourdhui }: { jours: JourCalendrier[]; au
 }
 
 async function Contenu({ ids, autres, aujourdhui }: { ids: string[]; autres: boolean; aujourdhui: string }) {
+  // Jamais gardé en mémoire : l’état de l’envoi doit être celui de la base.
   await connection();
   let connectee: boolean;
   let lignes: AEnvoyer[];
