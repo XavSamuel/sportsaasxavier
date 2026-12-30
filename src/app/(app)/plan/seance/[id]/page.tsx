@@ -10,10 +10,10 @@ import { etapes } from "@/domaines/entrainements/intervalles";
 import { resumerSeries } from "@/domaines/entrainements/muscu";
 import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { resumer } from "@/domaines/plans/prevue";
-import { lireCalendrier, lirePrevue } from "@/domaines/plans/prevues";
+import { lireFaite, lirePrevue } from "@/domaines/plans/prevues";
 import { preparerDepart, type SeancePrete } from "@/domaines/plans/programme";
 import { lireAujourdhui } from "@/lib/aujourdhui";
-import { ajouterJours, dateLongue } from "@/lib/dates";
+import { JOURS, ajouterJours, dateLongue, rangDuJour } from "@/lib/dates";
 import { minutesSecondes } from "@/lib/formats";
 import { Cocher } from "../gestes";
 import { historiqueOuRien } from "../historique";
@@ -41,8 +41,7 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["par
   const aujourdhui = await lireAujourdhui();
   const [prevue, historique] = await Promise.all([lirePrevue(id), historiqueOuRien()]);
   if (!prevue) notFound();
-  const [jour] = await lireCalendrier(prevue.date, 1, aujourdhui);
-  const faite = jour.entrees.find((e) => e.prevue?.id === id)?.faite;
+  const faite = await lireFaite(prevue, aujourdhui);
   const depart = preparerDepart(prevue, historique);
   const resume = resumer(prevue);
 
@@ -52,7 +51,7 @@ async function Contenu({ params }: { params: PageProps<"/plan/seance/[id]">["par
       <div className="ecran-corps ecran-corps--etroit">
         {faite ? (
           <p className="note">
-            Déjà faite, d’après tes séances.{" "}
+            Déjà faite{faite.date === prevue.date ? "" : ` ${JOURS[rangDuJour(faite.date)].nom}`}, d’après tes séances.{" "}
             <Link href={`/seances/${faite.id}`} className="lien">Voir la séance</Link>
           </p>
         ) : depart && !prevue.faite ? (

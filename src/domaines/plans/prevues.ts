@@ -3,7 +3,7 @@ import { lireSeancesEntre } from "@/domaines/entrainements/seances";
 import type { CodeSport } from "@/domaines/entrainements/sports";
 import { ajouterJours } from "@/lib/dates";
 import { supabaseServeur } from "@/lib/supabase/serveur";
-import { calendrier, type JourCalendrier } from "./calendrier";
+import { MARGE_JOURS, calendrier, type JourCalendrier, type SeanceFaite } from "./calendrier";
 import type { ContenuPrevue, SeancePrevue } from "./prevue";
 import { validerProgramme } from "./programme";
 
@@ -49,17 +49,18 @@ export async function lireCalendrier(
   nombre: number,
   aujourdhui: string,
 ): Promise<JourCalendrier[]> {
-  const fin = ajouterJours(debut, nombre - 1);
+  const avant = ajouterJours(debut, -MARGE_JOURS);
+  const fin = ajouterJours(debut, nombre - 1 + MARGE_JOURS);
   const [prevues, faites] = await Promise.all([
     supabaseServeur()
       .from("seances_prevues")
       .select(COLONNES)
-      .gte("date", debut)
+      .gte("date", avant)
       .lte("date", fin)
       .order("date")
       .order("id")
       .overrideTypes<Ligne[], { merge: false }>(),
-    lireSeancesEntre(debut, fin),
+    lireSeancesEntre(avant, fin),
   ]);
   if (prevues.error) throw new Error(`Lecture du calendrier : ${prevues.error.message}`);
   // Le calendrier part au navigateur : on n'envoie que ce qui s'affiche.
@@ -79,6 +80,12 @@ export async function lirePrevue(id: string): Promise<SeancePrevue | null> {
     .overrideTypes<Ligne, { merge: false }>();
   if (error) throw new Error(`Lecture de la séance prévue : ${error.message}`);
   return data ? versPrevue(data) : null;
+}
+
+/** La vraie séance qui répond à cette séance prévue, le même jour ou un jour voisin. */
+export async function lireFaite(prevue: SeancePrevue, aujourdhui: string): Promise<SeanceFaite | null> {
+  const jours = await lireCalendrier(ajouterJours(prevue.date, -MARGE_JOURS), 2 * MARGE_JOURS + 1, aujourdhui);
+  return jours.flatMap((j) => j.entrees).find((e) => e.prevue?.id === prevue.id)?.faite ?? null;
 }
 
 /** Colonnes d'une séance, sans son sport. */

@@ -53,6 +53,44 @@ describe("calendrier", () => {
   });
 });
 
+describe("calendrier : faite un autre jour", () => {
+  // Du lundi 21 au dimanche 27 ; on regarde le lundi 28.
+  const semaine = (prevues: SeancePrevue[], faites: SeanceFaite[], aujourdhui = "2026-12-28") =>
+    statuts(calendrier(prevues, faites, "2026-12-21", 7, aujourdhui)).flatMap((j, i) => j.map((e) => [i, ...e]));
+  it("relie la sortie du vendredi faite le samedi, au jour où elle a été faite", () => {
+    expect(semaine([prevue("a", "2026-12-25", "trail")], [faite("x", "2026-12-26", "trail")])).toEqual([[5, "a", "x", "faite"]]);
+  });
+  it("accepte deux jours avant ou après, pas trois, et pas un autre sport", () => {
+    const p = [prevue("a", "2026-12-24", "trail")];
+    expect(semaine(p, [faite("x", "2026-12-22", "course")])).toEqual([[1, "a", "x", "faite"]]);
+    expect(semaine(p, [faite("x", "2026-12-26", "trail")])).toEqual([[5, "a", "x", "faite"]]);
+    expect(semaine(p, [faite("x", "2026-12-27", "trail")])).toEqual([[3, "a", undefined, "manquee"], [6, undefined, "x", "faite"]]);
+    expect(semaine(p, [faite("x", "2026-12-25", "muscu")])).toEqual([[3, "a", undefined, "manquee"], [4, undefined, "x", "faite"]]);
+  });
+  it("ne prend jamais la séance d'un autre jour prévu, ni deux fois la même", () => {
+    const p = [prevue("a", "2026-12-24", "trail"), prevue("b", "2026-12-25", "trail")];
+    expect(semaine(p, [faite("x", "2026-12-25", "trail")])).toEqual([[3, "a", undefined, "manquee"], [4, "b", "x", "faite"]]);
+    expect(semaine(p, [faite("x", "2026-12-26", "trail")])).toEqual([[3, "a", undefined, "manquee"], [5, "b", "x", "faite"]]);
+  });
+  it("décale toute une semaine d'un jour", () => {
+    const p = ["21", "23", "25"].map((j) => prevue(j, `2026-12-${j}`, "trail"));
+    const f = ["22", "24", "26"].map((j) => faite(j, `2026-12-${j}`, "trail"));
+    expect(semaine(p, f).map((e) => [e[1], e[2]])).toEqual([["21", "22"], ["23", "24"], ["25", "26"]]);
+  });
+  it("laisse une séance encore à venir, ou d'aujourd'hui, au programme", () => {
+    const p = [prevue("a", "2026-12-25", "trail"), prevue("b", "2026-12-26", "trail")];
+    expect(semaine(p, [faite("x", "2026-12-24", "trail")], "2026-12-25")).toEqual([
+      [3, undefined, "x", "faite"], [4, "a", undefined, "prevue"], [5, "b", undefined, "prevue"],
+    ]);
+  });
+  it("donne la même réponse des deux côtés d'un changement de semaine", () => {
+    const p = [prevue("a", "2026-12-27", "trail")];
+    const f = [faite("x", "2026-12-28", "trail")];
+    expect(statuts(calendrier(p, f, "2026-12-21", 7, "2026-12-30")).flat()).toEqual([]);
+    expect(statuts(calendrier(p, f, "2026-12-28", 7, "2026-12-30")).flat()).toEqual([["a", "x", "faite"]]);
+  });
+});
+
 describe("séance prévue", () => {
   const saisie: SaisiePrevue = {
     sport: "trail", titre: " Longue ", date: "2026-12-27", heures: "2", minutes: "15",

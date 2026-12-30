@@ -5,6 +5,7 @@ import {
   aPied, comparer, ecartPourcent, enCourant, fenetre, somme, sortieFacile, sportDeCourse,
   type Constat, type Contexte, type Geste,
 } from "./constat";
+import { semaineCoupee } from "./pause";
 
 const km = (s: Seance) => s.distanceM / 1000;
 
@@ -14,7 +15,7 @@ export function charge(ctx: Contexte): Constat | null {
 }
 
 /** Alléger la plus grosse séance déjà prévue, sinon prévoir une sortie facile. */
-function alleger(ctx: Contexte): Geste {
+export function alleger(ctx: Contexte): Geste {
   const prevues = ctx.jours
     .filter((j) => j.date > ctx.aujourdhui)
     .flatMap((j) => j.entrees.flatMap((e) => (e.prevue && e.statut === "prevue" ? e.prevue : [])))
@@ -99,6 +100,8 @@ function volume(ctx: Contexte): Constat | null {
   if (depasse(temps, 1.3, 3600)) {
     return { ...enTemps, ton: "attention", poids: 90, geste: alleger(ctx) };
   }
+  // Après une pause, une semaine creuse est normale : rien à signaler.
+  if (temps.ici < temps.moyenne && semaineCoupee(ctx.pauses, aujourdhui)) return null;
   if (temps.ici <= temps.moyenne * 0.5 && temps.moyenne >= 2 * 3600) {
     // La journée n'est pas finie : une séance prévue peut encore tout changer.
     const jour = ctx.jours.find((j) => j.date === aujourdhui);

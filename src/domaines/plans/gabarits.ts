@@ -10,11 +10,16 @@ export function decrireSeance(s: {
   /** Fait alterner les séances d'une semaine à l'autre. */
   tour: number;
   enCotes: boolean;
+  /** Douleur ou blessure : aucun exercice de jambes. */
+  sansJambes?: boolean;
 }): { titre: string; details: string } {
   if (s.sport === "natation") {
     return s.tour % 2 === 0
       ? { titre: "Natation aérobie", details: "200 m facile · longueurs de 100 m à l’aise, 15 s de pause · 100 m facile" }
       : { titre: "Natation technique", details: "200 m facile · 8 × 50 m éducatifs · nage continue à l’aise · 100 m facile" };
+  }
+  if (s.sport === "muscu" && s.sansJambes) {
+    return { titre: "Haut du corps", details: "Pompes 3 × 10 · tirage 3 × 8 · développé épaules 3 × 10 · gainage 3 × 40 s" };
   }
   if (s.sport === "muscu") {
     return s.tour % 2 === 0

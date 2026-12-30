@@ -4,6 +4,7 @@ import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import type { Entree } from "@/domaines/plans/calendrier";
 import { resumer } from "@/domaines/plans/prevue";
 import { resumerProgramme } from "@/domaines/plans/programme";
+import { JOURS, rangDuJour } from "@/lib/dates";
 
 export const NOMS_STATUT = { faite: "Fait", prevue: "Prévu", manquee: "Pas fait" } as const;
 
@@ -19,6 +20,8 @@ export function CarteEntree({ entree }: { entree: Entree }) {
   const ouvrir = prevue ? `/plan/seance/${prevue.id}` : null;
   const resumeFait = faite ? resumer(faite) : "";
   const resumePrevu = prevue ? resumer(prevue) : "";
+  // Faite un autre jour que prévu : on dit lequel.
+  const jourPrevu = prevue && faite && prevue.date !== faite.date ? JOURS[rangDuJour(prevue.date)].nom : null;
   return (
     <div className={`cal-seance cal-seance--${statut}`}>
       <Link href={faite ? `/seances/${faite.id}` : ouvrir!} className="cal-seance-lien">
@@ -30,7 +33,12 @@ export function CarteEntree({ entree }: { entree: Entree }) {
         {resumeFait || resumePrevu ? (
           <span className="discret">{resumeFait || resumePrevu}</span>
         ) : null}
-        {resumeFait && resumePrevu ? <span className="discret">Prévu : {resumePrevu}</span> : null}
+        {resumeFait && (resumePrevu || jourPrevu) ? (
+          <span className="discret">
+            {["Prévu", jourPrevu].filter(Boolean).join(" ")}
+            {resumePrevu ? ` : ${resumePrevu}` : null}
+          </span>
+        ) : null}
         {statut === "manquee" ? <span className="discret">Pas faite</span> : null}
         {!faite && (prevue?.programme || prevue?.details) ? (
           <span className="discret cal-seance-details">

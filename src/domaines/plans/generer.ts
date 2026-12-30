@@ -76,6 +76,8 @@ const MINUTES_PIC: Record<Objectif["type"], number> = {
   ultra: 560,
 };
 
+const MINUTES_HAUT_DU_CORPS = 30;
+
 export function longueVisee(objectif: Objectif): number | null {
   const km = objectif.distanceKm;
   if (objectif.type === "forme" || !km) return null;
@@ -83,6 +85,17 @@ export function longueVisee(objectif: Objectif): number | null {
   if (objectif.type === "ultra") return Math.min(45, km * 0.5);
   if (objectif.type === "trail_long") return Math.min(36, km * 0.7);
   return Math.min(32, Math.max(12, km * 0.8));
+}
+
+/**
+ * Montée qu'une semaine du plan devrait atteindre : celle de la sortie longue
+ * voulue, à la pente de la course. Null si la course monte peu ou si on l'ignore.
+ */
+export function monteeVisee(objectif: Objectif): number | null {
+  const longue = longueVisee(objectif);
+  if (longue === null || objectif.type === "route" || !objectif.deniveleM) return null;
+  const visee = (longue * objectif.deniveleM) / objectif.distanceKm!;
+  return visee >= 200 ? Math.round(visee / 10) * 10 : null;
 }
 
 function semainesAffutage(o: Objectif): number {
@@ -297,14 +310,16 @@ export function genererPlan(d: Demande): Plan {
       .map(({ brique, date }): SeancePlan => {
         const b = retenir(raccourcir(brique, r, date), recordSortie(sorties, date));
         if (estCourse(b.sport) && date >= d.aPartirDe) sorties.push({ date, km: b.km });
+        // Sans course = une douleur à la jambe, le plus souvent : pas de squats non plus.
+        const sansJambes = b.sport === "muscu" && enPause(r.pauses, date, "sans_course");
         const tour =
           b.sport === "muscu" ? tours.muscu++ : b.sport === "natation" ? tours.natation++ : tours.qualite;
         return {
           date,
           sport: b.sport,
           role: b.role,
-          ...decrireSeance({ ...b, phase, tour, enCotes }),
-          dureeS: b.minutes * 60,
+          ...decrireSeance({ ...b, phase, tour, enCotes, sansJambes }),
+          dureeS: (sansJambes ? Math.min(MINUTES_HAUT_DU_CORPS, b.minutes) : b.minutes) * 60,
           distanceM: Math.round(b.km * 1000),
           deniveleM: b.deniveleM,
         };
@@ -461,5 +476,12 @@ export function resumerPlan(plan: Plan) {
     minutesPic: Math.max(0, ...minutes),
     longueKm: Math.max(0, ...aPied.map((s) => s.distanceM / 1000)),
     deniveleM: aPied.reduce((t, s) => t + s.deniveleM, 0),
+    /** Montée de la plus grosse semaine, course non comprise. */
+    denivelePic: Math.max(
+      0,
+      ...plan.semaines.map((s) =>
+        s.seances.filter((x) => estCourse(x.sport) && x.role !== "course").reduce((t, x) => t + x.deniveleM, 0),
+      ),
+    ),
   };
 }

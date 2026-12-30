@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Chiffre, Jauge } from "@/composants/base";
 import { IconeAlerte, IconeCoche } from "@/composants/icones";
-import type { Conseil } from "@/domaines/conseils/conseils";
+import type { AvisCoach, Conseil } from "@/domaines/conseils/conseils";
 import { lireConseils } from "@/domaines/conseils/donnees";
 import type { Seance } from "@/domaines/entrainements/seance";
 import { TONS_SPORT } from "@/domaines/entrainements/sports";
+import { dateCourte } from "@/lib/dates";
+import { BoutonPause } from "./pause";
 
 const TONS = {
   attention: { nom: "À surveiller", fond: "fond-marine", icone: <IconeAlerte /> },
@@ -14,10 +16,10 @@ const TONS = {
 
 /** Les chiffres de la semaine qui comptent, comparés à d'habitude. Sans IA. */
 export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujourdhui: string }) {
-  let conseils: Conseil[];
+  let avis: AvisCoach;
   let relecture: boolean;
   try {
-    ({ conseils, relecture } = await lireConseils(seances, aujourdhui));
+    ({ avis, relecture } = await lireConseils(seances, aujourdhui));
   } catch (e) {
     console.error("Coach :", e);
     return <p className="note large">Ton coach ne répond pas. Réessaie dans un instant.</p>;
@@ -27,6 +29,31 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
       <div className="bandeau fond-orange">
         <h2>Ton coach</h2>
       </div>
+      {avis.etat === "conseils" ? (
+        <Constats conseils={avis.conseils} relecture={relecture} />
+      ) : avis.etat === "question" ? (
+        <div className="conseil">
+          <Chiffre taille="l" valeur="0" unite="séance" etiquette="7 derniers jours" />
+          <h3 className="question">C’était voulu ?</h3>
+          <BoutonPause />
+          <Link href={avis.action.href} className="bouton bouton--second">Non, {avis.action.nom.replace("+ ", "").toLowerCase()}</Link>
+        </div>
+      ) : (
+        <div className="conseil">
+          <strong>En pause{avis.fin ? ` jusqu’au ${dateCourte(avis.fin)}` : ""}</strong>
+          <p className="discret">
+            {avis.fin ? "Je reviens après." : "Je reviens à ta prochaine séance."}
+          </p>
+          {avis.declaree ? <BoutonPause declaree={avis.declaree} /> : null}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Constats({ conseils, relecture }: { conseils: Conseil[]; relecture: boolean }) {
+  return (
+    <>
       <ul className="conseils">
         {conseils.map((c) => (
           <li key={c.sujet} className="conseil">
@@ -67,6 +94,6 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
           </ul>
         </div>
       ) : null}
-    </section>
+    </>
   );
 }

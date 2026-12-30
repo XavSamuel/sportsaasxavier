@@ -8,11 +8,14 @@ import type { SeanceMuscu } from "@/domaines/entrainements/muscu";
 import { Segments } from "@/composants/controles";
 import { avecDenivele, avecDistance, type SaisiePrevue } from "@/domaines/plans/prevue";
 import { REPOS_DEPART, sportIntervalles, type Programme } from "@/domaines/plans/programme";
+import { protegerEnvoi } from "@/lib/reseau";
 import { enregistrerSeance } from "./actions";
 import { BatirIntervalles } from "./batir-intervalles";
 import { BatirMuscu, saisieExercices, versProgramme } from "./batir-muscu";
 
 const SPORTS = (Object.keys(NOMS_SPORT) as (CodeSport | "repos")[]).filter((s) => s !== "repos");
+
+const envoi = protegerEnvoi(enregistrerSeance);
 
 /** Ajout (sans `id`) ou modification d'une séance prévue. */
 export function FormulaireSeance({
@@ -26,7 +29,7 @@ export function FormulaireSeance({
   historique: SeanceMuscu[];
   retour: string;
 }) {
-  const [etat, envoyer, enCours] = useActionState(enregistrerSeance, {});
+  const [etat, envoyer, enCours] = useActionState(envoi, {});
   const [saisie, setSaisie] = useState(depart);
   const muscuDepart = () =>
     depart.programme?.genre === "muscu"
