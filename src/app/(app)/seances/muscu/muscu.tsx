@@ -1,11 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Attente } from "@/composants/base";
-import { Segments } from "@/composants/controles";
 import { Chrono } from "@/composants/objets";
-import { resumerSeries, type Exercice, type SeanceMuscu } from "@/domaines/entrainements/muscu";
+import type { SeanceMuscu } from "@/domaines/entrainements/muscu";
 import {
   seriesFaites, tic, valider, versEnvoi, type MuscuEnCours,
 } from "@/domaines/entrainements/muscu-en-cours";
@@ -16,95 +16,31 @@ import { muscuEnCours } from "../en-cours";
 import { ListeExercices, NomSeance, TotalSeance } from "./liste";
 import { MuscuPleinEcran } from "./plein-ecran";
 
-export type Programme = {
-  id: string;
-  titre: string;
-  quand: string;
-  /** Texte prévu au calendrier, montré si aucun exercice n'y est lisible. */
-  details: string;
-  exercices: Exercice[];
-};
-
-const REPOS = [30, 60, 90, 120, 180] as const;
-const LIBRE = "libre";
-
-export function Muscu({
-  programmes,
-  historique,
-  panne,
-}: {
-  programmes: Programme[];
-  historique: SeanceMuscu[];
-  panne: boolean;
-}) {
+export function Muscu({ historique }: { historique: SeanceMuscu[] }) {
   const enCours = muscuEnCours.useValeur();
   if (enCours === undefined) return <Attente />;
-  if (enCours === null) return <Depart programmes={programmes} panne={panne} />;
+  if (enCours === null) return <SeanceLibre />;
   return <EnCours seance={enCours} historique={historique} />;
 }
 
-function Depart({ programmes, panne }: { programmes: Programme[]; panne: boolean }) {
-  const [choix, setChoix] = useState(programmes[0]?.id ?? LIBRE);
-  const [repos, setRepos] = useState("90");
-  const programme = programmes.find((p) => p.id === choix);
-  const exercices = programme?.exercices ?? [];
-
-  function commencer(pleinEcran: boolean) {
+/** Sans rien de prévu : on ajoute ses exercices au fur et à mesure. */
+function SeanceLibre() {
+  function commencer() {
     preparerSon();
     const maintenant = Date.now();
     muscuEnCours.ecrire({
-      cle: crypto.randomUUID(),
-      titre: programme?.titre ?? "",
-      debut: maintenant,
-      derniereSerie: maintenant,
-      reposS: Number(repos),
-      reposFin: null,
-      effortFin: null,
-      pleinEcran,
-      exercices,
+      cle: crypto.randomUUID(), titre: "", debut: maintenant, derniereSerie: maintenant,
+      reposS: 90, reposFin: null, effortFin: null, pleinEcran: false, exercices: [],
     });
   }
-
   return (
     <div className="ecran-corps ecran-corps--etroit">
-      {panne ? <p className="note">La base de données ne répond pas. Tu peux quand même commencer.</p> : null}
-      <fieldset className="champ">
-        <legend className="titre-section">Quelle séance ?</legend>
-        {[...programmes, { id: LIBRE, titre: "Séance libre", quand: "Tu ajoutes tes exercices", details: "", exercices: [] }].map((p) => (
-          <label key={p.id} className="type-course">
-            <input
-              type="radio"
-              className="lecteur-ecran"
-              name="programme"
-              checked={choix === p.id}
-              onChange={() => setChoix(p.id)}
-            />
-            <span>
-              {p.quand}
-              <strong>{p.titre}</strong>
-              {p.exercices.length > 0
-                ? p.exercices.map((e) => `${e.nom} ${resumerSeries(e)}`).join(" · ")
-                : p.details}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <Segments
-        legende="Récup entre les séries"
-        options={REPOS.map((s) => ({ valeur: String(s), nom: minutesSecondes(s) }))}
-        valeur={repos}
-        onChange={setRepos}
-      />
-      <div className="actions">
-        {exercices.length > 0 ? (
-          <>
-            <button type="button" className="bouton" onClick={() => commencer(true)}>Plein écran</button>
-            <button type="button" className="bouton bouton--second" onClick={() => commencer(false)}>En liste</button>
-          </>
-        ) : (
-          <button type="button" className="bouton" onClick={() => commencer(false)}>Commencer</button>
-        )}
-      </div>
+      <section className="carte">
+        <h2>Séance libre</h2>
+        <p>Tu ajoutes tes exercices en t’entraînant.</p>
+        <button type="button" className="bouton" onClick={commencer}>Commencer</button>
+      </section>
+      <Link href="/seances" className="lien">Voir mes séances prêtes</Link>
     </div>
   );
 }

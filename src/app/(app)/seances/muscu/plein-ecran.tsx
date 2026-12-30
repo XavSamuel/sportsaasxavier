@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { IconeMoins, IconePlus } from "@/composants/icones";
-import { PleinEcran, momentExercice } from "@/composants/plein-ecran";
+import { momentExercice } from "@/composants/moments";
+import { PleinEcran } from "@/composants/plein-ecran";
 import { MAX_QUANTITE, type Exercice, type Serie } from "@/domaines/entrainements/muscu";
 import { changerSerie, position, suivant, type MuscuEnCours } from "@/domaines/entrainements/muscu-en-cours";
 import { minutesSecondes, nombre } from "@/lib/formats";

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { minutesSecondes } from "@/lib/formats";
+import { ID_PREVUE } from "./muscu";
 
 export type SportIntervalles = "trail" | "course" | "velo" | "natation";
 
@@ -148,15 +149,9 @@ export function resumerIntervalles(r: ReglagesIntervalles): string {
   return `${r.fois} × ${effort}${r.recupS > 0 && r.fois > 1 ? ` · récup ${minutesSecondes(r.recupS)}` : ""}`;
 }
 
-/** Où commencer une séance prévue ; null si l'app ne peut pas la guider. */
-export function lienDepart(sport: string, details: string): string | null {
-  if (sport === "muscu") return "/seances/muscu";
-  const guidee = ["trail", "course", "velo", "natation"].includes(sport) && lireIntervalles(details);
-  return guidee ? "/seances/intervalles" : null;
-}
-
 const SAISIE = z.object({
   cle: z.uuid(),
+  prevue: ID_PREVUE,
   sport: z.enum(["trail", "course", "velo", "natation"]),
   titre: z.string().trim().max(120),
   debut: z.iso.datetime(),

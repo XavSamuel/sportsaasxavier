@@ -27,11 +27,21 @@ const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice
 const LIGNE =
   /^(.*?)[\s:]*\b(\d{1,2})\s*[x×*]\s*(\d{1,4})\b\s*(?:(s|sec|secondes?|min|minutes?)\b)?(?:.*?(\d+(?:[.,]\d+)?)\s*kg\b)?/i;
 
+/** Une virgule suivie d'un chiffre est une décimale : « 82,5 kg ». */
+const SEPARATEUR = /[·;\n]|,(?!\d)/;
+
+/** Ce que `lireProgramme` n'a pas pu lire : une consigne, un échauffement. */
+export const resteDuProgramme = (details: string) =>
+  details
+    .split(SEPARATEUR)
+    .map((morceau) => morceau.trim())
+    .filter((morceau) => morceau && lireProgramme(morceau).length === 0)
+    .join(" · ");
+
 /** Lit les exercices écrits dans les détails d'une séance prévue. Le reste est ignoré. */
 export function lireProgramme(details: string): ExerciceFait[] {
   return details
-    // Une virgule suivie d'un chiffre est une décimale : « 82,5 kg ».
-    .split(/[·;\n]|,(?!\d)/)
+    .split(SEPARATEUR)
     .flatMap((morceau): ExerciceFait[] => {
       const m = LIGNE.exec(morceau.trim());
       if (!m) return [];
@@ -184,6 +194,22 @@ export function grouper(
   return [...exercices.values()];
 }
 
+export const EXERCICE = z.object({
+  nom: z.string().trim().min(1).max(80),
+  mesure: z.enum(["reps", "duree"]),
+  series: z
+    .array(
+      z.object({
+        chargeKg: z.number().min(0).max(MAX_CHARGE_KG),
+        quantite: z.number().int().min(1).max(MAX_QUANTITE),
+      }),
+    )
+    .min(1)
+    .max(MAX_SERIES),
+});
+/** Séance du calendrier d'où l'on est parti. */
+export const ID_PREVUE = z.string().regex(/^\d{1,15}$/).nullish();
+
 /** Ce que l'écran envoie au serveur. Tout est revérifié ici. */
 const SAISIE = z.object({
   /** Fabriquée sur l'appareil : envoyer deux fois la même séance n'en crée qu'une. */
@@ -191,24 +217,8 @@ const SAISIE = z.object({
   titre: z.string().trim().max(120),
   debut: z.iso.datetime(),
   dureeS: z.number().int().min(0).max(6 * 3600),
-  exercices: z
-    .array(
-      z.object({
-        nom: z.string().trim().min(1).max(80),
-        mesure: z.enum(["reps", "duree"]),
-        series: z
-          .array(
-            z.object({
-              chargeKg: z.number().min(0).max(MAX_CHARGE_KG),
-              quantite: z.number().int().min(1).max(MAX_QUANTITE),
-            }),
-          )
-          .min(1)
-          .max(MAX_SERIES),
-      }),
-    )
-    .min(1)
-    .max(MAX_EXERCICES),
+  prevue: ID_PREVUE,
+  exercices: z.array(EXERCICE).min(1).max(MAX_EXERCICES),
 });
 export type SaisieMuscu = z.infer<typeof SAISIE>;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  INTERVALLES_DEPART, avancer, basculerPause, etapes, lienDepart, lireIntervalles, passer, resumerIntervalles,
+  INTERVALLES_DEPART, avancer, basculerPause, etapes, lireIntervalles, passer, resumerIntervalles,
   secondesAffichees, type Avancement,
 } from "@/domaines/entrainements/intervalles";
 import { zonesCardio } from "@/domaines/entrainements/zones";
@@ -35,11 +35,6 @@ describe("lecture des intervalles", () => {
         }
       }
     }
-  });
-  it("sait quelles séances prévues peuvent être guidées", () => {
-    expect(lienDepart("muscu", "")).toBe("/seances/muscu");
-    expect(lienDepart("trail", "6 × 1 min")).toBe("/seances/intervalles");
-    expect(lienDepart("course", "Facile")).toBeNull();
   });
 });
 
