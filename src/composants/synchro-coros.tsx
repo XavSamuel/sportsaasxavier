@@ -86,7 +86,7 @@ export function BoutonSynchro() {
 
   return (
     <>
-      <button type="button" className="bouton" onClick={synchroniser} disabled={enCours}>
+      <button type="button" className="bouton" onClick={synchroniser} disabled={enCours} aria-busy={enCours}>
         {enCours ? "Synchro en cours…" : "Synchroniser maintenant"}
       </button>
       {message ? <p role="status" className="note">{message}</p> : null}

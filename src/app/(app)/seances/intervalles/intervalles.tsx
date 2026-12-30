@@ -121,7 +121,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
           prochain=""
           onQuitter={() => montrer(false)}
         >
-          <button type="button" className="direct-bouton" disabled={envoi} onClick={enregistrer}>
+          <button type="button" className="direct-bouton" disabled={envoi} aria-busy={envoi} onClick={enregistrer}>
             {envoi ? "Un instant…" : "Enregistrer"}
           </button>
         </PleinEcran>
@@ -188,7 +188,7 @@ function EnCours({ seance }: { seance: IntervallesEnCours }) {
 
       {erreur ? <p role="alert" className="erreur">{erreur}</p> : null}
       <div className="actions">
-        <button type="button" className="bouton" disabled={envoi} onClick={enregistrer}>
+        <button type="button" className="bouton" disabled={envoi} aria-busy={envoi} onClick={enregistrer}>
           {envoi ? "Enregistrement…" : etape ? "Arrêter et enregistrer" : "Enregistrer"}
         </button>
       </div>

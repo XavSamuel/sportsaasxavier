@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { BoutonEnvoi } from "@/composants/bouton-envoi";
 import { BoutonSynchro } from "@/composants/synchro-coros";
 import { lireEtat, type EtatConnexion } from "@/integrations/coros/depot";
 import { FUSEAU } from "@/lib/dates";
@@ -73,7 +74,7 @@ function Connectee({ etat }: { etat: EtatConnexion }) {
           <button type="submit" className="bouton bouton--second">Reconnecter</button>
         </form>
         <form action={debrancherCoros}>
-          <button type="submit" className="bouton bouton--second bouton--discret">Débrancher</button>
+          <BoutonEnvoi className="bouton bouton--second bouton--discret">Débrancher</BoutonEnvoi>
         </form>
       </div>
     </>

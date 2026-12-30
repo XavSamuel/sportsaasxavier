@@ -42,7 +42,7 @@ export function ActiverCle() {
 
   return (
     <div className="pile">
-      <button type="button" className="bouton" onClick={activer} disabled={enCours}>
+      <button type="button" className="bouton" onClick={activer} disabled={enCours} aria-busy={enCours}>
         {enCours ? "Activation…" : "Activer Face ID / Touch ID"}
       </button>
       {message ? <p role="status" className="note">{message}</p> : null}

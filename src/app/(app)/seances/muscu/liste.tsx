@@ -4,7 +4,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { Segments } from "@/composants/controles";
 import { IconeCoche } from "@/composants/icones";
 import {
-  MAX_EXERCICES, MAX_SERIES, lireCharge, lireQuantite, nouvelExercice, suggestions, tonnage,
+  MAX_EXERCICES, MAX_SERIES, clesExercices, lireCharge, lireQuantite, nouvelExercice, suggestions, tonnage,
   type Exercice, type ExerciceFait, type Mesure, type SeanceMuscu, type Serie,
 } from "@/domaines/entrainements/muscu";
 import { changerSerie, position } from "@/domaines/entrainements/muscu-en-cours";
@@ -24,6 +24,7 @@ export function ListeExercices({
   onChange: Changer;
   onValider: (exercice: number, serie: number, valeurs: Partial<Serie>) => void;
 }) {
+  const cles = clesExercices(exercices.map((e) => e.nom));
   const ouvert = position(exercices)?.exercice;
   const remplacer = (i: number, series: (avant: Serie[]) => Serie[]) =>
     onChange((liste) => liste.map((e, k) => (k === i ? { ...e, series: series(e.series) } : e)));
@@ -31,7 +32,7 @@ export function ListeExercices({
     <>
       {exercices.map((exercice, i) => (
         <CarteExercice
-          key={`${i}-${exercice.nom}`}
+          key={cles[i]}
           exercice={exercice}
           ouvert={i === ouvert}
           onValider={(j, valeurs) => onValider(i, j, valeurs)}

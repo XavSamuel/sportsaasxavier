@@ -14,7 +14,7 @@ export function Envoyer({ ids, aVerifier }: { ids: string[]; aVerifier: string[]
       {ids.length > 0 ? (
         <form action={envoyer}>
           <Champs ids={ids} />
-          <button type="submit" className="bouton" disabled={enCours}>
+          <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
             {enCours ? "Envoi en cours…" : `Envoyer ${seances(ids.length)}`}
           </button>
         </form>
@@ -26,10 +26,10 @@ export function Envoyer({ ids, aVerifier }: { ids: string[]; aVerifier: string[]
             COROS n’a pas confirmé {seances(aVerifier.length)}. Regarde dans le calendrier de l’app COROS.
           </p>
           <div className="actions">
-            <button type="submit" name="geste" value="confirmer" className="bouton bouton--second" disabled={enCours}>
+            <button type="submit" name="geste" value="confirmer" className="bouton bouton--second" disabled={enCours} aria-busy={enCours}>
               Elle y est
             </button>
-            <button type="submit" name="geste" value="renvoyer" className="bouton bouton--second" disabled={enCours}>
+            <button type="submit" name="geste" value="renvoyer" className="bouton bouton--second" disabled={enCours} aria-busy={enCours}>
               Elle n’y est pas, renvoyer
             </button>
           </div>

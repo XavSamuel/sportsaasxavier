@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { trouverDoublons, type Creneau } from "@/domaines/entrainements/doublons";
 import {
+  clesExercices,
   grouper, lireProgramme, nouvelExercice, preparerExercice, progressions, resumerSeries, suggestions,
   tonnage, validerMuscu, type SeanceMuscu,
 } from "@/domaines/entrainements/muscu";
@@ -125,5 +126,12 @@ describe("doublons avec la montre", () => {
   it("à pied, demande un vrai chevauchement", () => {
     expect(trouverDoublons([c(1, "course", "15:00", 45)], [c(2, "trail", "15:05", 50)])).toHaveLength(1);
     expect(trouverDoublons([c(1, "course", "15:00", 45)], [c(2, "trail", "15:50", 20)])).toEqual([]);
+  });
+});
+
+describe("clesExercices", () => {
+  it("garde la clé d'un exercice quand un autre s'en va, et sépare les doublons", () => {
+    expect(clesExercices(["Squat", "Gainage", "Squat"])).toEqual(["Squat-0", "Gainage-0", "Squat-1"]);
+    expect(clesExercices(["Gainage"])).toEqual(["Gainage-0"]);
   });
 });

@@ -68,7 +68,7 @@ export function CorrigerSeries({
       <TotalSeance exercices={faites} />
       {erreur ? <p role="alert" className="erreur">{erreur}</p> : null}
       <div className="actions">
-        <button type="button" className="bouton" disabled={envoi || faites.length === 0} onClick={enregistrer}>
+        <button type="button" className="bouton" disabled={envoi || faites.length === 0} aria-busy={envoi} onClick={enregistrer}>
           {envoi ? "Enregistrement…" : "Enregistrer"}
         </button>
         <Link

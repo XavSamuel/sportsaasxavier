@@ -16,7 +16,7 @@ export function Cocher({ id, date, faite }: { id: string; date: string; faite: b
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="faite" value={faite ? "non" : "oui"} />
       <div className="actions">
-        <button type="submit" className="bouton bouton--second" disabled={enCours}>
+        <button type="submit" className="bouton bouton--second" disabled={enCours} aria-busy={enCours}>
           {faite ? "Marquer comme pas faite" : "Marquer comme faite"}
         </button>
       </div>
@@ -44,7 +44,7 @@ export function Enlever({ id, date }: { id: string; date: string }) {
       <input type="hidden" name="date" value={date} />
       <p role="status"><strong>Enlever cette séance pour de bon ?</strong></p>
       <div className="actions">
-        <button type="submit" className="bouton" disabled={enCours}>
+        <button type="submit" className="bouton" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Un instant…" : "Oui, enlever"}
         </button>
         <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setDemande(false)}>
