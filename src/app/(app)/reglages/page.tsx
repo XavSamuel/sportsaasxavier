@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { seDeconnecter } from "@/app/connexion/actions";
 import { Entete } from "@/composants/base";
+import { BoutonEnvoi } from "@/composants/bouton-envoi";
 import { Bidon } from "@/composants/objets";
 import { ActiverCle } from "./activer-cle";
 import { CarteCoros } from "./carte-coros";
@@ -25,9 +26,7 @@ export default function PageReglages({ searchParams }: PageProps<"/reglages">) {
           <ActiverCle />
         </section>
         <form action={seDeconnecter} className="actions">
-          <button type="submit" className="bouton bouton--second bouton--discret">
-            Se déconnecter
-          </button>
+          <BoutonEnvoi className="bouton bouton--second bouton--discret">Se déconnecter</BoutonEnvoi>
         </form>
       </div>
     </>

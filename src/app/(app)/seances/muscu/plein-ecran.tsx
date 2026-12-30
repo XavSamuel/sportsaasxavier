@@ -45,7 +45,7 @@ export function MuscuPleinEcran({
         prochain=""
         onQuitter={ouvrirListe}
       >
-        <button type="button" className="direct-bouton" disabled={envoi} onClick={onTerminer}>
+        <button type="button" className="direct-bouton" disabled={envoi} aria-busy={envoi} onClick={onTerminer}>
           {envoi ? "Un instant…" : "Enregistrer"}
         </button>
       </PleinEcran>

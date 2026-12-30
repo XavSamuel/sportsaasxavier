@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendrier, totauxCalendrier, type SeanceFaite } from "@/domaines/plans/calendrier";
+import { calendrier, deplacable, deplacerEntree, totauxCalendrier, type SeanceFaite } from "@/domaines/plans/calendrier";
 import { resumer, validerPrevue, versSaisie, type SaisiePrevue, type SeancePrevue } from "@/domaines/plans/prevue";
 
 const prevue = (id: string, date: string, sport: SeancePrevue["sport"], faite = false): SeancePrevue => ({
@@ -117,5 +117,27 @@ describe("séance prévue", () => {
       erreurs: { date: expect.any(String), duree: expect.any(String), distance: expect.any(String), denivele: expect.any(String) },
     });
     expect(validerPrevue({ ...saisie, sport: "repos" })).toHaveProperty("erreurs.sport");
+  });
+});
+
+describe("déplacer une séance", () => {
+  const jours = calendrier(
+    [prevue("2", "2026-12-28", "trail"), prevue("9", "2026-12-30", "muscu"), prevue("10", "2026-12-31", "velo")],
+    [faite("x", "2026-12-29", "course")],
+    "2026-12-28", 4, "2026-12-30",
+  );
+  it("la range au nouveau jour, dans l'ordre de la base", () => {
+    expect(statuts(deplacerEntree(jours, "9", "2026-12-31", "2026-12-30"))[3]).toEqual([
+      ["9", undefined, "prevue"], ["10", undefined, "prevue"],
+    ]);
+  });
+  it("garde la séance faite un autre jour, et libère la sienne si la prévue s'en va", () => {
+    expect(statuts(jours)[1]).toEqual([["2", "x", "faite"]]);
+    const apres = statuts(deplacerEntree(jours, "2", "2026-12-31", "2026-12-30"));
+    expect(apres[1]).toEqual([[undefined, "x", "faite"]]);
+    expect(apres[3][0]).toEqual(["2", undefined, "prevue"]);
+  });
+  it("ne laisse pas glisser une séance faite", () => {
+    expect(jours.flatMap((j) => j.entrees).filter(deplacable).map((e) => e.prevue?.id)).toEqual(["9", "10"]);
   });
 });

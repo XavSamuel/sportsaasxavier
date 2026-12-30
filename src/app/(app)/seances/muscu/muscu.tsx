@@ -143,7 +143,7 @@ function EnCours({ seance, historique }: { seance: MuscuEnCours; historique: Sea
 
       {erreur ? <p role="alert" className="erreur">{erreur}</p> : null}
       <div className="actions">
-        <button type="button" className="bouton" disabled={envoi || faites.length === 0} onClick={terminer}>
+        <button type="button" className="bouton" disabled={envoi || faites.length === 0} aria-busy={envoi} onClick={terminer}>
           {envoi ? "Enregistrement…" : "Terminer la séance"}
         </button>
       </div>

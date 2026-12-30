@@ -114,6 +114,24 @@
     animation: glisse 260ms var(--glisse) backwards;
   }
 
+  /* Séance soulevée : elle grossit et penche ; lâchée, elle se remet droite. La
+     course jusqu'à sa place est dans plan/glisser.ts, car elle dépend du doigt. */
+  .cal-fantome .cal-seance {
+    transform: scale(1.03) rotate(-1.5deg);
+    animation: souleve 160ms var(--entre);
+    transition: transform 220ms var(--glisse), box-shadow 220ms var(--glisse);
+  }
+  .cal-fantome--pose .cal-seance {
+    box-shadow: none;
+    transform: none;
+  }
+  @keyframes souleve {
+    from { box-shadow: none; transform: none; }
+  }
+  .cal-jour {
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+
   /* Graphiques : ils se remplissent dans leur cadre, sans se déformer ------- */
 
   @keyframes remplit-haut {
@@ -169,6 +187,60 @@
 
   /* Toucher : ça s'enfonce comme un vrai bouton ----------------------------- */
 
+  /* Tout ce qui se touche, y compris ce qui n'a pas de règle à lui. */
+  :where(a, button, summary) {
+    transition: transform 120ms var(--entre), opacity 120ms ease;
+  }
+  :where(a:not(.cal-seance-lien, .cal-seance-modifier), button:not(:disabled), summary):active {
+    opacity: 0.7;
+    transform: scale(0.97);
+  }
+  .segment:active span,
+  .type-course:active span {
+    opacity: 0.7;
+  }
+  .cal-case {
+    transition: opacity 120ms ease, box-shadow 120ms ease;
+  }
+  .cal-case:active {
+    transform: none;
+  }
+  .curseur::-webkit-slider-thumb {
+    transition: transform 120ms var(--entre);
+  }
+  .curseur:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  /* La minuterie change toute seule : c'est le bouton touché qui la fait réagir. */
+  .repos [role="timer"] {
+    transform-origin: 0 50%;
+    transition: transform 160ms var(--entre);
+  }
+  .repos:has(.bouton-repos:active) [role="timer"] {
+    transform: scale(1.12);
+  }
+  .deroule,
+  .deroule > * {
+    transition: background-color 200ms ease;
+  }
+  details[open] > :not(summary) {
+    animation: monte 200ms var(--entre) backwards;
+  }
+
+  /* Envoi en cours : le même reflet que l'attente d'un écran, sur le bouton. */
+  :is(.bouton, .direct-bouton, .puce-choix)[aria-busy="true"] {
+    position: relative;
+    overflow: hidden;
+  }
+  :is(.bouton, .direct-bouton, .puce-choix)[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 40%, var(--moutarde) 40% 46%, transparent 46% 49%, var(--moutarde) 49% 51%, transparent 51%);
+    opacity: 0.45;
+    animation: reflet 900ms linear 150ms infinite backwards;
+  }
+
   a.carte,
   .jour,
   .cal-seance {
@@ -194,7 +266,7 @@
   }
   .segment span,
   .type-course span {
-    transition: background-color 150ms ease;
+    transition: background-color 150ms ease, opacity 120ms ease;
   }
 
   /* Onglets : l'icône choisie saute. */

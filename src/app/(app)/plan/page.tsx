@@ -134,7 +134,7 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
               <Mois key={premier} jours={jours} mois={premier} aujourdhui={aujourdhui} />
             ) : (
               <>
-                <Semaine jours={jours} aujourdhui={aujourdhui} />
+                <Semaine key={debut} jours={jours} aujourdhui={aujourdhui} />
                 <Totaux jours={jours} />
               </>
             )}

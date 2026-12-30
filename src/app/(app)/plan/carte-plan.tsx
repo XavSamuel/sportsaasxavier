@@ -82,7 +82,7 @@ export function CartePlan({ aujourdhui, plan }: { aujourdhui: string; plan: Plan
         <>
           <p role="status"><strong>Enlever du calendrier les séances à venir du plan ?</strong></p>
           <div className="actions">
-            <button type="button" className="bouton" onClick={retirer} disabled={enCours}>
+            <button type="button" className="bouton" onClick={retirer} disabled={enCours} aria-busy={enCours}>
               {enCours ? "Un instant…" : "Oui, retirer"}
             </button>
             <button type="button" className="bouton bouton--second bouton--discret" onClick={() => setDemande(false)}>

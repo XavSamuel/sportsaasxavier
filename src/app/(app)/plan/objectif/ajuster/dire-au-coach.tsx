@@ -75,7 +75,7 @@ export function DireAuCoach({
           />
         </label>
         <div className="actions">
-          <button type="submit" className="bouton" disabled={enCours || !texte.trim()}>
+          <button type="submit" className="bouton" disabled={enCours || !texte.trim()} aria-busy={enCours}>
             {enCours ? "Je réfléchis…" : "Envoyer"}
           </button>
         </div>
@@ -88,7 +88,7 @@ export function DireAuCoach({
             <p className="question">{etat.question.texte}</p>
             <div className="puces">
               {etat.question.choix.map((c) => (
-                <button key={c} type="button" className="puce-choix" disabled={enCours} onClick={() => envoyer(c)}>
+                <button key={c} type="button" className="puce-choix" disabled={enCours} aria-busy={enCours} onClick={() => envoyer(c)}>
                   {c}
                 </button>
               ))}

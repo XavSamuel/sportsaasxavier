@@ -1146,6 +1146,48 @@ a.segment[aria-current="page"] span {
   border-left: var(--pointille);
 }
 
+/* Glisser une séance vers un autre jour (plan/glisser.ts). */
+.cal-prise {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cal-prise a {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.cal-prise--partie {
+  opacity: 0.35;
+}
+.cal-prise--posee {
+  visibility: hidden;
+}
+.cal-jour--cible {
+  background: var(--creme);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.cal-fantome {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+}
+.cal-fantome .cal-seance {
+  box-shadow: 5px 5px 0 var(--marine);
+}
+
+/* Reste visible au-dessus des onglets : la semaine est plus haute que l'écran. */
+.cal-resultat {
+  position: sticky;
+  bottom: calc(var(--hauteur-onglets) + 12px);
+  z-index: 5;
+  padding: 10px 12px;
+  border: var(--contour);
+  border-radius: 12px;
+  background: var(--papier);
+  /* On peut lâcher une séance sur le jour qu'il recouvre. */
+  pointer-events: none;
+}
+
 .cal-mois-entete,
 .cal-mois {
   display: grid;

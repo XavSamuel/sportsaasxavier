@@ -15,7 +15,7 @@ export function BoutonPause({ declaree }: { declaree?: string }) {
       <button
         type="button"
         className="bouton bouton--second"
-        disabled={enCours}
+        disabled={enCours} aria-busy={enCours}
         onClick={() => envoyer(declaree ? () => annulerPause(declaree) : declarerPause)}
       >
         {enCours ? "Un instant…" : declaree ? "Annuler la pause" : "Oui, je fais une pause"}

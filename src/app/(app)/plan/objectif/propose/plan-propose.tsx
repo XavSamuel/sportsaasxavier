@@ -110,7 +110,7 @@ function Proposition({
 
       {erreur ? <p role="alert" className="erreur">{erreur}</p> : null}
       <div className="actions">
-        <button type="button" className="bouton" onClick={accepter} disabled={enCours}>
+        <button type="button" className="bouton" onClick={accepter} disabled={enCours} aria-busy={enCours}>
           {enCours ? "Un instant…" : "Mettre au calendrier"}
         </button>
         <Link

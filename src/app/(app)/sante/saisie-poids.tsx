@@ -31,7 +31,7 @@ export function SaisiePoids() {
         />
       </label>
       <div className="actions">
-        <button type="submit" className="bouton bouton--second" disabled={enCours}>
+        <button type="submit" className="bouton bouton--second" disabled={enCours} aria-busy={enCours}>
           {enCours ? "Enregistrement…" : "Enregistrer"}
         </button>
       </div>

@@ -111,6 +111,25 @@ export function calendrier(
   });
 }
 
+/** Seule une séance pas encore faite change de jour. */
+export const deplacable = (e: Entree) => e.prevue !== null && e.statut !== "faite";
+
+/** Le calendrier une fois la séance prévue `id` passée au jour `date`, sans attendre la base. */
+export function deplacerEntree(
+  jours: JourCalendrier[],
+  id: string,
+  date: string,
+  aujourdhui: string,
+): JourCalendrier[] {
+  const entrees = jours.flatMap((j) => j.entrees);
+  const prevues = entrees
+    .flatMap(({ prevue }) => (prevue ? [prevue.id === id ? { ...prevue, date } : prevue] : []))
+    // L'ordre de la base : sinon la séance sauterait de place à la réponse.
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
+  const faites = entrees.flatMap(({ faite }) => (faite ? [faite] : []));
+  return calendrier(prevues, faites, jours[0].date, jours.length, aujourdhui);
+}
+
 /** Prévu contre réalisé. Une séance cochée à la main compte pour sa durée prévue. */
 export function totauxCalendrier(jours: JourCalendrier[]) {
   const entrees = jours.flatMap((j) => j.entrees);

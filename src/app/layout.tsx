@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Shrikhand } from "next/font/google";
+import { Reactions } from "@/composants/reactions";
 import "./globals.css";
 import "./sections.css";
 import "./mouvement.css";
@@ -34,7 +35,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr-CA" className={`${titre.variable} ${texte.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Reactions />
+      </body>
     </html>
   );
 }
