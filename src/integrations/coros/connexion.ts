@@ -1,14 +1,17 @@
 import "server-only";
 import { reunirDoublons } from "@/domaines/entrainements/manuelles";
 import {
+  depotEnvoi,
   depotRelecture,
   depotSante,
   depotSeances,
   garderJetons,
+  libererVerrou,
   lireEtat,
   prendreVerrou,
   rendreVerrou,
 } from "./depot";
+import { envoyerSeances, type BilanEnvoi } from "./envoi";
 import { clientMcp } from "./mcp";
 import { AutorisationRefusee, renouveler, type Jetons } from "./oauth";
 import { synchroniserSante, type BilanSante } from "./sante";
@@ -70,6 +73,43 @@ export async function synchroniser({ auto }: { auto: boolean }): Promise<Resulta
     return { etat: "erreur", message: erreur };
   } finally {
     await rendreVerrou(erreur);
+  }
+}
+
+export type ResultatEnvoi =
+  | ({ etat: "ok" } & BilanEnvoi)
+  | { etat: "non_connecte" | "en_cours" }
+  | { etat: "erreur"; message: string };
+
+/** L'ouverture de l'app lance souvent une synchro : on lui laisse le temps de finir. */
+const ATTENTES = 8;
+const ATTENTE_MS = 2500;
+
+/** Met des séances prévues au calendrier COROS. Demandé par Xavier, jamais automatique. */
+export async function envoyerALaMontre(
+  ids: string[],
+  aujourdhui: string,
+  forcer: boolean,
+): Promise<ResultatEnvoi> {
+  if (!(await lireEtat())) return { etat: "non_connecte" };
+  try {
+    let jetons = await prendreVerrou();
+    for (let i = 0; !jetons && i < ATTENTES; i++) {
+      await new Promise((suite) => setTimeout(suite, ATTENTE_MS));
+      jetons = await prendreVerrou();
+    }
+    if (!jetons) return { etat: "en_cours" };
+    try {
+      const { emetteur, acces } = await rafraichir(jetons);
+      const { appeler } = clientMcp(emetteur, acces);
+      return { etat: "ok", ...(await envoyerSeances(appeler, depotEnvoi(), ids, aujourdhui, forcer)) };
+    } finally {
+      await libererVerrou();
+    }
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error("Envoi à la montre :", message);
+    return { etat: "erreur", message };
   }
 }
 

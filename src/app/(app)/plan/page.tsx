@@ -19,6 +19,7 @@ import {
 import { heuresMinutes } from "@/lib/formats";
 import { CarteObjectif } from "./carte-objectif";
 import { Mois } from "./mois";
+import { CarteMontre } from "./montre/carte-montre";
 import { Semaine } from "./semaine";
 
 export const metadata: Metadata = { title: "Plan" };
@@ -135,6 +136,7 @@ async function Programme({ searchParams }: { searchParams: PageProps<"/plan">["s
             </>
           )}
         </section>
+        {jours && !enMois ? <CarteMontre jours={jours} aujourdhui={aujourdhui} /> : null}
         <CarteObjectif aujourdhui={aujourdhui} />
       </div>
     </>
