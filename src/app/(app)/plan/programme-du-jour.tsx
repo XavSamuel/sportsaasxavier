@@ -2,6 +2,7 @@ import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { lireCalendrier } from "@/domaines/plans/prevues";
 import { preparerDepart } from "@/domaines/plans/programme";
 import { Partir } from "../seances/partir";
+import { noterPanne } from "@/lib/donnees";
 import { CarteEntree, cleEntree } from "./entree";
 import { historiqueOuRien } from "./seance/historique";
 
@@ -11,7 +12,7 @@ export async function ProgrammeDuJour({ aujourdhui }: { aujourdhui: string }) {
   try {
     [jour] = await lireCalendrier(aujourdhui, 1, aujourdhui);
   } catch (e) {
-    console.error("Programme du jour :", e);
+    await noterPanne("Programme du jour", e);
     return null;
   }
   const prevues = jour.entrees.filter((e) => e.prevue);

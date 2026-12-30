@@ -11,6 +11,7 @@ import { lireRecuperation } from "@/domaines/sante/recuperation";
 import { derniere, type EtatSante } from "@/domaines/sante/serie";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { dateCourte, dateLongue, lundiDe, numeroSemaine, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { heuresLongues, heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { Bilan } from "./bilan/bilan";
 import { ProgrammeDuJour } from "./plan/programme-du-jour";
@@ -41,7 +42,7 @@ async function Accueil() {
   try {
     [seances, sante] = await Promise.all([lireSeances(), lireSante(aujourdhui, 7)]);
   } catch (e) {
-    console.error("Accueil :", e);
+    await noterPanne("Accueil", e);
     return (
       <>
         <Entete surtitre={dateLongue(aujourdhui)} titre="Salut Xavier !" objet={<Chrono />} exemple={false} />
@@ -133,7 +134,7 @@ function DerniereSeance({ seance, aujourdhui }: { seance?: Seance; aujourdhui: s
           ) : null}
         </div>
         <div className="actions">
-          <Link href={`/seances/${seance.id}`} className="bouton">Voir la séance</Link>
+          <Link prefetch href={`/seances/${seance.id}`} className="bouton">Voir la séance</Link>
           <Link href="/seances" className="bouton bouton--second">Toutes mes séances</Link>
         </div>
       </div>

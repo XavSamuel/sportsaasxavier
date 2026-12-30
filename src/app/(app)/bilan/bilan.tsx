@@ -10,6 +10,7 @@ import { NOMS_SPORT, TONS_SPORT } from "@/domaines/entrainements/sports";
 import { lireJournal } from "@/domaines/sante/journal";
 import { estRessenti, type Ressenti } from "@/domaines/sante/ressenti";
 import { JOURS, ajouterJours, dateLongue, lundiDe, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { CarteObjectif } from "../plan/carte-objectif";
 import { ProgrammeDuJour } from "../plan/programme-du-jour";
 import { TotauxSemaine } from "../semaine-faite";
@@ -23,7 +24,7 @@ export async function Bilan({ aujourdhui }: { aujourdhui: string }) {
   try {
     seances = await lireSeances();
   } catch (e) {
-    console.error("Bilan :", e);
+    await noterPanne("Bilan", e);
   }
 
   return (
@@ -74,7 +75,7 @@ async function RessentiDuJour({ aujourdhui }: { aujourdhui: string }) {
     const note = String((await lireJournal(aujourdhui)).ressentis.at(-1)?.valeur);
     if (estRessenti(note)) depart = note;
   } catch (e) {
-    console.error("Ressenti :", e);
+    await noterPanne("Ressenti", e);
   }
   // La clé remet la réponse à zéro quand on change de jour.
   return <CarteRessenti key={aujourdhui} depart={depart} />;

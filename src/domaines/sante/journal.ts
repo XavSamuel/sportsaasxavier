@@ -1,4 +1,6 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Ressenti } from "./ressenti";
 import type { Mesure } from "./serie";
@@ -14,6 +16,9 @@ const PAR_NIVEAU = 25;
 
 /** Du plus ancien au plus récent. */
 export async function lireJournal(depuis: string): Promise<Journal> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("mesures_sante")
     .select("date, source, score_recuperation")

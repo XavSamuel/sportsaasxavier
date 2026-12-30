@@ -6,6 +6,7 @@ import { lireConseils } from "@/domaines/conseils/donnees";
 import type { Seance } from "@/domaines/entrainements/seance";
 import { TONS_SPORT } from "@/domaines/entrainements/sports";
 import { dateCourte } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { BoutonPause } from "./pause";
 
 const TONS = {
@@ -21,7 +22,7 @@ export async function Coach({ seances, aujourdhui }: { seances: Seance[]; aujour
   try {
     ({ avis, relecture } = await lireConseils(seances, aujourdhui));
   } catch (e) {
-    console.error("Coach :", e);
+    await noterPanne("Coach", e);
     return <p className="note large">Ton coach ne répond pas. Réessaie dans un instant.</p>;
   }
   return (

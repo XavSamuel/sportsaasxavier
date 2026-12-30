@@ -139,7 +139,7 @@ export function Etapes({ etape, total = 3 }: { etape: number; total?: number }) 
 /** Contenu en cours de chargement : garde la forme des cartes. */
 export function Attente() {
   return (
-    <div className="ecran-corps" role="status" aria-label="Chargement">
+    <div className="ecran-corps ecran-corps--attente" role="status" aria-label="Chargement">
       <div className="attente" />
       <div className="attente" />
     </div>

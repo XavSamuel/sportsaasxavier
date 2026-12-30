@@ -1,11 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { refresh } from "next/cache";
 import { enleverArret, noterArret, noterRessenti } from "@/domaines/sante/journal";
 import { estRessenti } from "@/domaines/sante/ressenti";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, dateValide } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 export type Reponse = { erreur?: string };
 
@@ -19,7 +19,7 @@ async function noter(quoi: string, ecrire: () => Promise<void>): Promise<Reponse
     console.error(`${quoi} :`, e);
     return { erreur: "Ta réponse n’a pas pu être enregistrée. Réessaie." };
   }
-  refresh();
+  donneesChangees();
   return {};
 }
 

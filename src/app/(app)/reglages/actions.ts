@@ -1,9 +1,9 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { refresh } from "next/cache";
 import { supprimerConnexion } from "@/integrations/coros/depot";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
+import { donneesChangees } from "@/lib/donnees";
 
 /** Oublie les jetons COROS. Les séances déjà importées restent. */
 export async function debrancherCoros(): Promise<void> {
@@ -11,5 +11,5 @@ export async function debrancherCoros(): Promise<void> {
     throw new Error("Non autorisé");
   }
   await supprimerConnexion();
-  refresh();
+  donneesChangees();
 }

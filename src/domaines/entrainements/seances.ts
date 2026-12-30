@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { ajouterJours, dateDuJour } from "@/lib/dates";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { DetailsSeance, Seance, SeanceDetaillee, TempsFc } from "./seance";
 import { NOMS_SPORT, type CodeSport } from "./sports";
@@ -51,6 +53,9 @@ function versSeance(ligne: Ligne): Seance {
 
 /** Séances faites, de la plus récente à la plus ancienne. */
 export async function lireSeances(): Promise<Seance[]> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("seances")
     .select(COLONNES)
@@ -63,6 +68,9 @@ export async function lireSeances(): Promise<Seance[]> {
 
 /** Séances faites entre deux jours, les deux compris, dans l'ordre. */
 export async function lireSeancesEntre(debut: string, fin: string): Promise<Seance[]> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   // La base est en UTC : on lit un jour de plus de chaque côté, puis on trie.
   const { data, error } = await supabaseServeur()
     .from("seances")
@@ -77,21 +85,28 @@ export async function lireSeancesEntre(debut: string, fin: string): Promise<Sean
 
 /** Temps par fréquence cardiaque des séances depuis `debut`, par id de séance. */
 export async function lireTempsFc(debut: string): Promise<Map<string, TempsFc>> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("seances")
-    .select("id, fichiers_fit(donnees)")
+    // Seulement ce champ : les courbes et les tours pèsent plusieurs fois plus lourd.
+    .select("id, fichiers_fit(tempsFc:donnees->tempsFc)")
     .gte("debut", `${debut}T00:00:00Z`)
-    .overrideTypes<Pick<Ligne, "id" | "fichiers_fit">[], { merge: false }>();
+    .overrideTypes<{ id: number; fichiers_fit: { tempsFc: TempsFc | null } | null }[], { merge: false }>();
   if (error) throw new Error(`Lecture des fréquences cardiaques : ${error.message}`);
   return new Map(
     data.flatMap((l): [string, TempsFc][] => {
-      const temps = l.fichiers_fit?.donnees?.tempsFc;
+      const temps = l.fichiers_fit?.tempsFc;
       return temps ? [[String(l.id), temps]] : [];
     }),
   );
 }
 
 export async function lireSeance(id: string): Promise<SeanceDetaillee | null> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   if (!/^\d{1,15}$/.test(id)) return null;
   const { data, error } = await supabaseServeur()
     .from("seances")

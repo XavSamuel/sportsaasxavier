@@ -15,7 +15,8 @@ import {
 const ONGLETS = [
   { href: "/", nom: "Accueil", Icone: IconeAccueil, aussi: ["/bilan"] },
   { href: "/seances", nom: "Séances", Icone: IconeSeances, aussi: [] },
-  { href: "/plan", nom: "Plan", Icone: IconePlan, aussi: [] },
+  // Son contenu dépend de l'adresse (?semaine=) : le préchargement complet se demande.
+  { href: "/plan", nom: "Plan", Icone: IconePlan, aussi: [], complet: true },
   { href: "/nutrition", nom: "Nutrition", Icone: IconeNutrition, aussi: [] },
   { href: "/sante", nom: "Santé", Icone: IconeSante, aussi: [] },
   // Sur ordinateur seulement : sur téléphone, le lien est au bas de l'accueil.
@@ -30,11 +31,11 @@ export function BarreOnglets({ chemin }: { chemin?: string }) {
     <nav aria-label="Navigation principale" className="onglets">
       <Rayures fines />
       <div className="onglets-liste">
-        {ONGLETS.map(({ href, nom, Icone, aussi, ordinateur }) => {
+        {ONGLETS.map(({ href, nom, Icone, aussi, ordinateur, complet }) => {
           const actif =
             chemin !== undefined && [href, ...aussi].some((b) => dansOnglet(chemin, b));
           return (
-            <Link key={href} href={href} className={ordinateur ? "onglet onglet--ordinateur" : "onglet"} aria-current={actif ? "page" : undefined}>
+            <Link key={href} href={href} prefetch={complet ?? "auto"} className={ordinateur ? "onglet onglet--ordinateur" : "onglet"} aria-current={actif ? "page" : undefined}>
               <Icone />
               <span>{nom}</span>
             </Link>

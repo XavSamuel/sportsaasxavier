@@ -11,6 +11,7 @@ import { lireRecuperation } from "@/domaines/sante/recuperation";
 import { derniere, ecartHabitude, moyenne, type EtatSante, type Mesure } from "@/domaines/sante/serie";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, ajouterJours, dateCourte, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { ecart, heuresLongues, nombre } from "@/lib/formats";
 import { proportion } from "@/lib/geometrie";
 import { CarteSports, CarteVolume } from "./entrainement";
@@ -41,7 +42,7 @@ async function Forme() {
       lirePesees(),
     ]);
   } catch (e) {
-    console.error("Santé :", e);
+    await noterPanne("Santé", e);
     return (
       <div className="ecran-corps">
         <p className="note large">La base de données ne répond pas. Réessaie dans un instant.</p>
