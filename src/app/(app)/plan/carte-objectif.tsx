@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { lirePlanActif, type PlanActif } from "@/domaines/plans/plans";
+import { noterPanne } from "@/lib/donnees";
 import { CartePlan } from "./carte-plan";
 
 /** Plan en cours, lu dans la base. */
@@ -16,7 +17,7 @@ async function Contenu({ aujourdhui }: { aujourdhui: string }) {
   try {
     plan = await lirePlanActif();
   } catch (e) {
-    console.error("Objectif :", e);
+    await noterPanne("Objectif", e);
     return <p className="note">Ton objectif ne s’affiche pas. Réessaie dans un instant.</p>;
   }
   return <CartePlan aujourdhui={aujourdhui} plan={plan} />;

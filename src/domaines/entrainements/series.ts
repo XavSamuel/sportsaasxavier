@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { dateDuJour } from "@/lib/dates";
+import { DONNEES } from "@/lib/donnees";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { ajouterManuelle, idFinal, idSport } from "./manuelles";
 import { grouper, type SaisieMuscu, type SeanceMuscu } from "./muscu";
@@ -23,6 +25,9 @@ type Ligne = {
 
 /** Séances de muscu avec leurs séries, de la plus récente à la plus ancienne. */
 export async function lireHistorique(): Promise<SeanceMuscu[]> {
+  "use cache: private";
+  cacheLife("ecran");
+  cacheTag(DONNEES);
   const { data, error } = await supabaseServeur()
     .from("seances")
     .select("id, debut, titre, series_muscu!inner(ordre, exercice, repetitions, charge_kg, duree_s)")

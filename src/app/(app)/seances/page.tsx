@@ -12,6 +12,7 @@ import type { JourCalendrier } from "@/domaines/plans/calendrier";
 import { lireCalendrier } from "@/domaines/plans/prevues";
 import { lireAujourdhui } from "@/lib/aujourdhui";
 import { JOURS, dateCourte, lundiDe, rangDuJour } from "@/lib/dates";
+import { noterPanne } from "@/lib/donnees";
 import { heuresMinutes, mesures, nombre } from "@/lib/formats";
 import { SeancesPretes } from "./pretes";
 import { LigneProgression } from "./progression";
@@ -41,7 +42,7 @@ async function Journal() {
     ]);
     force = progressions(historique);
   } catch (e) {
-    console.error("Journal :", e);
+    await noterPanne("Journal", e);
     return (
       <div className="ecran-corps">
         <p className="note">La base de données ne répond pas. Réessaie dans un instant.</p>

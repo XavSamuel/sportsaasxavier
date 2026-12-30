@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { preparerDemande } from "@/domaines/plans/demande";
@@ -14,6 +13,7 @@ import { verifierPlan } from "@/domaines/plans/verifier";
 import { ErreurIA, comprendre, iaBranchee, type Comprise } from "@/integrations/claude/comprendre";
 import { NOM_COOKIE_SESSION, sessionValide } from "@/lib/acces/session";
 import { dateDuJour, lundiDe } from "@/lib/dates";
+import { donneesChangees } from "@/lib/donnees";
 
 const SESSION_FINIE = "Ta session est finie. Reconnecte-toi.";
 
@@ -60,6 +60,7 @@ export async function accepterPlan(entree: z.infer<typeof Acceptation>): Promise
     console.error("Plan :", e);
     return { erreur: "Le plan n’a pas pu être enregistré. Réessaie." };
   }
+  donneesChangees();
   redirect(`/plan?semaine=${debut}`);
 }
 
@@ -71,7 +72,7 @@ export async function retirerPlan(): Promise<{ erreur?: string }> {
     console.error("Plan :", e);
     return { erreur: "Le plan n’a pas pu être retiré. Réessaie." };
   }
-  refresh();
+  donneesChangees();
   return {};
 }
 
